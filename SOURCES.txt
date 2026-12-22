@@ -201,9 +201,32 @@ chapter boundaries, and subdivides the standard passages for quick breaks.
 See app/sections.js for the resulting inclusive verse ends and app/plan.js
 for adjustable pacing. The reading sequence and estimates are Selah's.
 
-Importance of Jesus Christ and Learn to pray are original devotional materials. References
-are rendered from the reader's chosen local Bible module. These study
-notes and prompts are separate from the text of Scripture. For the
+The four readings in Importance of Jesus Christ follow Luke 2, 5, 22, 23
+and 24 in order, closing with Paul's summary in 1 Corinthians 15:3–4.
+Selah shows the reader's chosen Bible text separately from the reading
+questions and short summaries of these published sources.
+
+Darrell L. Bock, Luke, IVP New Testament Commentary Series
+https://www.ivpress.com/luke-ivpntc
+Luke 2:1–7 · https://www.biblegateway.com/resources/ivp-nt/Birth
+Luke 5:17–26 · https://www.biblegateway.com/resources/ivp-nt/Healing-Paralytic-Authority-Forgive-Sin
+Luke 22:14–20 · https://www.biblegateway.com/resources/ivp-nt/Last-Supper-Jesus-Final-Teaching
+
+Working Preacher, Luther Seminary
+Karl Kuhn, Luke 2:1–14 [15–20]
+https://www.workingpreacher.org/commentaries/narrative-lectionary/birth-of-jesus/commentary-on-luke-21-1415-20
+Judith Jones, Luke 22:14–23:56
+https://www.workingpreacher.org/commentaries/revised-common-lectionary/sunday-of-the-passion-palm-sunday-3/commentary-on-luke-2214-2356-4
+Katherine A. Shaner, Luke 24:1–12
+https://www.workingpreacher.org/commentaries/narrative-lectionary/resurrection-3/commentary-on-luke-241-12-11
+Michael Joseph Brown, Luke 24:36b–48
+https://www.workingpreacher.org/commentaries/revised-common-lectionary/third-sunday-of-easter-2/commentary-on-luke-2436b-48-2
+
+Yohanes Parihala, research article on Luke 5:27–32
+Verbum et Ecclesia 42(1), 2021, a2292
+https://doi.org/10.4102/ve.v42i1.2292
+
+Learn to pray is original devotional material. For more on the
 interpretations of 1 Peter 3:18–22 and 4:1–6, compare the following.
 Catholic Church, Catechism, paragraphs 632–635
 https://www.usccb.org/sites/default/files/flipbooks/catechism/166/
