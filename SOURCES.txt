@@ -1,0 +1,193 @@
+SELAH • KING JAMES BIBLE AND PARALLEL EDITIONS
+
+English Bible texts
+
+All ten texts come from the UniqueBible.app modules available at
+https://github.com/otseng/UniqueBible_Bibles
+
+The reading view covers the 66 books from Genesis to Revelation. It uses
+the modules’ Verses tables and omits the additional books in RV1895,
+commentary, note links, and styling. It preserves wording and historical
+spelling, with spacing and duplicated punctuation cleaned up. Empty strings
+mark references omitted or left blank in a source. They keep verse numbers
+aligned across all 1,189 chapters. No missing verse was filled from another
+translation.
+
+Rights references below concern the underlying translations. The King
+James Version is in the public domain in the United States. Different
+publication rules apply in the United Kingdom. The BSB module uses the
+earlier title Berean Study Bible for the Berean Bible text.
+
+KJV — King James Version
+31,102 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/KJV.bible.zip
+Git blob f35835fc846b82748404fa6c15011dc01a9fea7d
+https://guides.library.yale.edu/newtestament/kjv
+
+ASV — American Standard Version
+31,086 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/ASV.bible.zip
+Git blob 56d3c51af3c830a2ef698412f5e738ca182645bb
+https://www.ebible.org/details.php?id=eng-asv
+
+BSB — Berean Study Bible
+31,086 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/BSB.bible.zip
+Git blob 0fd3980368804cf74cd7f8ee1206df28e9d85007
+https://berean.bible/terms.htm
+
+YLT — Young’s Literal Translation
+31,102 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/YLT.bible.zip
+Git blob 51fc2e8fa15c1cd0ac2c65d3d4779de47cdb225c
+https://ebible.org/find/show.php?id=engylt
+
+DARBY — Darby Bible
+31,099 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/Darby.bible.zip
+Git blob 6e070c9bfe3f1ea1787ec427b46cf287b6da6394
+https://www.stepbible.org/version.jsp?version=Darby
+
+BBE — Bible in Basic English
+31,067 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/BBE.bible.zip
+Git blob 8cabea7cfdd84640f0e18e926c019b044cc14797
+https://ebible.org/engBBE/
+
+RV — Revised Version
+31,086 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/RV1895.bible.zip
+Git blob 69193d981fd6b338bda9d89ef2c1c7c01c8b99b5
+https://www.ebible.org/Scriptures/details.php?id=eng-rv
+
+NHEB — New Heart English Bible
+31,094 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/NHEB.bible.zip
+Git blob 8754ad2dc951d3a4c700730e04a86cfe829b585f
+https://nheb.net/files/NHEB.pdf#page=3
+
+GENEVA — Geneva Bible
+31,102 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/Geneva.bible.zip
+Git blob 1ce02c09510bf8292c486049807d81400beb72d8
+https://en.wikisource.org/wiki/File%3A1560_Geneva_Bible.pdf
+
+COV — Coverdale Bible
+31,088 verse texts
+https://github.com/otseng/UniqueBible_Bibles/blob/main/Coverdale.bible.zip
+Git blob 7319e838a58effb439b6a232adfe0b2812aad96f
+https://en.wikisource.org/wiki/File%3ACoverdale.pdf
+
+
+Commentaries
+
+Text source  https://github.com/darrelwright/UniqueBible_Commentaries
+Each entry below links to its source module and to a StudyLight.org
+page that identifies the corresponding work as public domain.
+StudyLight.org was used for bibliographic checks only.
+
+This edition contains chapter and passage entries for the 66 books
+of the Protestant canon. Book introductions, markup and embedded
+images are omitted. Repeated sections at the same reference are
+combined. Burkitt’s verse ranges follow the source’s verse anchors.
+A few malformed links, corrupted characters and punctuation spacing
+errors have been repaired. The converter records those changes.
+The source modules have some gaps, spelling and transcription errors.
+These notes are historical interpretations separate from Bible text.
+
+G. Campbell Morgan — Exposition on the Whole Bible
+Morgan_G_Campbell (1,204 entries, 1,185 chapters)
+https://github.com/darrelwright/UniqueBible_Commentaries/blob/master/cMorgan_G_Campbell.commentary.zip
+https://www.studylight.org/commentaries/eng/gcm/zechariah-10.html
+
+Arthur S. Peake — Commentary on the Bible
+Peake (3,030 entries, 1,183 chapters)
+https://github.com/darrelwright/UniqueBible_Commentaries/blob/master/cPeake.commentary.zip
+https://www.studylight.org/commentaries/eng/pfc/psalms-95.html
+
+Joseph Sutcliffe — A Commentary on the Old and New Testaments
+Sutcliffe (1,186 entries, 1,186 chapters)
+https://github.com/darrelwright/UniqueBible_Commentaries/blob/master/cSutcliffe.commentary.zip
+https://www.studylight.org/commentaries/eng/jsc/genesis-1.html
+
+William Burkitt — Expository Notes on the New Testament
+WBEN (3,271 entries, 260 chapters)
+https://github.com/darrelwright/UniqueBible_Commentaries/blob/master/cWBEN.commentary.zip
+https://www.studylight.org/commentaries/eng/wbc/hebrews-11.html
+
+Bible Cross References, OpenBible.info, 2016-02-01
+https://www.openbible.info/labs/cross-references/
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+The 343,609 source rows were retrieved from
+https://github.com/neuu-org/bible-crossrefs-dataset/blob/main/data/00_raw/openbible/cross_references.txt
+Git blob fbc9881188f0ff1980f7e76c0ff837eee81a08ab.
+
+Changes for this edition
+We indexed book, chapter and verse from 1 in the conventional 66-book order, and used the first verse of a range as the reading destination. We removed self-links and references outside the source numbering. For each source verse we kept up to six distinct destinations with the most votes. Where fewer than three remained, incoming references, ranked by votes, could supplement the list to three. The resulting index has 159,516 links covering 30,297 verses. A link suggests a passage to explore and does not establish how to interpret either verse.
+
+The reference index contains only numerical source and destination IDs.
+
+The UI and workflows are an original implementation inspired by the user-selected projects.
+https://github.com/codysechelski/bible-tui
+https://github.com/eliranwong/UniqueBible
+https://github.com/metaxy/openBibleViewer
+https://www.theword.net/
+https://www.e-sword.net/
+https://sourceforge.net/projects/zefania-sharp/files/
+
+JetBrains Mono, Latin subset, SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/jetbrainsmono
+License text in app/OFL.txt and the standalone HTML stylesheet.
+
+Scripture breaks and Meet Jesus
+
+Section membership follows Lifeway, Explore the Bible: Younger Kids,
+Summer 2023, session 6, PDF page 33 (the Bible Bookshelf). Cru's
+Effective Bible Study gives the same book ranges. We use “Acts” for
+New Testament history and “Revelation” for New Testament prophecy.
+These are conventional groupings for the 66-book Protestant canon.
+The graphics and teaching material in those publications are not included.
+https://explorethebible.lifeway.com/wp-content/uploads/2023/03/Explore_the_Bible_Kids_Summer23_Print_Extras.pdf#page=33
+https://www.cru.org/us/en/train-and-grow/spiritual-growth/transferable-concept-11-how-to-study-the-bible-effectively.html
+https://static.tyndale.com/echarts/Rose_Bible_echarts_RHoBTLMC-Bible-Overview-Maps-and-Charts.pdf#page=4
+
+Passage boundaries use “Bible Section (Pericopes) Sankey Diagrams”
+by OpenBible.info, published October 2024. Used under CC BY 4.0.
+https://www.openbible.info/labs/bible-section-sankeys/
+https://www.openbible.info/blog/2024/10/explore-bible-sections-pericopes-with-sankey-diagrams/
+https://a.openbible.info/data/bible-section-counts.txt
+https://creativecommons.org/licenses/by/4.0/
+
+The numerical table in sources/bible-section-counts.tsv has 12,648 rows
+normalized to UTF-8 with LF endings. It contains three reference fields
+and a vote count. The source compares twenty editions. No additional
+translation texts are copied from it. scripts/sections.mjs uses section
+starts and matching spans as evidence, combined with KJV word counts and
+punctuation. It splits long sections and combines some short ones, stops at
+chapter boundaries, and subdivides the standard passages for quick breaks.
+See app/sections.js for the resulting inclusive verse ends and app/plan.js
+for adjustable pacing. The reading sequence and estimates are Selah's.
+
+Meet Jesus and Learn to pray are original devotional materials. References
+are rendered from the reader's chosen local Bible module. These study
+notes and prompts are separate from the text of Scripture. For the
+interpretations of 1 Peter 3:18–22 and 4:1–6, compare the following.
+Catholic Church, Catechism, paragraphs 632–635
+https://www.usccb.org/sites/default/files/flipbooks/catechism/166/
+https://www.usccb.org/sites/default/files/flipbooks/catechism/167/
+Ligonier, “The Spirits in Prison”
+https://learn.ligonier.org/devotionals/spirits-prison
+Themelios, “The Hopelessness of the Unevangelized,” sections 3.1.9–10
+https://www.thegospelcoalition.org/themelios/article/the-hopelessness-of-the-unevangelized/
+
+The KJV module has occasional spelling and wording differences from
+specific print editions. Its label follows the source archive.
+For the United Kingdom see Cambridge's note on rights to the KJV.
+https://assets.cambridge.org/97805211/63347/copyright/9780521163347_copyright_info.pdf
+
+The MIT license applies to Selah's original code, introductions and study
+guides. The translations, commentary texts, reference data, bundled font,
+.NET components and WebView2 SDK retain their respective terms.
+See app/OFL.txt and app/NOTICES.txt.
