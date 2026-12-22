@@ -30,7 +30,6 @@ header kbd{
   background:var(--field);border:1px solid var(--line);border-radius:3px;font:600 12px/1 Jet,monospace
 }
 #version{border:1px solid var(--line);color:var(--active);font-weight:600;padding:0 10px;white-space:nowrap}
-#commands #shareSmall{display:none}
 main{display:flex;flex:1;min-height:0;gap:10px}
 .pane,dialog{border:1px solid var(--line);display:flex;flex-direction:column;position:relative;min-height:0;min-width:0}
 .pane{padding:15px 0 6px}
@@ -89,56 +88,56 @@ button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
 [data-color]:not([data-color=""]) .phrase{background:var(--stripe);color:var(--dark)}
 #legal{font-size:12px;gap:6px;color:var(--dim);padding:7px var(--inset) 2px}
 #legal button:last-child{margin-left:auto}
-#study{width:clamp(255px,22vw,350px)}
-#studyScroll{padding:5px 16px}
+#study{width:clamp(255px,22vw,350px);align-self:flex-start;max-height:100%}
+#studyScroll{padding:5px 16px;flex:0 1 auto}
 #studyTitle{font-size:17px;font-weight:650;color:var(--number)}
 #study h3{font-size:14px;font-weight:600;color:var(--lilac);margin:20px 0 6px;display:flex;align-items:center}
 #nearby{border-top:1px solid var(--rule);margin-top:16px}
 #nearby button{padding:6px 2px;color:var(--dim)}
+#nearby .blurb{margin-bottom:0}
 #saved{margin-left:auto;font-size:12px;color:var(--dim)}
 textarea,input{background:var(--field);color:var(--fg);padding:10px 12px;border:1px solid var(--line);cursor:text;width:100%;outline:none}
 textarea:focus,input:focus{border-color:var(--cyan)}
 textarea::placeholder,input::placeholder{color:var(--dim);opacity:1}
 textarea{display:block;resize:vertical;font-size:14px;min-height:84px}
 .pair{justify-content:space-between;font-size:14px;color:var(--cyan);margin-top:6px;gap:12px;flex-wrap:wrap}
+/* The optional row shows only actions for a verse. */
+footer{justify-content:center;gap:12px;padding-top:6px;min-height:30px;font-size:14px}
+.readingStatus{display:flex;min-width:0;align-items:center;gap:8px;justify-content:center}
+#message{color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#message:empty,#message:not(:empty)+#placeBar #wordHint{display:none}
+.keyboardMode footer{justify-content:space-between}
 #commands{
-  flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:9px 0;
-  font:500 14px/1 var(--sans)
+  flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  width:min(100%,580px);font:500 14px/1 var(--sans)
 }
 #commands button{
-  display:flex;justify-content:center;align-items:center;gap:8px;height:42px;
-  background:var(--panel);border:1px solid var(--line);border-radius:4px
+  display:flex;justify-content:center;align-items:center;gap:8px;height:38px;
+  background:var(--panel);border:1px solid var(--rule);border-radius:4px
 }
 #commands kbd{
-  display:grid;place-items:center;width:51px;height:24px;font:600 12px/1 Jet,monospace;
+  display:grid;place-items:center;width:28px;height:23px;font:600 13px/1 Jet,monospace;
   color:var(--cyan);background:var(--field);border:1px solid var(--line);border-radius:3px
 }
-#commands kbd[data-single]{width:27px;font-size:14px}
+#commands kbd[data-alt]{width:48px;font-size:12px}
 #commands button:hover{background:var(--hover);border-color:var(--active)}
 #commands button:focus-visible{outline:2px solid var(--number);outline-offset:1px}
 #commands button:active kbd{background:var(--active);color:var(--dark)}
-@media(max-width:1200px){
+@media(max-width:920px){
+  .keyboardMode footer{flex-direction:column;gap:4px}
+  .readingStatus{max-width:100%}
+  #commands{order:-1}
+}
+@media(max-width:570px){
   #commands{gap:4px;font-size:13px}
-  #commands button{gap:5px}
-  #commands kbd{width:44px;font-size:11px}
+  #commands button{gap:4px;flex-direction:column;height:50px}
+  #commands kbd{height:20px;font-size:12px}
+  footer{font-size:13px}
 }
-@media(min-width:670px) and (max-width:1090px), (min-width:431px) and (max-width:560px){
-  #commands button{flex-direction:column;height:54px}
-}
-@media(max-width:669px){
-  #commands{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 0}
-}
-@media(max-width:430px){
+@media(max-width:380px){
   #commands{font-size:12px;gap:3px}
-  #commands button{height:32px;padding:2px}
-  #commands kbd{display:none}
+  #commands button{padding-inline:0}
 }
-footer{background:var(--panel);font-size:13px;color:#dce1ef;gap:13px;min-height:29px}
-footer b{background:var(--active);color:var(--dark);padding:4px 12px}
-#position{margin-left:auto}
-footer button{padding:4px 12px;color:var(--cyan)}
-#message{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
-#position,footer button{white-space:nowrap}
 dialog p,.blurb{color:var(--dim);font-size:14px;line-height:1.65;margin:10px 0 15px}
 .action,.primary{padding:7px 12px;font-size:14px;display:inline-flex;gap:10px;align-items:center;font-weight:600}
 .action{border:1px solid var(--line)}
@@ -162,8 +161,6 @@ dialog .result{display:block;padding:10px 6px;border-top:1px solid var(--line);w
 .result b{color:var(--number);display:block;margin-bottom:5px}
 dialog label{display:block;margin:8px 0}
 input[type=checkbox]{width:auto;accent-color:var(--active);margin-right:10px}
-.keyboardMode #wordHint span{display:none}
-@media(max-width:560px),(hover:none){#wordHint span{display:none}}
 /* Swap the toolbar in place so every verse stays under the pointer. */
 #text>.bar{position:relative}
 .bar:has(#highlightPicker:not([hidden]))>:not(#highlightPicker){visibility:hidden}
@@ -215,7 +212,6 @@ input[type=checkbox]{width:auto;accent-color:var(--active);margin-right:10px}
   main{gap:7px}
   .bar{gap:6px}
   .bar button{font-size:13px}
-  #position{font-size:12px}
 }
 @media(max-width:750px){
   #books,#chapters,nav button:not([data-cmd=study],.helpDot){display:none}
@@ -229,13 +225,11 @@ input[type=checkbox]{width:auto;accent-color:var(--active);margin-right:10px}
   #page .line{gap:9px;padding-inline:0 4px}
   #page .line .n{font-size:14px}
   .jump{gap:7px;padding:5px 7px;font-size:14px;max-width:none}
-  #position{display:none}
-  #message{flex:1}
   #text .caption{left:6px;right:5px}
   footer{gap:7px}
   dialog{padding-inline:9px}
 }
-@media(max-width:430px){#commands #shareSmall{display:flex}#commands button[data-cmd=menu]{display:none}nav button kbd,#brand b,.jump kbd,.bar button[data-cmd=share]{display:none}#brand{font-size:15px}.bar button{font-size:13px}.jump{font-size:13px}#version{font-size:12px}}
+@media(max-width:430px){nav button kbd,#brand b,.jump kbd{display:none}#brand{font-size:15px}.bar button{font-size:13px}.jump{font-size:13px}#version{font-size:12px}}
 @media(max-width:350px){nav{display:none}}
 
 .highlighter{display:inline-flex;align-items:center;flex:none}
@@ -536,11 +530,7 @@ header .jump{margin-right:-8px}
 .savedItem button{margin-right:8px;border:1px solid var(--line)}
 #savedFeedback{font-size:14px}
 
-/* Both layouts share one reading pane and the same keyboard commands. */
-body:not(.keyboardMode) :is(#commands,header kbd,header .hint,#legal kbd,#state,#position,footer>button,footer #message:not(.feedback)){display:none}
-body:not(.keyboardMode) footer{background:transparent;flex-wrap:wrap;padding-top:5px;justify-content:center;gap:4px}
-body:not(.keyboardMode) footer #placeBar{justify-content:center;max-width:100%}
-body:not(.keyboardMode) footer .feedback{flex-basis:100%;text-align:center}
+body:not(.keyboardMode) :is(#commands,header kbd){display:none}
 body:not(.keyboardMode) #text .caption div{gap:8px}
 #text .caption div{flex:none}
 #text .caption div button{color:var(--active);font-weight:600}
@@ -553,18 +543,8 @@ body:not(.keyboardMode) #text .caption div{gap:8px}
 #bookList h3{font-size:14px}
 #text .bar button{font-weight:500}
 #text .bar .helpDot{font-weight:600}
-@media(min-width:921px){
-  .keyboardMode footer{
-    display:grid;
-    --status-width:94px;grid-template-columns:var(--status-width) 1fr minmax(0,auto) 1fr var(--status-width)
-  }
-  .keyboardMode #state{text-align:center}
-  .keyboardMode #position{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .keyboardMode footer>button{justify-self:end}
-}
 @media(max-width:570px){
   #modeBar+header #brand,body:not(.on-break) header #brand{display:block}
-  body:not(.keyboardMode) .bar button[data-cmd=share]{display:inline-block}
   #text .caption div button{padding-inline:4px}
   #text .caption{gap:4px}
 }

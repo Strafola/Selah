@@ -13,7 +13,6 @@
 <script defer src="catalog.js"></script>
 <script defer src="core.js"></script>
 <script defer src="modules.js"></script>
-<script defer src="introductions.js"></script>
 <script defer src="sections.js"></script>
 <script defer src="references.js"></script>
 <script defer src="plan.js"></script>
@@ -103,7 +102,7 @@
       <h3>Book groups</h3>
       <p>The ten sections follow <a href="https://explorethebible.lifeway.com/wp-content/uploads/2023/03/Explore_the_Bible_Kids_Summer23_Print_Extras.pdf#page=33" target="_blank" rel="noopener noreferrer">Lifeway’s Bible Bookshelf</a>, also described by <a href="https://www.cru.org/us/en/train-and-grow/spiritual-growth/transferable-concept-11-how-to-study-the-bible-effectively.html" target="_blank" rel="noopener noreferrer">Cru</a>. The Law includes Genesis. Acts is New Testament history, and Revelation is prophecy.</p>
       <h3>Where to pause</h3>
-      <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Choose One section to read a shorter passage within the chapter. Selah combines or splits sections and provides the book introductions.</p>
+      <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Choose One section to read a shorter passage within the chapter.</p>
       <h3>Your place</h3>
       <p>Start with What Jesus promises. Choose a question or open a Bible reference to read the passage. Bookshelf shows how many chapters you’ve read in each book. Choose a book to continue at its first unread verse. Press <kbd>b</kbd> to switch between Bible reader and the page you came from. Click a word to mark your place in gold. Selah returns to that word when you reopen it. Choose Resume to jump back while reading, or click the word again to clear it.</p>
       <p>In Bible reader, Mark as read saves the verses you finished. Undo keeps any verses you had already read. Study → Backup saves your reading progress, notes, bookmarks and highlights.</p>
@@ -126,8 +125,8 @@
   <button data-cmd="goto" class="jump"><span id="where">John 1:1</span><kbd class="hint"></kbd></button>
   <nav>
     <button data-cmd="search"><kbd></kbd> Search</button>
-    <button data-cmd="history"><kbd>Shift+H</kbd> History</button>
-    <button data-cmd="study"><kbd>u</kbd> Study</button>
+    <button data-cmd="history">History</button>
+    <button data-cmd="study">Study</button>
   </nav>
   <button data-cmd="versions" id="version">AKJV ▾</button>
 </header>
@@ -188,7 +187,7 @@
         <button id="nextUnread" class="primary" hidden>Next →</button>
       </div>
     </div>
-    <div id="legal"><button data-cmd="versions" id="edition">King James Version</button><button data-cmd="credits">Sources</button><button data-cmd="smaller" aria-label="Decrease text size">A−</button><button data-cmd="larger" aria-label="Increase text size">A+</button><button data-cmd="focus"><kbd>f</kbd> Focus</button></div>
+    <div id="legal"><button data-cmd="versions" id="edition">King James Version</button><button data-cmd="credits">Sources</button><button data-cmd="smaller" aria-label="Decrease text size">A−</button><button data-cmd="larger" aria-label="Increase text size">A+</button><button data-cmd="focus">Focus</button></div>
   </section>
   <section id="study" class="pane">
     <div class="caption"><span>Study</span><button data-cmd="study" aria-label="Close study">×</button></div>
@@ -203,28 +202,25 @@
       <textarea id="note" maxlength="12000" placeholder="Write a note…" rows="4"></textarea>
       <div class="pair"><button data-cmd="notes">All notes</button><button data-cmd="backup">Backup</button></div>
       <section id="nearby"></section>
-      <section id="bookIntro"></section>
     </div>
   </section>
 </main>
-<div id="commands" role="group" aria-label="Bible reader shortcuts">
-  <button data-cmd="goto">Go to</button>
-  <button data-cmd="search">Search</button>
-  <button data-cmd="prev">Previous</button>
-  <button data-cmd="next">Next</button>
-  <button data-cmd="mark">Bookmark</button>
-  <button data-cmd="color">Highlight</button>
-  <button data-cmd="note">Note</button>
-  <button data-cmd="menu">Menu</button>
-  <button id="shareSmall" data-cmd="share">Share</button>
-</div>
-<footer><b id="state">NORMAL</b><span role="status" id="message"></span>
+<footer>
+  <div class="readingStatus">
+    <span role="status" id="message"></span>
     <span id="placeBar" role="status">
-      <span id="wordHint">Click a word to save your place<span> · Highlight with the pen beside a verse<span id="penKey"> or press <kbd>c</kbd></span></span></span>
+      <span id="wordHint">Click a word to save your place</span>
       <button id="resumeWord" hidden></button>
       <button id="clearWord" aria-label="Clear saved word" title="Clear saved word" hidden>×</button>
     </span>
-    <span id="position"></span><button data-cmd="help">? help</button></footer>
+  </div>
+  <div id="commands" role="group" aria-label="Verse shortcuts">
+    <button data-cmd="color">Highlight</button>
+    <button data-cmd="mark">Bookmark</button>
+    <button data-cmd="note">Note</button>
+    <button data-cmd="copyVerse">Copy verse</button>
+  </div>
+</footer>
 <dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
 <input type="file" hidden id="file" accept="application/json,.json">
 <noscript>Enable JavaScript to use the reader.</noscript>

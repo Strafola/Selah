@@ -41,8 +41,10 @@ let second='',bible=null,parallel=null,commentary=null,commentError='',rows=[],r
 let query='',lastFind='',matches=[],busy=false,notice='',playing=false
 const key=()=>[book,ch,v].join(':'), chapter=()=>book+':'+ch, active=()=>marks[key()]||{}
 const numbers=()=>rows.length?rows.map(r=>r.n):Array.from({length:Selah.length(book,ch)},(_,i)=>i+1)
-const line=()=>rows[v-1]?.text||''
-const citation=()=>label(key())+' ('+version+')'+(line()?'\n'+line():'')
+function citation(n,edition=version){
+  const text=edition===version?rows[n-1]?.text:rows[n-1]?.parallel
+  return label(chapter()+':'+n)+' ('+edition+')'+(text?'\n'+text:'')
+}
 const peak=()=>rows.length||Selah.length(book,ch)
 
 // A citation can cross a section boundary. Keep it separate from the saved reading unit.
@@ -134,9 +136,7 @@ function say(text){
 }
 function status(){
   $('message').classList.remove('feedback')
-  $('message').textContent=stored?(phone.matches?version+' · '+label(key()):pane==='text'?'↑ ↓ Verses    ← → Panes':pane==='books'?'↑ ↓ Books    Enter Chapters':'↑ ↓ Chapters    Enter Read'):'Storage unavailable'
-  $('position').textContent=`${version}  │  ${label(key())}  │  ${pane}  │  ${Math.min(100,Math.round(v/peak()*100))}%`
-  $('state').textContent=busy?'LOADING':playing?'LISTEN':second?'COMPARE':'NORMAL'
+  $('message').textContent=stored?'':'Storage unavailable'
   $('where').textContent=label(key())
   $('verseNo').textContent=`v.${v}/${peak()}`
   $('mark').textContent=active().bookmark?'Bookmarked':'Bookmark'
@@ -324,7 +324,6 @@ function study(){
   if(document.activeElement!==$('note'))$('studyScroll').scrollTop=0
   paintComment()
   $('studyTitle').textContent=label(key())
-  $('bookIntro').innerHTML='<h3>About '+esc(BOOKS[book-1])+'</h3><p class="blurb">'+esc(SelahIntroductions[book-1])+'</p>'
   $('note').value=active().note||''
   $('saved').textContent=active().note&&stored?'Saved':''
   $('nearby').innerHTML='<h3>Recent passages</h3>'+recent.filter(id=>!id.startsWith(chapter()+':')).slice(0,5).map(id=>button('go',label(id),id)).join('')+(!recent.slice(1).length?'<div class="blurb">Your next chapter will appear here.</div>':'')
@@ -518,7 +517,7 @@ function verseBox(){
 function stepVerse(delta){
   const ns=numbers(),i=ns.indexOf(v)
   if(ns[i+delta])choose(ns[i+delta])
-  else say(delta===1?'End of chapter · ] next':'Start of chapter · [ previous')
+  else say(delta===1?'End of chapter · Page Down for next':'Start of chapter · Page Up for previous')
 }
 function chapterFind(delta=1,include=false){
   if(!lastFind||!rows.length)return searchBox(true)
@@ -526,7 +525,7 @@ function chapterFind(delta=1,include=false){
   const found=rows.filter(r=>match.test(r.text))
   const hit=Array.from({length:rows.length},(_,i)=>rows[(idx+delta*(i+(include?0:1))+rows.length)%rows.length]).find(r=>found.includes(r))
   if(!hit)return say('No matches in this chapter')
-  choose(hit.n);say('Match '+(found.indexOf(hit)+1)+' of '+found.length+' · n/N repeat')
+  choose(hit.n);say('Match '+(found.indexOf(hit)+1)+' of '+found.length+(singleKeys?' · n for next, Shift+N for previous':''))
 }
 function searchBox(local=false,prefill=''){
   if(!bible)return say('Open a Bible version to search')
@@ -633,14 +632,21 @@ page.addEventListener('pointermove',()=>{pointerVerse=true})
 page.addEventListener('wheel',()=>{pointerVerse=true},{passive:true})
 page.addEventListener('pointerleave',()=>{pointerVerse=false})
 page.addEventListener('focusin',()=>{pointerVerse=false})
+// Quick actions follow the point of reading. Moving with the keyboard
+// takes priority until the mouse moves or scrolls again.
+function targetLine(){
+  return (pointerVerse&&page.querySelector('.verseRow:hover .line'))||
+    page.querySelector('.verseRow:focus-within .line')||page.querySelector('.chosen')
+}
+function targetNumber(){
+  return Number(targetLine()?.dataset.id)||v
+}
 function highlightTarget(){
-  const line=(pointerVerse&&page.querySelector('.verseRow:hover .line'))||
-    page.querySelector('.verseRow:focus-within .line')
-  if(line)return chapter()+':'+line.dataset.id
-  // The picker returns focus to its button, not to the verse it just colored.
+  const line=targetLine()
+  if(pointerVerse&&line?.closest('.verseRow:hover'))return chapter()+':'+line.dataset.id
   if(!picker.hidden)return picker.dataset.ref
   if(document.activeElement===colorBtn&&lastHighlight)return lastHighlight
-  return key()
+  return line?chapter()+':'+line.dataset.id:key()
 }
 function highlight(ref,color,toggle=false){
   if(!ref||!bible||busy||notice)return
@@ -690,16 +696,33 @@ document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))hidePi
 document.addEventListener('focusin',e=>{if(!picker.contains(e.target))hidePicker()})
 page.addEventListener('scroll',hidePicker)
 $('closePicker').onclick=hidePicker
-async function copyText(value){
-  try{await navigator.clipboard.writeText(value);say('Copied')}
+async function copyText(value,feedback='Copied'){
+  try{await navigator.clipboard.writeText(value);say(feedback)}
   catch{modal('copy','Copy selection',`<textarea readonly rows="6" id="toCopy">${esc(value)}</textarea>`,'toCopy');$('toCopy').select()}
 }
-function share(){
-  const base=citation()+(second&&rows[v-1]?.parallel?'\n\n'+label(key())+' ('+second+')\n'+rows[v-1].parallel:'')
+function share(id){
+  const n=Number(id)||v
+  const note=marks[chapter()+':'+n]?.note
+  const base=citation(n)+(second&&rows[n-1]?.parallel?'\n\n'+citation(n,second):'')
   modal('share','Share passage',`<textarea id="shareText" rows="7" readonly>${esc(base)}</textarea>
-    ${active().note?'<label><input id="include" type="checkbox">Include my note</label>':''}
-    <p>Copy this passage for a friend. Personal notes are optional.</p>${button('copyShare','Copy passage','','primary')}`)
-  if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+active().note:'')
+    ${note?'<label><input id="include" type="checkbox">Include my note</label>':''}
+    <p>${singleKeys?'For a quick copy, point at a verse in Bible reader and tap y twice.':'Copy this passage with its reference.'}</p>${button('copyShare','Copy passage','','primary')}`)
+  if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+note:'')
+}
+function copyVerse(n=v,edition=version){
+  if(!busy&&bible)copyText(citation(n,edition),'Copied '+label(chapter()+':'+n)+' · '+edition)
+}
+let firstY=null
+function quickCopy(time){
+  const line=targetLine()
+  if(!line||busy||!bible)return
+  const n=Number(line.dataset.id)
+  const edition=pointerVerse&&second&&line.querySelector('.phrase+.phrase:hover')?second:version
+  const ref=chapter()+':'+n
+  if(firstY&&time-firstY.time<750&&firstY.ref===ref&&firstY.edition===edition){
+    firstY=null
+    copyVerse(n,edition)
+  }else firstY={time,ref,edition}
 }
 const voiceVolume=$('voiceVolume')
 function updateVolume(){
@@ -724,11 +747,12 @@ function stopAudio(){
   cancelVoice=null
   status()
 }
-function audio(){
+function audio(id){
   if(playing)return stopAudio()
   if(!bible||busy)return
   const end=readingRange()[3]
-  const verses=rows.filter(r=>r.n>=v&&r.n<=end&&r.text)
+  const start=Number(id)||v
+  const verses=rows.filter(r=>r.n>=start&&r.n<=end&&r.text)
   if(!verses.length)return say('No words to read in this passage.')
   playing=true
   status()
@@ -762,15 +786,13 @@ function credits(){
     ${AUTHORS.map(m=>row('readAuthor',esc(m.name),m.id==='burkitt'?'New Testament':'Both Testaments',m.id)).join('')}
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. ${anchor('https://github.com/codysechelski/bible-tui/blob/main/LICENSE','MIT license © 2026 Cody Sechelski')}. The full notice is also in About Selah. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. The Windows app reads aloud offline with Kokoro’s Heart voice. The browser edition uses an installed English voice.</p>`)
 }
-// The first binding is the one shown on the button. Keep the original
-// combinations available to people who already use them.
+// Show one hint per action. Alt shortcuts still work with single keys off.
 const bindings={
-  goto:['g','Alt+G','Control+G',':'],search:['/','Alt+S','Control+S'],local:['Control+F'],
-  prev:['PageUp','['],next:['PageDown',']'],mark:['m','Alt+B'],color:['c','Alt+H'],
-  note:['i','Alt+N'],menu:['o','Alt+M','Control+P'],backToPage:['b'],
+  goto:['g','Alt+G'],search:['/','Alt+S'],local:['Control+F'],
+  prev:['PageUp'],next:['PageDown'],backToPage:['b'],
+  mark:['m','Alt+B'],color:['c','Alt+H'],note:['i','Alt+N'],
   colors:['Shift+C'],saved:['Shift+M'],notes:['Shift+I'],history:['Shift+H'],
-  share:['s'],versions:['t'],compare:['x'],comment:['r'],study:['u'],audio:['p'],
-  verse:['v'],sort:['a'],focus:['f'],smaller:['-'],larger:['+','=']
+  share:['s'],audio:['p']
 }
 const actions=new Map()
 for(const [action,keys] of Object.entries(bindings)){
@@ -783,25 +805,26 @@ const quickKeys=Object.fromEntries(Object.entries(bindings).map(([cmd,keys])=>[c
 let singleKeys=read('singleKeys',true)!==false
 const enabledKey=k=>singleKeys||/^(Control\+|Alt\+|PageUp|PageDown)/.test(k)
 function keyHint(cmd){
+  if(cmd==='copyVerse')return singleKeys?'yy':''
   return (bindings[cmd]?.find(enabledKey)||'').replace('Control+','Ctrl+')
 }
 function showShortcuts(){
   for(const el of document.querySelectorAll('#commands button, header button[data-cmd],#mark,#highlightBtn,#legal [data-cmd=focus]')){
     const cmd=el.dataset.cmd
-    if(!bindings[cmd])continue
-    const shortcuts=bindings[cmd].filter(enabledKey)
+    if(!bindings[cmd]&&cmd!=='copyVerse')continue
+    const shortcuts=(bindings[cmd]||[]).filter(enabledKey)
+    if(cmd==='copyVerse')el.setAttribute('aria-description',singleKeys?'Point at a verse and press y twice to copy it.':'Copy the selected verse and its reference.')
     if(shortcuts.length)el.setAttribute('aria-keyshortcuts',shortcuts.join(' '))
     else el.removeAttribute('aria-keyshortcuts')
-    const cap=el.querySelector('kbd')||(el.closest('#commands')&&cmd!=='share'&&document.createElement('kbd'))
+    const cap=el.querySelector('kbd')||(el.closest('#commands')&&document.createElement('kbd'))
     if(!cap)continue
     cap.setAttribute('aria-hidden','true')
     const key=keyHint(cmd)
     cap.hidden=!key
-    cap.toggleAttribute('data-single',key.length===1)
+    cap.toggleAttribute('data-alt',key.startsWith('Alt+'))
     cap.textContent=key==='PageUp'?'PgUp':key==='PageDown'?'PgDn':key
     if(!cap.parentNode)el.prepend(cap)
   }
-  $('penKey').hidden=!singleKeys
   for(const el of picker.querySelectorAll('[data-cmd=paint]')){
     const n=colors.indexOf(el.dataset.id)+1,name=el.dataset.id||'Remove highlight'
     el.title=singleKeys?name+' ('+n+')':name
@@ -824,11 +847,11 @@ function commands(){
     ['versions','Bible versions'],['compare','Compare versions'],['single','Close comparison'],
     ['study','Toggle study pane'],['authors','Choose commentary'],['comment','Read commentary'],
     ['verse','Select verse'],['mark','Toggle bookmark'],['saved','View bookmarks'],['color','Toggle highlight'],['colors','View highlights'],
-    ['note','Edit verse note'],['notes','View notes'],['history','Reading history'],['share','Share passage'],['audio','Start or stop reading aloud'],
+    ['note','Edit verse note'],['notes','View notes'],['history','Reading history'],['copyVerse','Copy verse'],['share','Share passage'],['audio','Start or stop reading aloud'],
     ['focus','Toggle focus'],['sort','Sort books'],['smaller','Smaller text'],['larger','Larger text'],['backup','Study backup'],['credits','Sources and editions'],['help','Help']
   ].map(([cmd,name])=>[cmd,name,cmd==='help'&&singleKeys?'?':keyHint(cmd==='global'?'search':cmd)])
 }
-function menu(){modal('menu','Commands',commands().filter(([cmd])=>cmd==='read'?!$('markRead').hidden:cmd!=='undo'||lastRead).map(([cmd,name,hint])=>row(cmd,name,hint)).join(''))}
+function menu(){modal('menu','Menu',commands().filter(([cmd])=>cmd==='read'?!$('markRead').hidden:cmd!=='undo'||lastRead).map(([cmd,name,hint])=>row(cmd,name,hint)).join(''))}
 function help(){Selah.help.open()}
 function resize(delta){
   size=Math.max(14,Math.min(26,size+delta))
@@ -836,7 +859,17 @@ function resize(delta){
   if(delta)renderPage(false)
   if(delta)say('Reader font '+size+' px')
 }
-function openNote(){close();toggleStudy(true);$('note').focus()}
+function openNote(id){
+  close()
+  if(id&&Number(id)!==v)choose(Number(id))
+  toggleStudy(true)
+  $('note').focus()
+}
+async function bookmark(id){
+  const ref=chapter()+':'+(Number(id)||v)
+  await collection.setMark(ref,'bookmark',current=>!current)
+  say((collection.marks[ref]?.bookmark?'Bookmarked ':'Removed bookmark from ')+label(ref))
+}
 const handlers={
   promises:()=>$('homeBtn').click(),backToPage:()=>Selah.returnToPage(),
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
@@ -852,7 +885,7 @@ const handlers={
   focus:()=>{body.classList.toggle('zen');body.classList.remove('showStudy');focus('text')},
   study:()=>toggleStudy(),note:openNote,openNote:id=>{go(id);openNote()},
   saved:()=>collection.open('bookmarks'),history:historyList,colors:()=>collection.open('highlights'),notes:()=>collection.open('notes'),
-  mark:async()=>{await change('bookmark',current=>!current);say((active().bookmark?'Marked ':'Unmarked ')+label(key()))},
+  mark:bookmark,copyVerse:()=>copyVerse(),
   color:toggleHighlight,palette,paint,
   search:()=>searchBox(),local:()=>searchBox(true),global:()=>searchBox(),find:q=>searchBox(false,q),results:id=>searchPage(+id),
   copyShare:()=>copyText($('shareText').value),smaller:()=>resize(-1),larger:()=>resize(1),
@@ -888,7 +921,6 @@ function move(d){
   }else if(Math.abs(d)>1)choose(d>0?numbers().at(-1):numbers()[0])
   else stepVerse(d)
 }
-let copyStart=0
 function shortcut(e){
   const k=e.key
   if(e.ctrlKey||e.metaKey||e.altKey){
@@ -896,7 +928,7 @@ function shortcut(e){
     return (e.altKey?'Alt+':'Control+')+k.toUpperCase()
   }
   if(/^[a-z]$/i.test(k))return e.shiftKey?'Shift+'+k.toUpperCase():k.toLowerCase()
-  if(e.shiftKey&&k!==':'&&k!=='+')return ''
+  if(e.shiftKey)return ''
   return k
 }
 function keyboard(e){
@@ -929,7 +961,7 @@ function keyboard(e){
   if(e.target.matches('select')||e.target.isContentEditable)return
   if(e.target.matches('textarea,input:not([name=readingUnit],#voiceVolume)')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
   const binding=shortcut(e)
-  if(binding!=='y')copyStart=0
+  if(binding!=='y')firstY=null
   if(!binding||k.length===1&&!enabledKey(binding))return
   const digit=/^[0-6]$/.test(binding)&&!e.shiftKey
   const action=actions.get(binding)
@@ -948,7 +980,7 @@ function keyboard(e){
       choices[(choices.indexOf(e.target)+(k==='ArrowRight'?1:-1)+choices.length)%choices.length].focus()
       return
     }
-    if(!action)return
+    if(!action&&binding!=='y')return
     hidePicker()
   }
   if(e.target.name==='readingUnit'){
@@ -956,7 +988,8 @@ function keyboard(e){
     if(binding==='Escape'){e.target.blur();return}
     if(k.startsWith('Arrow') || k===' ' || k==='Tab')return
   }
-  if(e.target===voiceVolume&&!digit&&action!=='color'&&action!=='audio'){
+  const verseAction=['mark','share','note','audio'].includes(action)
+  if(e.target===voiceVolume&&!digit&&!verseAction&&action!=='color'&&binding!=='y'){
     if(binding==='Escape')e.target.blur()
     return
   }
@@ -964,27 +997,28 @@ function keyboard(e){
     e.preventDefault()
     if(e.repeat)return
     if(digit)highlight(highlightTarget(),colors[+k-1]||'')
-    else run(action)
+    else run(action,verseAction?targetNumber():undefined)
     return
   }
   if(e.ctrlKey||e.metaKey||e.altKey)return
-  if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
-  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','Shift+G','y','Enter','Escape','n','Shift+N','Home','End'].includes(binding)){
+  if(binding==='y'){
     e.preventDefault()
-    if(e.repeat&&['Enter','Escape','y'].includes(binding))return
+    if(!e.repeat)quickCopy(e.timeStamp)
+    return
+  }
+  if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Escape','n','Shift+N','Home','End'].includes(binding)){
+    e.preventDefault()
+    if(e.repeat&&['Enter','Escape'].includes(binding))return
     if(e.target.matches('button'))e.target.blur()
-    if(binding!=='Escape'&&binding!=='y')pointerVerse=false
+    if(binding!=='Escape')pointerVerse=false
     if(binding==='Escape'){body.classList.remove('zen');if(small.matches)toggleStudy(false);pickBook=book;pickCh=ch;books();focus('text')}
-    if(binding==='h'||binding==='ArrowLeft')movePane(-1)
-    if(binding==='l'||binding==='ArrowRight')movePane(1)
-    if(binding==='j'||binding==='ArrowDown')move(1)
-    if(binding==='k'||binding==='ArrowUp')move(-1)
-    if(binding==='Home'||binding==='End'||binding==='Shift+G')move(binding==='Home'?-1000:1000)
+    if(binding==='ArrowLeft')movePane(-1)
+    if(binding==='ArrowRight')movePane(1)
+    if(binding==='ArrowDown')move(1)
+    if(binding==='ArrowUp')move(-1)
+    if(binding==='Home'||binding==='End')move(binding==='Home'?-1000:1000)
     if(binding==='n'||binding==='Shift+N')chapterFind(binding==='n'?1:-1)
-    if(binding==='y'){
-      if(copyStart&&e.timeStamp-copyStart<750){copyText(citation());copyStart=0}
-      else copyStart=e.timeStamp
-    }
     if(k==='Enter'){if(pane==='books')focus('chapters');else if(pane==='chapters')go(pickBook+':'+pickCh);else toggleStudy(true)}
   }
 }
@@ -1005,7 +1039,7 @@ Selah.reader={
   },
   get version(){return version},
   get ready(){return opening},
-  run, modal, close, get commands(){return commands()}, quickKeys, keyHint, paintShelf, toggleStudy, setKeyboardMode,
+  run, modal, close, get commands(){return commands()}, quickKeys, keyHint, targetLine, paintShelf, toggleStudy, setKeyboardMode,
   get singleKeys(){return singleKeys},setSingleKeys,
   refresh:readingControls, updateTitle,
   hide(){close();stopAudio();Selah.listen.prepare(null);body.classList.add('on-break')},

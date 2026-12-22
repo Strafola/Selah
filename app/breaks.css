@@ -134,15 +134,7 @@ body:not(.on-break) header{padding-block:9px 13px}
   content:'';width:8px;height:12px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);flex:none;
 }
 @media(max-width:920px){
-  footer #position{display:none}
-  #message{flex:1}
-  #placeBar{font-size:13px;flex-shrink:0;max-width:60%}
-}
-@media(max-width:640px){
-  footer{flex-wrap:wrap;row-gap:0}
-  footer #state{display:none}
-  footer #message{order:1;flex-basis:100%;text-align:center;font-size:12px}
-  footer #placeBar{max-width:calc(100% - 80px)}
+  #placeBar{font-size:13px;max-width:100%}
 }
 
 /* Help markers sit beside controls, without becoming part of their click targets. */
@@ -233,11 +225,11 @@ body:not(.on-break) header{padding-block:9px 13px}
   body:not(.on-break) header{min-height:50px;padding-block:4px 12px}
   main{min-height:min-content}
   #chapters,#study,#books{contain:size}
+  #study{align-self:stretch}
   #page{contain:size;min-height:110px;padding-block:6px}
   #text>.bar{padding-block:0 3px}
   #text>.bar button:not(.helpDot){padding-block:2px}
   #readingStrip{margin-top:0;padding-block:4px 0}
   #legal{padding-block:3px 0}
-  #commands{padding-block:5px}
   #modeBar{padding-block:4px;row-gap:4px}
 }

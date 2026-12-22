@@ -206,7 +206,7 @@ specific print editions. Its label follows the source archive.
 For the United Kingdom see Cambridge's note on rights to the KJV.
 https://assets.cambridge.org/97805211/63347/copyright/9780521163347_copyright_info.pdf
 
-The MIT license applies to Selah's original code, introductions and study
-guides. The translations, commentary texts, reference data, bundled font,
+The MIT license applies to Selah's original code and study guides.
+The translations, commentary texts, reference data, bundled font,
 .NET components and WebView2 SDK retain their respective terms.
 See app/OFL.txt and app/NOTICES.txt.

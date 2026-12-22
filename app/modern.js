@@ -64,10 +64,10 @@
   })
   document.addEventListener('keydown',e => {
     if (!e.repeat && !['Control','Shift','Alt','Meta'].includes(e.key)) release()
-    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.isContentEditable || e.target.matches('input,textarea,select')) return
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.isContentEditable || e.target.matches('input:not([name=readingUnit],#voiceVolume),textarea,select')) return
     let number
     if (Selah.reader.singleKeys && e.key.toLowerCase()==='e' && !document.body.classList.contains('on-break') && !document.querySelector('dialog[open]'))
-      number = document.querySelector('#page .chosen [data-modern]')
+      number = Selah.reader.targetLine()?.querySelector('[data-modern]')
     if (e.key===' ' || e.key==='Enter') number = e.target.closest('sup[data-modern]')
     if (!number) return
     e.preventDefault()
