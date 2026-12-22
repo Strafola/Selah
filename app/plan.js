@@ -14,7 +14,9 @@
   const minutes = n => Number.isInteger(n) && n >= 1 && n <= 240 ? n : 30
   const total = b => COUNTS[b-1].reduce((sum, v) => sum + v, 0)
 
-  const validScene = n => Number.isInteger(n) && n >= 0 && n <= SelahJourney.length
+  const guide = 'luke-1'
+  const validScene = (n,last = SelahJourney.length) => Number.isInteger(n) && n >= 0 && n <= last
+  const validStep = (scene,n) => Number.isInteger(n) && n >= 0 && n < (SelahJourney[scene]?.ranges.length ?? 1)
   const record = item => !!item && typeof item === 'object' && !Array.isArray(item)
   const inOrder = (a,b) => a-b
   function chaptersFrom(data, strict = false) {
@@ -128,12 +130,12 @@
     const gap = SelahJourney.findIndex((_,i) => !studyProgress(plan,i).complete)
     return gap < 0 ? SelahJourney.length : gap
   }
-  // Older saves could say the guide was complete after only the last study.
-  function restoreStudy(plan,scene,step) {
-    plan.scene = scene === SelahJourney.length ? nextStudy(plan,scene) : scene
-    const count = SelahJourney[plan.scene]?.ranges.length || 0
-    plan.step = scene === plan.scene && Number.isInteger(step) && step >= 0 && step <= count
-      ? step : firstPassage(plan,plan.scene)
+  // The twelve-study guide used different passages, even at matching indices.
+  // Follow the actual verses read when upgrading or checking a completion flag.
+  function restoreStudy(plan,saved) {
+    const current = saved.guide === guide && validScene(saved.scene) && saved.scene < SelahJourney.length
+    plan.scene = current ? saved.scene : nextStudy(plan,SelahJourney.length)
+    plan.step = current && validStep(plan.scene,saved.step) ? saved.step : firstPassage(plan,plan.scene)
   }
 
   // The old cursor counts verses from the start of a book, including completed chapters.
@@ -157,11 +159,12 @@
       chapters: legacy ? migrate(data.positions) : chaptersFrom(data.chapters),
       mode: (legacy ? data.guided === false : data.mode === 'reader') ? 'reader' : 'guide',
       unit: (legacy ? ['quick','passage','long'].includes(data.pace) : data.unit === 'section') ? 'section' : 'chapter',
-      wholeStudy: data.wholeStudy === true,
+      guide,
+      wholeStudy: data.wholeStudy !== false,
       interval: minutes(data.interval),
       speed: Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600 ? data.speed : 180
     }
-    restoreStudy(plan,validScene(data.scene) ? data.scene : 0,data.step)
+    restoreStudy(plan,data)
     return plan
   }
 
@@ -175,11 +178,12 @@
   }
 
   function backup(marks,plan,passages = []) {
-    return {selah:3,marks,progress:{chapters:plan.chapters,scene:plan.scene},passages}
+    const {chapters,scene,step,wholeStudy} = plan
+    return {selah:4,marks,progress:{guide,chapters,scene,step,wholeStudy},passages}
   }
   function mergeBackup(raw,marks,plan,passages = []) {
-    if (!record(raw) || ![1,2,3].includes(raw.selah) || !record(raw.marks)) throw Error('Invalid study backup')
-    const incoming = raw.selah === 3 ? raw.passages : []
+    if (!record(raw) || ![1,2,3,4].includes(raw.selah) || !record(raw.marks)) throw Error('Invalid study backup')
+    const incoming = raw.selah >= 3 ? raw.passages : []
     if (!Array.isArray(incoming) || !incoming.every(validRange)) throw Error('Invalid saved passages')
     const entries = Selah.cleanMarks(raw.marks)
     if (Object.keys(entries).length !== Object.keys(raw.marks).length) throw Error('Invalid study entry')
@@ -188,14 +192,21 @@
     const merged = {...plan,chapters:{...plan.chapters}}
     if (raw.selah >= 2) {
       const saved = raw.progress
-      if (!validScene(saved?.scene) || !record(saved.chapters)) throw Error('Invalid study progress')
+      const legacy = raw.selah < 4
+      if (!record(saved) || !record(saved.chapters) || !validScene(saved.scene,legacy ? 12 : SelahJourney.length))
+        throw Error('Invalid study progress')
+      if (!legacy && (saved.guide !== guide || !validStep(saved.scene,saved.step) || typeof saved.wholeStudy !== 'boolean'))
+        throw Error('Invalid study position')
       const chapters = chaptersFrom(saved.chapters,true)
       for (const [key,verses] of Object.entries(chapters)) {
         const prior = plan.chapters[key] || []
         merged.chapters[key] = [...new Set([...prior,...verses])].sort(inOrder)
       }
-      const scene = Math.max(plan.scene,saved.scene)
-      restoreStudy(merged,scene,scene === plan.scene ? plan.step : undefined)
+      if (legacy) restoreStudy(merged,{})
+      else if (saved.scene > plan.scene || (saved.scene === plan.scene && saved.step >= plan.step)) {
+        merged.wholeStudy = saved.wholeStudy
+        restoreStudy(merged,saved)
+      }
     }
     const kept = new Map()
     for (const range of [...passages,...incoming]) kept.set(range.join(':'),range)

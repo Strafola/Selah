@@ -23,8 +23,10 @@
       // Persist the destination before committing the one-time migration.
       try { localStorage.setItem('selah-terminal.location',JSON.stringify(start)) } catch {}
     }
-    save()
   }
+  // Write the new guide position once, even if an existing reader opens
+  // directly in another tab and doesn't mark a passage on this visit.
+  if (!current || (current.chapters && !current.guide)) save()
   function complete(change,area) {
     if (Selah.place.marked(area)) {
       change.word = Selah.place.saved
