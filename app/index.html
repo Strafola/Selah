@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Selah · King James Bible</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="terminal.css">
+<link rel="stylesheet" href="breaks.css">
+<script defer src="BOOKS.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="core.js"></script>
+<script defer src="XREF.js"></script>
+<script defer src="modules.js"></script>
+<script defer src="introductions.js"></script>
+<script defer src="sections.js"></script>
+<script defer src="journey.js"></script>
+<script defer src="plan.js"></script>
+<script defer src="terminal.js"></script>
+<script defer src="breaks.js"></script>
+</head>
+<body class="on-break">
+<div id="breaks">
+  <div class="mast">
+    <div class="wordmark"><span aria-hidden="true">✝</span> Selah</div>
+    <span class="tagline">Scripture breaks</span>
+    <button id="mobileSections">Sections</button>
+    <button id="mobileTimer">Settings</button>
+    <button id="shortMode">Short readings</button>
+    <button id="studyMode">Bible reader <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="breakGrid">
+    <aside id="library" aria-label="Bible sections">
+      <button id="journeyBtn">Meet Jesus <small id="journeyCount"></small></button>
+      <button id="revisit">Read again <small id="keptCount"></small></button>
+      <div id="groups"></div>
+      <button id="aboutBreaks">Sources &amp; method</button>
+    </aside>
+    <section id="reading" aria-label="Scripture break">
+      <div id="readInner">
+        <div class="overline"><span id="crumb"></span><span id="estimate"></span></div>
+        <div class="readHead">
+          <h1 id="passageTitle" tabindex="-1"></h1>
+          <select aria-label="Bible translation" id="breakVersion"></select>
+        </div>
+
+        <p id="readingCue"></p>
+        <div id="scripture" tabindex="0" aria-label="Passage text"></div>
+        <div id="interpretations" hidden></div>
+        <details id="reflect" hidden><summary>A question to consider</summary><p></p></details>
+        <div id="finishLine"></div>
+        <div id="notice" role="status"></div>
+      </div>
+    </section>
+    <aside id="settings" aria-label="Reminders and reading settings">
+      <section id="prayerPanel">
+        <h2>Before you read</h2>
+        <p>Come to know God more closely. Ask the Holy Spirit to help you understand what you read and remember it when you need it.</p>
+        <button id="pray">Learn to pray →</button>
+      </section>
+      <section id="guidePanel">
+        <h2><label for="lesson">Meet Jesus</label></h2>
+        <select id="lesson"></select>
+        <div id="outline"></div>
+        <p>Take your time. Your place is saved as you scroll.</p>
+      </section>
+      <section class="pace">
+        <h2><label for="pace">Time per break</label></h2>
+        <select id="pace"><option value="quick">About 30 seconds</option><option value="passage">1–2 minutes</option><option value="long">About 5 minutes</option><option value="chapter">Whole chapter</option></select>
+        <details id="speedDetails"><summary>Reading speed</summary><label>Words per minute<input id="speed" type="number" step="5" min="60" max="600" required></label><button id="applySpeed" class="timerBtn">Apply</button></details>
+      </section>
+      <section id="breakBooks">
+        <h2 id="booksTitle"></h2>
+        <div id="bookChoices"></div>
+      </section>
+      <section id="reminders">
+        <h2>Reminders <span id="timerLight"></span></h2>
+        <div id="ticker" role="timer" aria-label="Time remaining"></div>
+        <div id="timerControls"></div>
+        <p id="timerHelp"></p>
+      </section>
+    </aside>
+  </div>
+  <div class="breakFoot"><span id="progress"></span><span id="timerInfo" role="status"></span><span class="sizing"><button id="fontDown" aria-label="Decrease passage text size">A−</button><button id="fontUp" aria-label="Increase passage text size">A+</button></span></div>
+  <dialog id="learn" aria-labelledby="learnHeading">
+    <div class="learnHead"><h2 id="learnHeading">Learn to pray</h2><button id="learnClose" aria-label="Close">×</button></div>
+    <div id="learnBody"></div>
+  </dialog>
+  <dialog id="breakInfo" aria-labelledby="infoHeading">
+    <button id="infoClose" aria-label="Close">×</button>
+    <h2 id="infoHeading">About these readings</h2>
+    <div class="infoBody">
+      <h3>Book groups</h3>
+      <p>The ten sections follow <a href="https://explorethebible.lifeway.com/wp-content/uploads/2023/03/Explore_the_Bible_Kids_Summer23_Print_Extras.pdf#page=33" target="_blank" rel="noopener noreferrer">Lifeway’s Bible Bookshelf</a>, also described by <a href="https://www.cru.org/us/en/train-and-grow/spiritual-growth/transferable-concept-11-how-to-study-the-bible-effectively.html" target="_blank" rel="noopener noreferrer">Cru</a>. The Law includes Genesis. Acts is New Testament history, and Revelation is prophecy.</p>
+      <h3>Where to pause</h3>
+      <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). We combine or split sections for short breaks and stay inside one chapter. The introductions are by Selah. Times are estimates.</p>
+      <h3>Your place</h3>
+      <p>Meet Jesus offers twelve extended studies. Read as much as you like, then come back where you paused. For shorter readings, choose a Bible section and set your time per break. Only “Mark as read” advances the passage in a book. Your reading position stays on this device. Selah does not track game activity.</p>
+      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. KJV is the default. Try BSB for contemporary English, or compare editions in the Bible reader. Use “Keep” to collect passages to pray over and revisit.</p>
+      <h3>Further reading on 1 Peter</h3><p>Compare the <a href="https://www.usccb.org/sites/default/files/flipbooks/catechism/167/" target="_blank" rel="noopener noreferrer">Catechism, paragraphs 632–635</a>, <a href="https://learn.ligonier.org/devotionals/spirits-prison" target="_blank" rel="noopener noreferrer">Ligonier’s study on the spirits in prison</a> and <a href="https://www.thegospelcoalition.org/themelios/article/the-hopelessness-of-the-unevangelized/" target="_blank" rel="noopener noreferrer">Themelios, sections 3.1.9–10</a>. Selah’s commentary and prayers are separate from the Bible text.</p>
+      <h3>Windows controls</h3><p>Switch to Selah with Alt+Tab. Right-click its system tray icon to enable Ctrl+Alt+S for this session. Optional desktop reminders can appear over other apps. Closing the program stops notifications.</p>
+      <p>Open Bible reader → Sources for edition and commentary credits.</p>
+      <details><summary>Software licenses and notices</summary><pre id="legalText"><a href="NOTICES.txt" target="_blank" rel="noopener">Application and Windows components</a>
+<a href="OFL.txt" target="_blank" rel="noopener">JetBrains Mono</a></pre></details>
+    </div>
+  </dialog>
+</div>
+<header>
+  <button id="backToBreaks" title="Scripture breaks (b)">← Breaks</button>
+  <button data-cmd="menu" id="brand" aria-label="Selah menu"><b>✝</b> Selah</button>
+  <button data-cmd="goto" class="jump" title="Go to a reference (Ctrl+G)"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
+  <nav>
+    <button data-cmd="search"><kbd>/</kbd> Search</button>
+    <button data-cmd="saved"><kbd>M</kbd> Marks</button>
+    <button data-cmd="history"><kbd>H</kbd> History</button>
+    <button data-cmd="study"><kbd>u</kbd> Study</button>
+    <button data-cmd="help"><kbd>?</kbd> Keys</button>
+  </nav>
+  <button data-cmd="versions" id="version" title="Choose Bible version (t)">KJV ▾</button>
+</header>
+<main>
+  <section id="books" class="pane">
+    <div class="caption"><button data-cmd="sort">Books</button><button id="order" data-cmd="sort" title="Switch book order (a)">A–Z</button></div>
+    <div class="scroll" id="bookList" aria-label="Books"></div>
+  </section>
+  <section id="chapters" class="pane">
+    <div class="caption"><span>Ch</span></div>
+    <div class="scroll" id="chapList" aria-label="Chapters"></div>
+  </section>
+  <section id="text" class="pane">
+    <div class="caption"><button id="heading" data-cmd="goto"></button><div><button data-cmd="prev" aria-label="Previous chapter">[</button><button data-cmd="next" aria-label="Next chapter">]</button></div></div>
+    <div class="bar">
+      <button id="verseNo" data-cmd="verse"></button>
+      <button data-cmd="mark" id="mark">Mark</button>
+      <button data-cmd="color" id="colorBtn">Color</button>
+      <button data-cmd="share">Share</button>
+      <button data-cmd="audio" id="voice">Listen</button>
+      <button data-cmd="compare" id="compare" title="Read two versions (x)">Compare</button>
+    </div>
+    <div id="columns" hidden></div>
+    <div id="page" class="scroll" aria-label="Bible reading pane"></div>
+    <div id="legal"><button data-cmd="versions" id="edition">King James Version</button><button data-cmd="credits">Sources</button><button data-cmd="smaller" aria-label="Decrease text size">A−</button><button data-cmd="larger" aria-label="Increase text size">A+</button><button data-cmd="focus" title="Toggle focus mode">f focus</button></div>
+  </section>
+  <section id="study" class="pane">
+    <div class="caption"><span>Study</span><button data-cmd="study" aria-label="Close study">×</button></div>
+    <div id="studyScroll" class="scroll">
+      <h2 id="studyTitle"></h2>
+      <section id="commentPanel">
+        <h3>Commentary<button data-cmd="authors" id="author" title="Choose commentary"></button></h3>
+        <button data-cmd="comment" id="excerpt"></button>
+        <div id="commentLinks"></div>
+      </section>
+      <h3>Cross-references</h3><div id="refs"></div>
+      <h3><label for="note">Verse note</label><span id="saved"></span></h3>
+      <textarea id="note" maxlength="12000" placeholder="Write a note…" rows="4"></textarea>
+      <div class="pair"><button data-cmd="notes">All notes</button><button data-cmd="backup">Backup</button></div>
+      <section id="nearby"></section>
+    </div>
+  </section>
+</main>
+<div id="commands"><button data-cmd="goto"><kbd>:</kbd> Go to</button><button data-cmd="search"><kbd>/</kbd> Find</button><button data-cmd="prev"><kbd>[</kbd> Prev</button><button data-cmd="next"><kbd>]</kbd> Next</button><button data-cmd="mark"><kbd>m</kbd> Mark</button><button data-cmd="color"><kbd>c</kbd> Highlight</button><button data-cmd="note"><kbd>i</kbd> Note</button><button data-cmd="menu"><kbd>^P</kbd> Commands</button><button id="shareSmall" data-cmd="share">Share</button></div>
+<footer><b id="state">NORMAL</b><span role="status" id="message"></span><span id="position"></span><button data-cmd="help">? help</button></footer>
+<dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
+<input type="file" hidden id="file" accept="application/json,.json">
+<noscript>Enable JavaScript to use the reader.</noscript>
+</body>
+</html>

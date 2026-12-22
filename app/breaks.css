@@ -1,0 +1,204 @@
+/* Breaks use the reader's keyboard typeface for navigation and a serif text face. */
+body.on-break{padding:0;background:#161b1b}
+body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important}
+#backToBreaks{color:var(--active);font-size:14px;white-space:nowrap}
+#breaks{
+  --ink:#f0eee4;--muted:#a8b4ac;--accent:#a4d6b6;--rule:#38413e;--shade:#242e2b;--amber:#d8b881;
+  --edge:clamp(18px,2.5vw,42px);
+  display:flex;flex-direction:column;height:100%;font-size:14px;line-height:1.55;color:var(--ink);
+  background:#151b1a;scrollbar-color:#434f4c transparent
+}
+#breaks :is(button,input,select,summary,a):focus-visible,#scripture:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#breaks button:not(:disabled):hover{color:var(--ink);background:#303d37}
+#breaks .mast,#breaks .breakFoot,.readHead,.overline,#finishLine,.timerActions,.doneLine{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+#breaks .mast{min-height:67px;border-bottom:1px solid var(--rule);padding:10px var(--edge);justify-content:flex-start;gap:20px}
+.wordmark{font-size:23px;letter-spacing:-1px;font-weight:700;display:flex;align-items:center;gap:10px}
+.wordmark span{color:var(--accent);font-size:26px}
+#breaks .tagline{font-size:14px;color:var(--muted);border-left:1px solid #4d5b55;padding-left:20px}
+#breaks .mast button{font-size:14px;border:1px solid #515d57;border-radius:4px;padding:7px 13px}
+#studyMode{color:var(--ink);margin-left:auto}
+#studyMode span{padding-left:6px;color:var(--accent)}
+#mobileSections,#mobileTimer{display:none}
+.breakGrid{
+  display:grid;grid-template-columns:clamp(216px,19vw,292px) minmax(0,1fr) clamp(236px,20.5vw,310px);
+  flex:1;min-height:0;max-width:1920px;align-self:center;width:100%
+}
+#breaks aside,#reading{overflow:auto;overscroll-behavior:contain}
+#breaks aside{padding:28px clamp(15px,1.8vw,32px);min-height:0}
+#breaks h2,.overline{
+  color:var(--muted);font:600 12px/1.55 Jet,monospace;letter-spacing:1.15px;text-transform:uppercase
+}
+#library{display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--rule)}
+#groups h2{margin:25px 0 9px 9px}
+#groups h2:first-child{margin-top:0}
+#breaks #library button:not(#aboutBreaks),#bookChoices button{
+  width:100%;display:flex;gap:3px;justify-content:space-between;align-items:center;border-radius:4px;
+  font-size:14px;line-height:1.4;padding:10px 9px;color:#d4ddd6
+}
+#breaks #library #journeyBtn{margin:0;font-weight:650}
+#breaks #library button[aria-pressed=true],#bookChoices button[aria-pressed=true]{
+  color:var(--accent);background:#283b32;box-shadow:inset 3px 0 var(--accent)
+}
+#breaks aside button small{color:#92a499;font-size:12px}
+#breaks aside button[aria-pressed=true] small{color:var(--accent)}
+#aboutBreaks{margin-top:auto;padding:8px 9px;color:var(--muted);font-size:13px}
+#reading{background:#1b2120}
+#readInner{max-width:860px;padding:clamp(30px,4.3vw,80px) clamp(28px,4.5vw,82px) 48px;margin:0 auto}
+.overline{color:var(--accent);margin-bottom:12px;letter-spacing:1.5px}
+#estimate{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
+#breaks h1{font:normal clamp(32px,3.25vw,49px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-1.2px;text-wrap:balance}
+#breaks select,#breaks input:not([type=checkbox]){
+  font:inherit;color:var(--ink);background:#171e1c;border:1px solid #4a5750;border-radius:4px;padding:8px 9px;
+  min-width:0;cursor:pointer
+}
+#breaks select{width:100%;font-size:14px}
+#breaks select#breakVersion{width:auto;max-width:110px;color:var(--accent);padding:6px 9px;font-weight:600}
+#readingCue{color:#b7c2bb;font:normal 16px/1.52 'Segoe UI',Arial,sans-serif;margin:8px 0 0;max-width:68ch}
+#scripture{
+  margin-top:22px;border-top:1px solid var(--rule);padding-top:12px;
+  font:normal var(--script-size)/1.63 Georgia,'Times New Roman',serif;color:#f3f0e6;overflow-wrap:anywhere
+}
+.passageBody sup{color:var(--amber);font:500 .56em/0 Jet,monospace;margin:0 .38em 0 .22em;vertical-align:.58em}
+.passageBody sup:first-child{margin-left:0}
+#scripture:empty{display:none}
+#scripture .omission{color:var(--muted);font-size:80%;font-style:italic}
+#breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 Jet,monospace}
+#breaks summary:hover{color:var(--ink)}
+#reflect{margin-top:20px}
+#reflect p{margin:10px 0;color:#dce4de;font:italic 19px/1.5 Georgia,serif}
+#finishLine{padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);flex-wrap:wrap}
+#finishLine:empty{display:none}
+#breaks button.positive,#breaks .secondary,#breaks .timerBtn,#breaks .startBtn{
+  font-size:14px;border-radius:4px;font-weight:550;text-align:center;line-height:1.5
+}
+#breaks button.positive{padding:11px 16px;background:var(--accent);color:#102219}
+#breaks button.positive span{margin-left:6px}
+#breaks button.positive:hover{background:#c4eacc;color:#102219}
+#breaks .secondary{padding:10px 0;color:var(--muted)}
+.doneLine{color:var(--accent);gap:16px}
+.doneLine button,#changeGoal,#goalStatus button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#notice:not(:empty){color:var(--muted);font-size:13px;margin:16px 0}
+#settings{border-left:1px solid var(--rule)}
+#settings section{padding:22px 0;border-top:1px solid var(--rule)}
+#settings section:first-child{padding-top:4px;border:none}
+#settings h2{margin-bottom:12px}
+#breaks input[type=number]{width:75px;font-size:14px;padding:6px 7px;text-align:center}
+#settings label:not(h2 label){display:flex;align-items:center;gap:10px}
+#speedDetails{margin-top:12px}
+#speedDetails label{margin:12px 0;font-size:13px}
+#speedDetails button{width:100%}
+#reminders h2{display:flex;align-items:center;justify-content:space-between}
+#timerLight{letter-spacing:0;font-weight:500}
+#reminders:not([data-mode=off]) #timerLight{color:var(--accent)}
+#breaks .check{margin:13px 0;font-size:12px;color:var(--muted);gap:7px}
+#breaks input[type=checkbox]{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--accent)}
+#breaks .timerBtn,#breaks .startBtn{border:1px solid #51635a;color:var(--accent);font-size:13px;padding:8px 9px;flex:1}
+#breaks .startBtn{display:block;width:100%;margin-top:12px}
+.timerActions{gap:8px}
+#ticker:not(:empty){font-size:25px;color:var(--accent);margin-bottom:8px}
+#timerHelp{font:normal 14px/1.48 'Segoe UI',Arial,sans-serif;margin-top:11px;color:var(--muted)}
+#breaks .breakFoot{padding:6px var(--edge);border-top:1px solid var(--rule);font-size:12px;color:var(--muted);min-height:40px}
+#timerInfo{margin-left:auto;color:var(--accent)}
+#breaks .sizing button{padding:3px 8px;color:#c2d4c6;font-weight:500;font-size:14px}
+#breakInfo{background:#1b2120;border-color:var(--rule);padding:25px 28px}
+#infoClose{font-size:24px;position:absolute;right:18px;top:12px}
+#breakInfo h2{font:normal 28px/1.2 Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:8px}
+#breakInfo .infoBody{overflow:auto;padding-right:10px}
+#breakInfo h3{color:var(--accent);font-weight:650;margin:12px 0 4px}
+#breakInfo p{font:normal 16px/1.55 'Segoe UI',Arial,sans-serif;color:#c7d2ca}
+#breakInfo a{color:var(--accent)}
+@media(max-height:760px){
+  #breaks aside{padding-block:17px}
+  #groups h2{margin-top:15px}
+  #library{gap:18px}
+  #breaks #library button:not(#aboutBreaks){padding-block:8px}
+  #readInner{padding-top:28px}
+  #breaks .mast{min-height:54px;padding-block:6px}
+}
+@media(max-width:1120px){
+  #readInner{padding-inline:28px}
+  #breaks .breakGrid{grid-template-columns:207px minmax(0,1fr) 225px}
+  #breaks aside{padding-inline:12px}
+  #breaks #library button:not(#aboutBreaks),#bookChoices button{font-size:13px}
+  body:not(.on-break) header{gap:10px}
+}
+@media(max-width:950px){
+  #breaks .breakGrid{display:flex}
+  #mobileSections,#mobileTimer{display:inline-block}
+  #breaks .mast{gap:10px}
+  #breaks .tagline,#breaks aside,#breaks[data-drawer=mobileTimer] #reading,#breaks[data-drawer=mobileSections] #reading{display:none}
+  #breaks[data-drawer=mobileTimer] #settings,#breaks[data-drawer=mobileSections] #library{display:block;border:0;max-width:480px;margin:0 auto;width:100%;padding:24px}
+  #breaks #groups h2{margin-top:22px}
+  #breaks #mobileSections[aria-expanded=true],#breaks #mobileTimer[aria-expanded=true]{background:#283b32;color:var(--accent)}
+  #reading{width:100%}
+  #readInner{max-width:720px}
+  #breaks #aboutBreaks{margin-top:22px}
+  body:not(.on-break) #brand{display:none}
+}
+@media(max-width:570px){
+  #breaks .mast{gap:6px;padding:9px 10px;min-height:56px}
+  #breaks .mast button{padding:6px;font-size:12px}
+  #breaks .wordmark{font-size:17px;gap:4px}
+  .wordmark span,#studyMode span,#timerInfo{display:none}
+  #readInner{padding:26px 18px}
+  #breaks .breakFoot{padding-inline:10px;gap:6px}
+  .sizing{flex-shrink:0}
+  #breaks h1{font-size:32px}
+  #breaks .positive,#breaks .secondary{font-size:13px}
+  #breaks .overline{font-size:11px}
+  #scripture{font-size:var(--script-size)}
+  #backToBreaks{font-size:12px}
+}
+@media(max-width:380px){#breaks .wordmark{display:none}}
+#breaks #library #revisit{margin-top:-20px}
+#breaks #library button[aria-pressed=true]:not(#aboutBreaks){color:var(--accent)}
+#guidePanel p,#prayerPanel p,#interpretations p,#learn p{font:normal 15px/1.5 'Segoe UI',Arial,sans-serif;color:#c2cdc6}
+#guidePanel p{font-size:14px;color:var(--muted);margin-top:9px}
+#pray,#learnBody button{color:var(--accent);font-weight:550;font-size:14px;margin-top:12px}
+#outline{margin-top:10px;display:flex;flex-direction:column}
+#outline button{font-size:13px;padding:4px 2px;color:#cee5d6}
+#breaks #lesson{font-size:13px;text-overflow:ellipsis}
+.rangeHead,.learnHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.rangeHead{font:500 13px/1.5 Jet,monospace;color:var(--accent);margin:0 0 13px}
+.rangeHead button{padding:5px 0}
+.part+.part{margin-top:28px;padding-top:15px;border-top:1px solid var(--rule)}
+.part{scroll-margin:20px}
+#learn{padding:22px 26px;width:min(680px,94vw);background:#1b2120;border-color:var(--rule)}
+#learn h2{font:normal 30px/1.25 Georgia,serif;text-transform:none;letter-spacing:-.5px;color:var(--ink)}
+#learnClose{font-size:24px;padding:0 6px}
+#learnBody{overflow:auto;padding-right:12px}
+#learnBody p,#interpretations p{font-size:16px;line-height:1.55;margin:10px 0}
+#learnBody .passageBody,#interpretations .passageBody{font:normal max(18px,calc(var(--script-size) - 2px))/1.6 Georgia,serif;color:var(--ink)}
+#learnBody h3,#interpretations h3{color:var(--amber);margin:19px 0 10px;font-weight:500}
+#learnBody blockquote{font:italic 20px/1.55 Georgia,serif;margin:0 0 24px;padding-left:18px;border-left:2px solid var(--accent)}
+#learnBody details,#interpretations details{border-top:1px solid var(--rule);padding:12px 0}
+#breaks summary.verseHeading{font-size:14px;color:var(--accent)}
+#learnBody details .passageBody,#interpretations details .passageBody{margin-top:12px}
+#interpretations{border-top:1px solid var(--rule);margin-top:28px}
+#breaks .part .passageBody sup{white-space:nowrap}
+#breaks .part .passageBody sup::after{content:"\2060"}
+@media(max-height:760px){#breaks #library button:not(#aboutBreaks){padding-block:7px}}
+#shortMode{margin-left:auto;color:var(--accent)}
+#breaks .mast #studyMode{margin-left:0}
+#breaks #readInner{padding-top:clamp(26px,3.35vw,56px)}
+#breaks #readingCue{margin-top:15px}
+.readHead{align-items:flex-start}
+#breaks .readHead select{flex-shrink:0;margin-top:4px}
+#breaks .part+.part .rangeHead button:first-child{font-size:16px}
+#breaks #guidePanel select{max-width:100%}
+#breaks #settings #bookChoices{max-height:225px;overflow:auto}
+#breaks #settings section#breakBooks{padding-block:16px}
+#breaks #settings #bookChoices button{padding-block:7px}
+#breaks #settings #booksTitle{margin-bottom:6px}
+@media(max-width:950px){#breaks .mast #mobileSections{margin-left:auto}#shortMode{margin-left:0}}
+@media(max-width:610px){
+  #breaks .mast button{font-size:12px;padding:6px}
+  #breaks .mast{gap:5px;padding:9px 8px}
+  #breaks .mast #shortMode{display:none}
+  .wordmark span{display:none}
+  #breaks h1{font-size:29px}
+  #progress{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+#legalText{white-space:pre-wrap;font:12px/1.5 Jet,monospace;overflow-wrap:anywhere;user-select:text}

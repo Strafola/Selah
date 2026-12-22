@@ -1,0 +1,568 @@
+'use strict'
+;(()=>{
+const $=id=>document.getElementById(id),dialog=$('dialog'),page=$('page'),body=document.body
+const {label,valid,reference,parse,colors,cleanMarks,adjacent,fold}=Selah
+const directLink = valid(location.hash.slice(1).replaceAll('-',':'))
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const button=(cmd,content,id='',cls='',attributes='')=>`<button class="${cls}" data-cmd="${cmd}" data-id="${esc(id)}" ${attributes}>${content}</button>`
+const row=(cmd,content,hint='',id='')=>button(cmd,`<span>${content}</span><small>${esc(hint)}</small>`,id,'row')
+const anchor=(url,title)=>`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(title)}</a>`
+const small=matchMedia('(max-width:1120px)'),phone=matchMedia('(max-width:750px)')
+let stored=true
+function read(k,def){
+  try{return JSON.parse(localStorage.getItem('selah-terminal.'+k))??def}catch{stored=false;return def}
+}
+function write(k,value){
+  try{localStorage.setItem('selah-terminal.'+k,JSON.stringify(value));stored=true}
+  catch{stored=false;say('Browser storage full or unavailable. Export your notes.')}
+}
+const historyRows=read('recent',[])
+let marks=cleanMarks(read('marks',{})),recent=Array.isArray(historyRows)?historyRows.filter(valid).slice(0,50):[]
+let size=Math.min(26,Math.max(14,Number(read('size',17))||17)),alpha=!!read('alpha',false)
+const hash=()=>location.hash.slice(1).replaceAll('-',':')
+let [book,ch,v=1]=parse([hash(),read('location',''),'43:1:1'].find(valid))
+let pane='text',pickBook=book,pickCh=ch,order=[],popup='',popupIndex=-1
+const lookup=(items,id)=>items.find(m=>m.id===id)
+let version=lookup(VERSIONS,read('version','KJV'))?.id||'KJV'
+let author=lookup(AUTHORS,read('author',''))?.id||AUTHORS[0].id
+let second='',bible=null,parallel=null,commentary=null,commentError='',rows=[],requestNumber=0,commentRequest=0
+let query='',lastFind='',scope='all',matches=[],busy=false,notice='',playing=false
+const key=()=>[book,ch,v].join(':'), chapter=()=>book+':'+ch, active=()=>marks[key()]||{}
+const numbers=()=>rows.length?rows.map(r=>r.n):Array.from({length:Selah.length(book,ch)},(_,i)=>i+1)
+const line=()=>rows[v-1]?.text||''
+const citation=()=>label(key())+' ('+version+')'+(line()?'\n'+line():'')
+const peak=()=>rows.length||Selah.length(book,ch)
+
+let messageTimer
+function say(text){
+  if(dialog.open){$('feedback').textContent=text;return}
+  clearTimeout(messageTimer);$('message').textContent=text
+  messageTimer=setTimeout(status,3500)
+}
+function status(){
+  $('message').textContent=stored?(phone.matches?version+' · '+label(key()):pane==='text'?'j/k verses   h/l panes   : jump':pane==='books'?'j/k move   Enter chapters   a sort':'j/k move   Enter read'):'Storage unavailable'
+  $('position').textContent=`${version}  │  ${label(key())}  │  ${pane}  │  ${Math.min(100,Math.round(v/peak()*100))}%`
+  $('state').textContent=busy?'LOADING':playing?'LISTEN':second?'COMPARE':'NORMAL'
+  $('where').textContent=label(key())
+  $('heading').textContent=label(chapter())+' · '+version+(second?' / '+second:'')
+  $('verseNo').textContent=`v.${v}/${peak()}`
+  $('mark').textContent=active().bookmark?'Marked':'Mark'
+  $('colorBtn').dataset.color=active().highlight||''
+  $('colorBtn').title=active().highlight||'Highlight this verse'
+  $('colorBtn').textContent=active().highlight||'Color'
+  $('mark').style.color=active().bookmark?'var(--number)':''
+  $('version').textContent=version+' ▾'
+  $('edition').textContent=lookup(VERSIONS,version).name
+  $('voice').textContent=playing?'Stop':'Listen'
+  $('compare').textContent=second?'Single':'Compare'
+  $('compare').dataset.cmd=second?'single':'compare'
+  $('compare').title=second?'Return to one version':'Read two versions (x)'
+  if(!body.classList.contains('on-break'))document.title=label(key())+' · '+version+' · Selah'
+}
+
+function focus(name){
+  if(phone.matches&&['books','chapters'].includes(name))name='text'
+  pane=name
+  for(const el of document.querySelectorAll('main>.pane'))el.classList.toggle('active',el.id===pane)
+  status()
+}
+function savePosition(replace=true){
+  write('location',key())
+  const value='#'+key().replaceAll(':','-')
+  if(location.hash!==value)try{history[replace?'replaceState':'pushState']({},'',value)}catch{/* Local file viewers can disable history writes. */}
+}
+function remember(){
+  recent=[key(),...recent.filter(k=>k.split(':').slice(0,2).join(':')!==chapter())].slice(0,50)
+  write('recent',recent)
+}
+function books(){
+  order=BOOKS.map((_,i)=>i+1)
+  if(alpha)order.sort((a,b)=>BOOKS[a-1].localeCompare(BOOKS[b-1]))
+  $('order').textContent=alpha?'Bible':'A–Z'
+  $('bookList').innerHTML=order.map(b=>{
+    const group=alpha?'':b===1?'<h3>Old Testament</h3>':b===40?'<h3>New Testament</h3>':''
+    return group+button('book',esc(BOOKS[b-1])+'<span>'+COUNTS[b-1].length+'</span>',b,b===pickBook?'current':'')
+  }).join('')
+  const list=$('bookList'),chosen=list.querySelector('.current')
+  if(chosen){
+    const y=chosen.getBoundingClientRect().top-list.getBoundingClientRect().top
+    if(y<0||y>list.clientHeight-chosen.offsetHeight)chosen.scrollIntoView({block:pane==='books'?'nearest':'center'})
+  }
+  chapters()
+}
+function chapters(){
+  $('chapList').innerHTML=COUNTS[pickBook-1].map((_,i)=>button('chapter',i+1,i+1,i+1===pickCh?'current':'',`aria-label="${BOOKS[pickBook-1]} chapter ${i+1}"`)).join('')
+  $('chapList').querySelector('.current')?.scrollIntoView({block:'nearest'})
+}
+function authorBox(){
+  modal('authors','Choose commentary',AUTHORS.map(m=>button('setAuthor',
+    `<span>${esc(m.name)}<small>${esc(m.description)}</small></span><b>${m.id===author?'✓':''}</b>`,m.id,'row option')).join(''))
+}
+const entries=()=>commentary?.[chapter()]||[]
+const currentComment=()=>Selah.commentFor(entries(),v)
+const coverage=([lo,hi])=>!lo?'Chapter overview':lo===hi?'Verse '+lo:'Verses '+lo+'–'+hi
+function paintComment(){
+  const name=lookup(AUTHORS,author).name
+  $('author').textContent=name.split(' ').at(-1)+' ▾'
+  const item=currentComment()
+  const excerpt=$('excerpt'),links=$('commentLinks')
+  excerpt.disabled=!item
+  excerpt.textContent=commentError||(!commentary?'Loading '+name+'…':item?item[2]:
+    author==='burkitt'&&book<40?'Burkitt covers the New Testament.':'No entry for this verse.')
+  excerpt.title=item?'Open full commentary':''
+  links.innerHTML=commentError?button('setAuthor','Retry',author):
+    !commentary?'':(item?'<span>'+coverage(item)+'</span>'+button('comment','Read more'):
+      (entries().length?button('comment','Chapter entries'):'')+button('authors','Choose another'))
+}
+async function loadAuthor(id){
+  const seq=++commentRequest
+  author=id;commentary=null;commentError='';paintComment()
+  try{
+    const data=await Selah.module(id)
+    if(seq!==commentRequest)return
+    commentary=data;write('author',author)
+  }catch(err){if(seq===commentRequest)commentError=err.message}
+  paintComment()
+  if(popup==='comment')fullComment()
+}
+function fullComment(){
+  const group=entries(),item=currentComment()
+  let content='<div class="pair authorTabs">'+AUTHORS.map(m=>button('readAuthor',esc(m.name.split(' ').at(-1)),m.id,author===m.id?'selected':'')).join('')+'</div>'
+  content+='<h3>'+esc(lookup(AUTHORS,author).name)+' · '+esc(lookup(AUTHORS,author).description)+'</h3>'
+  if(!commentary)content+='<p>'+esc(commentError||'Loading commentary…')+'</p>'
+  else if(!group.length)content+='<p>No entry for this chapter. Choose a different author above.</p>'
+  else {
+    if(!item)content+='<p>No entry covers this verse. Other entries for the chapter follow.</p>'
+    const ordered=item?[item,...group.filter(e=>e!==item)]:group
+    content+=ordered.map(entry=>{
+      const [lo,,value]=entry,dest=chapter()+':'+lo
+      return '<article><h2>'+coverage(entry)+(lo&&valid(dest)?button('go',label(dest),dest):'')+'</h2><div>'+esc(value)+'</div></article>'
+    }).join('')
+  }
+  modal('comment','Commentary · '+label(key()),content)
+}
+function readAuthor(id){
+  loadAuthor(id);fullComment()
+}
+
+function study(){
+  if(document.activeElement!==$('note'))$('studyScroll').scrollTop=0
+  paintComment()
+  $('studyTitle').textContent=label(key())
+  const refs=(XREF[key()]||[]).filter(valid)
+  $('refs').innerHTML=refs.map((dest,i)=>button('go',label(dest)+'<span>'+(i+1)+'</span>',dest)).join('')||'<p>No linked references.</p>'
+  $('note').value=active().note||''
+  $('saved').textContent=active().note&&stored?'Saved':''
+  $('nearby').innerHTML='<h3>Recent passages</h3>'+recent.filter(id=>!id.startsWith(chapter()+':')).slice(0,5).map(id=>button('go',label(id),id)).join('')+(!recent.slice(1).length?'<div class="blurb">Your next chapter will appear here.</div>':'')
+}
+function toggleStudy(show){
+  const on=$('study').offsetWidth>0
+  show??=!on
+  body.classList.remove('zen')
+  body.classList.toggle('noStudy',!show)
+  body.classList.toggle('showStudy',show&&small.matches)
+  if(!show)focus('text')
+  if(show)study()
+}
+function change(prop,value){
+  const obj=active()
+  if(value)obj[prop]=value;else delete obj[prop]
+  if(Object.keys(obj).length)marks[key()]=obj;else delete marks[key()]
+  write('marks',marks)
+  if(prop!=='note'){renderPage(false);status()}
+}
+$('note').oninput=e=>{
+  const s=e.target.value
+  change('note',s.trim()?s:'')
+  const symbol=page.querySelector('.chosen em')
+  if(symbol)symbol.textContent=(active().bookmark?'*':'')+(active().note?'⁺':'')
+  $('saved').textContent=stored?(s.trim()?'Saved':''):'Unsaved'
+}
+window.addEventListener('storage',e=>{
+  if(e.key==='selah-terminal.marks'){
+    marks=cleanMarks(read('marks',{}))
+    if(document.activeElement!==$('note'))study()
+    renderPage(false);status()
+  }
+})
+function close(){
+  matches=[]
+  if(dialog.open)dialog.close()
+  popup='';$('content').replaceChildren();$('feedback').textContent=''
+}
+function modal(type,title,html,autofocus){
+  popup=type;popupIndex=-1;dialog.dataset.kind=type
+  $('title').textContent=title
+  $('content').innerHTML=html;$('feedback').textContent=''
+  if(!dialog.open)dialog.showModal()
+  $('content').scrollTop=0
+  ;(autofocus?$(autofocus):$('content').querySelector('button')||dialog.querySelector('button'))?.focus({preventScroll:true})
+}
+dialog.oncancel=e=>{e.preventDefault();close()}
+dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}
+function versions(compare=false){
+  const key=compare?second:version
+  const choices=VERSIONS.filter(m=>!compare||m.id!==version)
+  const content=(compare&&second?row('single','Read '+version+' only','Close comparison'):'')+
+    choices.map(m=>button(compare?'pair':'setVersion',
+      `<b>${esc(m.id)}</b><span>${esc(m.name)}<small>${esc(m.description)}</small></span><i>${key===m.id?'✓':''}</i>`,
+      m.id,'row option'+(key===m.id?' selected':''))).join('')
+  modal('versions',compare?'Compare '+version+' with…':'Bible versions · '+VERSIONS.length,content)
+}
+async function loadVersions(id,other=''){
+  const serial=++requestNumber
+  stopAudio()
+  busy=true;notice='';status()
+  if(!bible)renderPage()
+  else say('Opening '+[id,other].filter(Boolean).join(' / ')+'…')
+  try{
+    const [data,compare]=await Promise.all([Selah.module(id),other?Selah.module(other):null])
+    if(serial!==requestNumber)return
+    version=id;second=other;bible=data;parallel=compare
+    write('version',id);lastFind='';matches=[]
+  }catch(err){
+    if(serial!==requestNumber)return
+    if(bible){
+      busy=false;status();say(err.message);return
+    }
+    notice=err.message
+  }
+  busy=false;reloadRows();focus('text');study();renderPage()
+}
+function reloadRows(){
+  rows=bible?Selah.chapterRows(book,ch,bible,parallel,v):[]
+}
+function go(id,push=true){
+  if(!valid(id))return
+  close();stopAudio()
+  ;[book,ch,v=1]=parse(id)
+  if(phone.matches)toggleStudy(false)
+  pickBook=book;pickCh=ch
+  reloadRows();remember();books();study();focus('text')
+  savePosition(!push);renderPage()
+}
+function choose(n,fromVoice=false){
+  if(!numbers().includes(n))return
+  if(!fromVoice)stopAudio()
+  v=n;savePosition();remember();status();study();renderPage(false)
+}
+function phrase(str,id){
+  return str?esc(str):'<span class="missing">No separate verse in '+esc(id)+'</span>'
+}
+function renderPage(reposition=true){
+  const scroll=page.scrollTop
+  $('columns').hidden=!second
+  page.classList.toggle('parallel',!!second)
+  $('columns').innerHTML=second?button('versions',version+' ▾')+button('swap','Swap')+button('compare',second+' ▾'):''
+  if(notice)page.innerHTML='<div class="blurb">'+esc(notice)+'</div><div class="pair">'+button('reload','Retry')+button('versions','Choose version')+'</div>'
+  else if(!bible)page.innerHTML='<div class="blurb">Opening '+esc(version)+'…</div>'
+  else page.innerHTML=rows.map(r=>{
+    const mark=marks[chapter()+':'+r.n]||{}
+    const col=(str,id)=>`<span class="phrase"><small>${esc(id)}</small>${phrase(str,id)}</span>`
+    return button('select',`<span class="n">${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${mark.bookmark?'*':''}${mark.note?'⁺':''}</em>`,
+      r.n,'line'+(r.n===v?' chosen':''),`data-color="${mark.highlight||''}" aria-pressed="${r.n===v}"`)
+  }).join('')
+  const chosen=page.querySelector('.chosen')
+  page.scrollTop=reposition?0:scroll
+  if(chosen){
+    const rect=chosen.getBoundingClientRect(),bounds=page.getBoundingClientRect()
+    if(reposition&&rect.bottom>bounds.bottom)page.scrollTop+=rect.top-bounds.top-page.clientHeight*.22
+    else if(rect.top<bounds.top||rect.height>bounds.height&&rect.bottom>bounds.bottom)page.scrollTop+=rect.top-bounds.top
+    else if(rect.bottom>bounds.bottom)page.scrollTop+=rect.bottom-bounds.bottom+6
+  }
+}
+
+function gotoBox(){
+  modal('goto','Go to reference',`<input id="jumpBox" placeholder="John 3:16, Ps 23, :find hope" aria-label="Reference or command" autocomplete="off"><div id="choices"></div>`,'jumpBox')
+  const update=()=>{
+    const q=$('jumpBox').value.trim().replace(/^:/,'').trim()
+    const dest=reference(q,book)
+    const cmd=commands.find(([name])=>q===name)
+    let html=dest?row('go',label(dest),'Open',dest):''
+    if(cmd)html+=row(cmd[0],cmd[1],cmd[2])
+    if(q.startsWith('find '))html+=row('find',esc(q.slice(5)),'Search '+version,q.slice(5))
+    if(!html&&q){
+      const match=Selah.findBook(q)
+      for(const [i,name] of BOOKS.entries())if(i+1===match||fold(name).includes(fold(q)))html+=row('pick',name,COUNTS[i].length+' ch',i+1)
+    }
+    if(!q)html='<h3>Browse</h3>'+row('pick',BOOKS[book-1],'Chapters',book)+row('allbooks','All books','66')+'<h3>Recent</h3>'+recent.slice(0,5).map(id=>row('go',label(id),version,id)).join('')
+    $('choices').innerHTML=html||'<p>Check the book, chapter and verse.</p>'
+    popupIndex=-1
+  }
+  $('jumpBox').oninput=update;update()
+}
+function pick(bookId){
+  const isBook=bookId>0
+  modal('pick',isBook?BOOKS[bookId-1]:'Books',isBook?'<div class="numbers">'+COUNTS[bookId-1].map((_,i)=>button('go',i+1,bookId+':'+(i+1),bookId===book&&i+1===ch?'chosen':'')).join('')+'</div>'+row('allbooks','All books',''):BOOKS.map((title,i)=>row('pick',title,COUNTS[i].length,i+1)).join(''))
+}
+function verseBox(){
+  modal('verse',label(chapter()),'<div class="numbers">'+numbers().map(n=>button('select',n,n,n===v?'chosen':'')).join('')+'</div>')
+  dialog.querySelector('.chosen')?.scrollIntoView({block:'nearest'})
+}
+function stepVerse(delta){
+  const ns=numbers(),i=ns.indexOf(v)
+  if(ns[i+delta])choose(ns[i+delta])
+  else say(delta===1?'End of chapter · ] next':'Start of chapter · [ previous')
+}
+function chapterFind(delta=1,include=false){
+  if(!lastFind||!rows.length)return searchBox(true)
+  const idx=rows.findIndex(r=>r.n===v), match=Selah.matcher(lastFind)
+  const found=rows.filter(r=>match.test(r.text))
+  const hit=Array.from({length:rows.length},(_,i)=>rows[(idx+delta*(i+(include?0:1))+rows.length)%rows.length]).find(r=>found.includes(r))
+  if(!hit)return say('No matches in this chapter')
+  choose(hit.n);say('Match '+(found.indexOf(hit)+1)+' of '+found.length+' · n/N repeat')
+}
+function searchBox(local=false,prefill=''){
+  if(!bible)return say('Open a Bible version to search')
+  const scopes=[['all','All books'],['ot','Old Testament'],['nt','New Testament'],[String(book),BOOKS[book-1]],['here',label(chapter())]]
+  modal('search','Search '+version,
+    `<form id="findForm"><input id="q" maxlength="200" required autocomplete="off" aria-label="Search ${version}" value="${esc(prefill||query)}" placeholder="Reference, words or &quot;exact phrase&quot;">
+    <div class="pair"><select id="scope" aria-label="Search in">${scopes.map(([id,name])=>'<option value="'+id+'">'+esc(name)+'</option>').join('')}</select><button type="submit" class="primary">Search ${version}</button></div></form><div id="results"></div>`,'q')
+  $('scope').value=local?'here':'all'
+  $('q').select()
+  $('findForm').onsubmit=e=>{
+    e.preventDefault();query=$('q').value.trim()
+    if(!query)return
+    const direct=reference(query,book)
+    if(direct)return go(direct)
+    scope=$('scope').value
+    if(scope==='here'){lastFind=query;close();chapterFind(1,true);return}
+    matches=Selah.search(bible,query,scope)
+    searchPage(1)
+  }
+  if(prefill)$('findForm').requestSubmit()
+}
+function searchPage(n){
+  const size=30,total=Math.max(1,Math.ceil(matches.length/size)),pattern=Selah.matcher(query)
+  const pager='<div class="pair">'+(n>1?button('results','Previous',n-1):'')+
+    '<span>'+matches.length.toLocaleString('en')+(matches.length===1?' verse · ':' verses · ')+n+' / '+total+'</span>'+(n<total?button('results','Next',n+1):'')+'</div>'
+  const hits=matches.slice((n-1)*size,n*size).map(({id,text})=>{
+    let start=0,body=''
+    for(const [pos,len] of pattern.spans(text)){
+      body+=esc(text.slice(start,pos))+'<mark>'+esc(text.slice(pos,pos+len))+'</mark>';start=pos+len
+    }
+    return button('go','<b>'+label(id)+' · '+version+'</b>'+body+esc(text.slice(start)),id,'result')
+  }).join('')
+  $('results').innerHTML=matches.length?pager+hits+(total>1?pager:''):'<p>No matching verses in this selection.</p>'
+  $('content').scrollTop=0
+}
+
+function savedList(type){
+  const [title,prop]={saved:['Marks','bookmark'],colors:['Highlights','highlight'],notes:['Notes','note'],history:['History','']}[type]
+  const entries=prop?Object.keys(marks).filter(id=>marks[id][prop]).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):recent
+  modal(type,title+' · '+entries.length,`<div class="pair">${button('saved','Marks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
+  const paint=()=>{
+    const term=fold($('filter').value.trim())
+    $('items').innerHTML=entries.filter(id=>fold(label(id)+' '+(marks[id]?.note||'')+' '+(marks[id]?.highlight||'')).includes(term)).map(id=>{
+      const m=marks[id]||{}
+      return button(type==='notes'?'openNote':'go',`<b>${label(id)}</b>${esc(m.note||m.highlight||'')}`,id,'result',`data-color="${m.highlight||''}"`)
+    }).join('')||'<p>No matching entries.</p>'
+  }
+  $('filter').oninput=paint;paint()
+}
+function palette(){
+  modal('color','Highlight · '+label(key()),colors.map((name,i)=>button('paint',`<i class="swatch"></i><span>${name}</span>${active().highlight===name?'✓':''}<kbd>${i+1}</kbd>`,name,'row',`data-color="${name}"`)).join('')+row('paint','Remove highlight','0'))
+}
+async function copyText(value){
+  try{await navigator.clipboard.writeText(value);say('Copied')}
+  catch{modal('copy','Copy selection',`<textarea readonly rows="6" id="toCopy">${esc(value)}</textarea>`,'toCopy');$('toCopy').select()}
+}
+function share(){
+  const base=citation()+(second&&rows[v-1]?.parallel?'\n\n'+label(key())+' ('+second+')\n'+rows[v-1].parallel:'')
+  modal('share','Share passage',`<textarea id="shareText" rows="7" readonly>${esc(base)}</textarea>
+    ${active().note?'<label><input id="include" type="checkbox">Include my note</label>':''}
+    <p>Copy this passage for a friend. Personal notes are optional.</p>${button('copyShare','Copy passage','','primary')}`)
+  if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+active().note:'')
+}
+let voiceSession=0
+function stopAudio(){
+  if(!playing)return
+  ++voiceSession;playing=false;window.speechSynthesis?.cancel();status()
+}
+function audio(){
+  if(playing)return stopAudio()
+  const speech=window.speechSynthesis
+  if(!speech||!window.SpeechSynthesisUtterance)return say('Read aloud requires a browser speech voice')
+  if(!bible)return
+  const session=++voiceSession
+  playing=true;status()
+  const next=n=>{
+    if(!playing||session!==voiceSession)return
+    const target=rows.find(r=>r.n>=n&&r.text)
+    if(!target){stopAudio();say('End of chapter');return}
+    choose(target.n,true)
+    const voice=new SpeechSynthesisUtterance(target.text)
+    voice.lang='en-US'
+    const local=speech.getVoices().find(s=>s.localService&&/^en\b/i.test(s.lang))
+    if(local)voice.voice=local
+    voice.onend=()=>next(target.n+1)
+    voice.onerror=()=>{if(session===voiceSession){stopAudio();say('No voice available. Check browser speech settings.')}}
+    speech.speak(voice)
+  }
+  next(v)
+}
+
+function backup(){
+  modal('backup','Study backup','<p>Back up your marks, highlights and personal notes. The file contains only your study entries. Import keeps your current entries when two values conflict.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
+}
+$('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  try{
+    if(file.size>9000000)throw Error()
+    const raw=JSON.parse(await file.text())
+    if(raw.selah!==1||!raw.marks||typeof raw.marks!=='object'||Array.isArray(raw.marks))throw Error()
+    const add=cleanMarks(raw.marks)
+    if(Object.keys(add).length!==Object.keys(raw.marks).length)throw Error()
+    const next={...marks}
+    for(const [id,x] of Object.entries(add))next[id]={...x,...marks[id]}
+    write('marks',next)
+    if(stored){marks=next;close();study();status();renderPage(false);say('Imported '+Object.keys(add).length+' entries')}
+  }catch{say('Choose a valid Selah study backup.')}
+}
+function credits(){
+  modal('credits','Sources and editions',`<h3>Bible texts</h3>
+    <p>${anchor('https://github.com/otseng/UniqueBible_Bibles','otseng / UniqueBible_Bibles')} · ${VERSIONS.length} English translations. The reader uses the 66 books shared by these modules. Blank verse numbers are kept in place. Translations can divide a passage differently.</p>
+    ${VERSIONS.map(m=>row('setVersion',esc(m.name),m.id,m.id)).join('')}
+    <h3>Commentaries</h3><p>${anchor('https://github.com/darrelwright/UniqueBible_Commentaries','darrelwright / UniqueBible_Commentaries')}. Historical commentary is shown separately from Scripture. The modules contain occasional gaps.</p>
+    ${AUTHORS.map(m=>row('readAuthor',esc(m.name),m.id==='burkitt'?'New Testament':'Both Testaments',m.id)).join('')}
+    <h3>Cross-references</h3><p>Adapted from ${anchor('https://www.openbible.info/labs/cross-references/','OpenBible.info')} under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. Up to six links per verse, ranked by votes, using the start of each range and reciprocal links.</p>
+    <h3>Reader</h3><p>Interface inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')}. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. Listen uses your browser’s speech synthesis.</p>`)
+}
+const commands=[
+  ['breaks','Scripture breaks','b'],
+  ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
+  ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
+  ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
+  ['verse','Select verse','v'],['mark','Toggle mark','m'],['saved','View marks','M'],['color','Highlight','c'],['colors','View highlights','C'],
+  ['note','Edit verse note','i'],['notes','View notes','I'],['history','Reading history','H'],['share','Share passage','s'],['audio','Start or stop reading aloud','p'],
+  ['focus','Toggle focus','f'],['sort','Sort books','a'],['smaller','Smaller text','-'],['larger','Larger text','+'],['backup','Study backup',''],['credits','Sources and editions',''],['help','Keyboard shortcuts','?']
+]
+
+function menu(){modal('menu','Commands',commands.map(([cmd,name,hint])=>row(cmd,name,hint)).join(''))}
+function help(){
+  const extra=[['','Switch panes','h/l or Tab'],['','Move selection','j/k or ↑/↓'],['','Select','Enter'],['','Start / end','gg / G'],['','Previous / next chapter','[ / ]'],['','Jump to cross-reference','1–6'],['','Next / previous match','n / N'],['','Copy verse','yy'],['','Close or cancel','Esc']]
+  modal('help','Keyboard shortcuts',extra.concat(commands.filter(c=>c[2])).map(([cmd,name,hint])=>cmd?row(cmd,name,hint):`<div class="row">${name}<kbd>${hint}</kbd></div>`).join('')+'<p>Press : and enter a reference or a command such as find hope. Press t to switch versions, x to compare and r for commentary.</p>')
+}
+function resize(delta){
+  size=Math.max(14,Math.min(26,size+delta))
+  body.style.setProperty('--size',size+'px');write('size',size)
+  if(delta)renderPage(false)
+  if(delta)say('Reader font '+size+' px')
+}
+function openNote(){close();toggleStudy(true);$('note').focus()}
+const handlers={
+  breaks:()=>$('backToBreaks').click(),
+  close,menu,help,credits,share,audio,backup,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
+  go,book:id=>{pickBook=+id;pickCh=1;go(id+':1');focus('chapters')},
+  chapter:id=>go(pickBook+':'+id),select:id=>{close();choose(+id);focus('text')},
+  prev:()=>go(adjacent(book,ch,-1)),next:()=>go(adjacent(book,ch,1)),
+  versions:()=>versions(false),compare:()=>versions(true),single:()=>loadVersions(version),
+  setVersion:id=>loadVersions(id,id===second?version:second),pair:id=>loadVersions(version,id),
+  swap:()=>{if(second)loadVersions(second,version)},reload:()=>loadVersions(version,second),
+  authors:authorBox,setAuthor:id=>{toggleStudy(true);loadAuthor(id)},comment:fullComment,readAuthor,
+  sort:()=>{alpha=!alpha;write('alpha',alpha);books();say(alpha?'Alphabetical order':'Bible order')},
+  focus:()=>{body.classList.toggle('zen');body.classList.remove('showStudy');focus('text')},
+  study:()=>toggleStudy(),note:openNote,openNote:id=>{go(id);openNote()},
+  saved:()=>savedList('saved'),history:()=>savedList('history'),colors:()=>savedList('colors'),notes:()=>savedList('notes'),
+  mark:()=>{change('bookmark',!active().bookmark);say((active().bookmark?'Marked ':'Unmarked ')+label(key()))},
+  color:palette,paint:id=>{close();change('highlight',id);say(id?id+' · '+label(key()):'Highlight removed')},
+  search:()=>searchBox(),local:()=>searchBox(true),global:()=>searchBox(),find:q=>searchBox(false,q),results:id=>searchPage(+id),
+  copyShare:()=>copyText($('shareText').value),smaller:()=>resize(-1),larger:()=>resize(1),
+  import:()=>$('file').click(),export:()=>{
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({selah:1,marks},null,2)],{type:'application/json'}))
+    link.download='Selah-study.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  }
+}
+function run(cmd,id){
+  if(!Object.hasOwn(handlers,cmd))return
+  if(dialog.open&&!['copyShare','export','import','results'].includes(cmd))close()
+  handlers[cmd](id)
+}
+document.addEventListener('click',event=>{
+  const el=event.target.closest('[data-cmd]')
+  if(el&&!el.disabled)run(el.dataset.cmd,el.dataset.id)
+})
+function movePane(dir){
+  if(phone.matches||body.classList.contains('zen'))return
+  if(body.classList.contains('showStudy'))toggleStudy(false)
+  const names=['books','chapters','text']
+  const next=names[(names.indexOf(pane)+dir+3)%3]
+  if(next==='text'&&pane==='chapters'&&(pickBook!==book||pickCh!==ch))go(pickBook+':'+pickCh)
+  focus(next)
+}
+function move(d){
+  if(pane==='books'){
+    pickBook=order[Math.max(0,Math.min(65,order.indexOf(pickBook)+d))]
+    pickCh=1;books()
+  }else if(pane==='chapters'){
+    pickCh=Math.max(1,Math.min(COUNTS[pickBook-1].length,pickCh+d));chapters()
+  }else if(Math.abs(d)>1)choose(d>0?numbers().at(-1):numbers()[0])
+  else stepVerse(d)
+}
+let prefix='',prefixTimer
+function keyboard(e){
+  if(body.classList.contains('on-break'))return
+  const k=e.key
+  if(dialog.open){
+    if(popup==='color'&&/^[0-6]$/.test(k)){e.preventDefault();run('paint',colors[+k-1]||'');return}
+    if(['goto','menu','notes','saved','history','colors','color','versions','authors'].includes(popup)){
+      const options=[...$('content').querySelectorAll('.row,.result')]
+      if((k==='ArrowDown'||k==='ArrowUp')&&options.length){
+        e.preventDefault()
+        popupIndex=(popupIndex+(k==='ArrowDown'?1:-1)+options.length)%options.length
+        options.forEach((el,i)=>el.classList.toggle('current',i===popupIndex))
+        options[popupIndex].scrollIntoView({block:'nearest'})
+      }else if(k==='Enter'&&options.length&&(popupIndex>=0||e.target.matches('input'))){e.preventDefault();options[Math.max(0,popupIndex)].click()}
+    }
+    return
+  }
+  if(e.target.matches('textarea,input')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
+  if(e.ctrlKey||e.metaKey){
+    const command={g:'goto',s:'global',f:'local',p:'menu'}[k.toLowerCase()]
+    if(command){e.preventDefault();run(command)}
+    return
+  }
+  if(e.altKey)return
+  if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
+  const shortcuts={b:'breaks',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
+  if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
+  if(k==='Tab'&&!phone.matches&&!body.classList.contains('zen')){e.preventDefault();movePane(e.shiftKey?-1:1);return}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){
+    e.preventDefault()
+    if(e.target.matches('button'))e.target.blur()
+    if(k==='Escape'){body.classList.remove('zen');if(small.matches)toggleStudy(false);pickBook=book;pickCh=ch;books();focus('text')}
+    if(k==='h'||k==='ArrowLeft')movePane(-1)
+    if(k==='l'||k==='ArrowRight')movePane(1)
+    if(k==='j'||k==='ArrowDown')move(1)
+    if(k==='k'||k==='ArrowUp')move(-1)
+    if(k==='Home'||k==='End'||k==='G')move(k==='Home'?-1000:1000)
+    if(k==='n'||k==='N')chapterFind(k==='n'?1:-1)
+    if(k==='g'||k==='y'){
+      if(prefix===k){if(k==='g')move(-1000);else copyText(citation());prefix=''}
+      else{prefix=k;clearTimeout(prefixTimer);prefixTimer=setTimeout(()=>prefix='',750)}
+    }
+    if(k==='Enter'){if(pane==='books')focus('chapters');else if(pane==='chapters')go(pickBook+':'+pickCh);else toggleStudy(true)}
+  }else if(/^[1-6]$/.test(k))$('refs').children[+k-1]?.click()
+}
+document.addEventListener('keydown',keyboard)
+window.addEventListener('hashchange',()=>{if(valid(hash()))go(hash(),false)})
+window.addEventListener('pagehide',stopAudio)
+phone.addEventListener('change',()=>{body.classList.remove('showStudy');focus('text')})
+small.addEventListener('change',()=>{body.classList.remove('showStudy');focus('text')})
+let initialized=false
+Selah.reader={
+  open(id,edition){
+    body.classList.remove('on-break')
+    resize(0)
+    go(id||key(),false)
+    if(!initialized||edition&&edition!==version)loadVersions(edition||version)
+    if(!initialized)loadAuthor(author)
+    initialized=true
+  },
+  hide(){close();stopAudio();body.classList.add('on-break')},
+  directLink
+}
+if(directLink)Selah.reader.open()
+})()
