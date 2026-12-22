@@ -68,6 +68,23 @@ module.exports = async source => {
     await page.goto(source.url().split('#')[0])
     await paper.waitFor()
     assert.equal(await page.inputValue('#paperTheme'),'system')
+    assert.ok((await page.locator('#paperTheme').boundingBox()).y+36<=760,'Appearance fits on the opening page')
+    await page.click('#aboutBreaks')
+    const heading=await page.locator('#infoHeading').boundingBox(),close=await page.locator('#infoClose').boundingBox()
+    assert.ok(Math.abs(heading.y+heading.height/2-close.y-close.height/2)<1,'About close button lines up with the title')
+    await page.click('#infoClose')
+    for(const width of [611,1010]){
+      await page.setViewportSize({width,height:760})
+      assert.ok(await paper.locator('p').first().evaluate(el=>{
+        const range=document.createRange()
+        const button=el.querySelector('.paperNote')
+        range.selectNodeContents(el)
+        range.setEndBefore(button)
+        const text=[...range.getClientRects()].filter(r=>r.width>0).at(-1)
+        return text.bottom>button.getBoundingClientRect().top
+      }),'The opening note stays with its sentence at '+width+'px')
+    }
+    await page.setViewportSize({width:1280,height:760})
     assert.equal(await paper.locator('h1').textContent(),'What Jesus promises those who believe')
     assert.match(await paper.innerText(),/The wording doesn’t save anyone\. Jesus does\./)
     assert.equal(await paper.locator('table').count(),2)

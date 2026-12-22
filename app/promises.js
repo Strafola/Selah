@@ -80,7 +80,17 @@
     let pos = 0
     for (const m of text.matchAll(parts)) {
       linkedText(parent,text.slice(pos,m.index))
-      if (m[1]) noteButton(parent,m[1])
+      // Keep a note with the last word of the sentence when the line wraps.
+      if (m[1]) {
+        const prev = parent.lastChild
+        if (prev?.nodeType===Node.TEXT_NODE) {
+          const last = prev.splitText(prev.data.lastIndexOf(' ')+1)
+          const group = add(parent,'span')
+          group.className = 'withNote'
+          group.append(last)
+          noteButton(group,m[1])
+        } else noteButton(parent,m[1])
+      }
       else if (m[2]) linkedText(parent,m[2],m[3])
       else if (m[4]) add(parent,'strong',m[4])
       else {
