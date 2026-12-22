@@ -10,7 +10,7 @@ Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Wi
 
 Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
 
-[Reading guide](docs/reading.md) · [Keyboard shortcuts](docs/reading.md#reading-and-comparing) · [Use Selah in a browser](docs/reading.md#open-the-browser-edition)
+[Reading guide](docs/reading.md) · [Keyboard shortcuts](#keyboard-shortcuts) · [Use Selah in a browser](docs/reading.md#open-the-browser-edition)
 
 ![Psalm 23 in Bible reader with “shepherd” marked in gold and Resume at the bottom.](docs/bible-reader.png)
 
@@ -46,17 +46,28 @@ Here, **3 / 16** beside Mark means you’ve finished three chapters. Select Mark
 - **Finish a passage.** Choose **Mark as read** to update Bookshelf. Read chapters in any order. Use **Undo** if you marked one by mistake.
 - **Keep a passage for later.** Choose **+ Save**. Open **Saved** to find your passages, bookmarks, highlights and notes.
 
-## Useful controls
+## Keyboard shortcuts
 
-| Action | How |
+In **Bible reader**, point at a verse without clicking, or move to it with **↑** or **↓**.
+
+| Press | What happens |
 | --- | --- |
-| [Highlight a verse](docs/reading.md#highlight-a-verse) | Point at a verse and press **c** or click the pen beside it. On a highlighted verse, **c** removes the highlight. Press **1–6** to pick a color. |
-| Change translations | Select **AKJV** (American King James Version) at the top right. Choose **Compare** to see two versions side by side. |
-| Listen offline | Select a verse, then choose **Listen**. Adjust the volume with the slider. |
-| Set a reading reminder | Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open. |
-| Keyboard shortcuts | Turn on **Help → Keyboard mode** to see the keys. **Single-key shortcuts** lets you turn letter and number shortcuts on or off. |
+| **c** | [Highlight the verse](docs/reading.md#highlight-a-verse). Press again to clear it. |
+| **m** | Add or remove a bookmark. |
+| **i** | Write a note on the verse. |
+| **yy** | Tap **y** twice to copy the verse and its reference. |
 
-![Shortcut buttons for Go to, Search, Previous, Next, Bookmark, Highlight, Note and Menu.](docs/keyboard-shortcuts.png)
+![Highlight, Bookmark, Note and Copy verse in the shortcut bar.](docs/keyboard-shortcuts.png)
+
+Press **g** to go to a passage or **/** to search for words. **PgUp** and **PgDn** take you to the previous or next reading.
+
+Choose **Help → Show shortcuts** to see the keys as you read. [More shortcuts and examples](docs/reading.md#reading-and-comparing)
+
+## Reading options
+
+- Select **AKJV** at the top right to change translations, or choose **Compare** to read two side by side.
+- Select a verse and choose **Listen** to start there. Use the slider to adjust the volume.
+- Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open.
 
 ## Help
 

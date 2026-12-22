@@ -103,51 +103,43 @@ Short readings use [OpenBible.info’s section data](https://www.openbible.info/
 
 ## Reading and comparing
 
-Press **g** to go to a passage or **/** to search for words. Shortcuts pause while you type. In **Help**, you can change two settings independently.
+**Point at the verse you want.** You can use the shortcuts below without clicking, or move to a verse with **↑** or **↓**. Shortcuts pause while you type.
 
-- **Keyboard mode** shows the shortcut buttons and status bar in Bible reader. Hiding the buttons keeps the shortcuts active.
-- **Single-key shortcuts** are on by default. Turn them off to stop letters, numbers and punctuation from triggering actions, including **b**, **e** and **?**. The arrow keys and shortcuts with **Alt** or **Ctrl** still work.
+![Highlight, Bookmark, Note and Copy verse in the shortcut bar](keyboard-shortcuts.png)
 
-![Bible reader shortcut buttons from Go to through Menu](keyboard-shortcuts.png)
-
-| Action | Shortcut | Also works |
-| --- | --- | --- |
-| Go to a reference such as `Ps 23` or `1 John 4:8` | **g** | Alt+G, Ctrl+G or `:` |
-| Search all books, either Testament, a book or a chapter | **/** | Alt+S or Ctrl+S |
-| Previous or next chapter or section | **PgUp** / **PgDn** | `[` / `]` |
-| Add or remove a bookmark | **m** | Alt+B |
-| [Add or remove a highlight](#highlight-a-verse) | **c** | Alt+H |
-| Edit a verse note | **i** | Alt+N |
-| Open the command menu | **o** | Alt+M or Ctrl+P |
-
-### More controls
-
-![Search, History and Study with their keyboard shortcuts beside the translation picker](reader-toolbar.png)
-
-| Task | Control |
+| Press | What happens |
 | --- | --- |
-| Switch between Bible reader and the previous page | b |
-| Move between controls | Tab / Shift+Tab |
-| Switch between the book, chapter and verse lists | ← / → or h / l |
-| Move up or down a list | ↑ / ↓ or k / j |
-| Open a book’s chapters, read a chapter or study a verse | Enter |
-| First or last item | Home / End (Shift+G also goes to the last item) |
-| Open the version list | t or the version button in the upper right |
-| Compare with a second version | x or **Compare** |
-| Change the primary translation while comparing | **Swap** |
-| Return to one translation | **Single** |
-| Find in the current chapter | Ctrl+F, then n for the next match or Shift+N for the previous one |
-| Open the verse number grid | v |
-| See the selected verse in modern English | Hold e |
-| Open or hide Study | u |
-| Read commentary and switch authors | r or **Read more** |
-| List bookmarks, highlights or notes | Shift+M, Shift+C or Shift+I |
-| Show recent passages | Shift+H |
-| Share a passage or copy the primary verse | s / yy |
-| Start or stop reading aloud | p |
-| Focus on the text | f |
-| Increase or decrease text size | + / − |
-| Open Help | ? |
+| **c** | [Highlight the verse](#highlight-a-verse) or remove its highlight. |
+| **m** | Add or remove a bookmark. |
+| **i** | Write or edit a note. Selah saves it as you type. |
+| **yy** | Tap **y** twice to copy the verse and its reference. |
+
+For example, press **g**, type `Psalm 23` and press **Enter**. Point at verse 2 and tap **y** twice. When you paste, you’ll see Psalm 23:2 with the verse text. If you’re comparing translations, point at the one you want to copy.
+
+Use **/** to search for words. **PgUp** and **PgDn** move to the previous or next chapter or section.
+
+In **Help**, turn on **Show shortcuts** to see the keys while you read. Turn off **Single-key shortcuts** if you prefer to use the buttons.
+
+<details>
+<summary>More shortcuts</summary>
+
+| To do this | Press |
+| --- | --- |
+| Share the verse | **s** |
+| Start or stop reading aloud | **p** |
+| See a verse in modern English | Hold **e** |
+| Pick a highlight color or clear it | **1–6** for a color, **0** to clear |
+| Find words in this chapter | **Ctrl+F**, then **n** for the next match or **Shift+N** for the previous one |
+| Open saved highlights, bookmarks or notes | **Shift+C** for highlights, **Shift+M** for bookmarks, **Shift+I** for notes |
+| Show recent passages | **Shift+H** |
+| Switch between Bible reader and the previous page | **b** |
+| Open Help | **?** |
+
+</details>
+
+### Search, translations and study
+
+![Search, History, Study and the translation menu](reader-toolbar.png)
 
 In **Bible reader**, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In **Learn to pray** and **God’s promises**, you can also Tab to the verse number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
 
@@ -159,7 +151,7 @@ The Study pane shows the most specific matching passage or a labeled chapter ove
 
 ## Listen to a passage
 
-In Bible reader, select a verse and choose **Listen** or press **p**. Selah follows the spoken verse until the end of your chapter, section or linked passage. Press **p** again or choose **Stop** to stop. Starting playback does not mark verses as read.
+Point at a verse and press **p** to start reading aloud there. You can also select a verse and choose **Listen**. Selah follows the spoken verse until the end of your chapter, section or linked passage. Press **p** again or choose **Stop** to stop. Starting playback does not mark verses as read.
 
 Use the slider beside **Listen** to change the reading volume. Press the arrow keys for small changes, **Home** to mute or **End** for full volume. Selah remembers the level when you reopen it. The reminder chime has its own setting.
 
