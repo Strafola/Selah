@@ -60,7 +60,7 @@ module.exports = async source => {
     await page.waitForSelector('#promisesPaper')
     await page.evaluate(()=>document.fonts.ready)
     const home = ['promises','shelf','translation','reminders','word','saved']
-    const reader = ['goto','books','compare','unit','save','read','study','commentary','refs','note']
+    const reader = ['goto','books','compare','unit','save','read','study','commentary','note']
     assert.ok(await dot('saved').isVisible())
     assert.equal(await page.locator('.helpDot[title],#readerReminders[title]').count(),0)
     const colors = el => [getComputedStyle(el).color,getComputedStyle(el).backgroundColor]
@@ -111,6 +111,8 @@ module.exports = async source => {
     await page.click('#openHelp')
     await help.waitFor()
     assert.equal(await help.locator('[data-topic=guide],[data-help-action=guide]').count(),0)
+    assert.equal(await help.locator('[data-topic=refs],[data-help-action=refs]').count(),0)
+    assert.doesNotMatch(await help.innerText(),/cross[- ]?references/i)
     const paperHelp=await help.locator('[data-topic=promises]').innerText()
     assert.match(paperHelp,/What Jesus promises/)
     assert.match(paperHelp,/Bible reference/)

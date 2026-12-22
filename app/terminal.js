@@ -313,8 +313,6 @@ function study(){
   paintComment()
   $('studyTitle').textContent=label(key())
   $('bookIntro').innerHTML='<h3>About '+esc(BOOKS[book-1])+'</h3><p class="blurb">'+esc(SelahIntroductions[book-1])+'</p>'
-  const refs=(XREF[key()]||[]).filter(valid)
-  $('refs').innerHTML=refs.map((dest,i)=>button('go',label(dest)+'<span>'+(i+1)+'</span>',dest)).join('')||'<p>No linked references.</p>'
   $('note').value=active().note||''
   $('saved').textContent=active().note&&stored?'Saved':''
   $('nearby').innerHTML='<h3>Recent passages</h3>'+recent.filter(id=>!id.startsWith(chapter()+':')).slice(0,5).map(id=>button('go',label(id),id)).join('')+(!recent.slice(1).length?'<div class="blurb">Your next chapter will appear here.</div>':'')
@@ -656,7 +654,6 @@ function credits(){
     ${VERSIONS.map(m=>row('setVersion',esc(m.name),m.id,m.id)).join('')}
     <h3>Commentaries</h3><p>${anchor('https://github.com/darrelwright/UniqueBible_Commentaries','darrelwright / UniqueBible_Commentaries')}. Historical commentary is shown separately from Scripture. The modules contain occasional gaps.</p>
     ${AUTHORS.map(m=>row('readAuthor',esc(m.name),m.id==='burkitt'?'New Testament':'Both Testaments',m.id)).join('')}
-    <h3>Cross-references</h3><p>Adapted from ${anchor('https://www.openbible.info/labs/cross-references/','OpenBible.info')} under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. Up to six links per verse, ranked by votes, using the start of each range and reciprocal links.</p>
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. ${anchor('https://github.com/codysechelski/bible-tui/blob/main/LICENSE','MIT license © 2026 Cody Sechelski')}. The full notice is also in About Selah. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. The Windows app reads aloud offline with Kokoro’s Heart voice. The browser edition uses an installed English voice.</p>`)
 }
 const quickKeys={
@@ -819,7 +816,7 @@ function keyboard(e){
       else{prefix=k;clearTimeout(prefixTimer);prefixTimer=setTimeout(()=>prefix='',750)}
     }
     if(k==='Enter'){if(pane==='books')focus('chapters');else if(pane==='chapters')go(pickBook+':'+pickCh);else toggleStudy(true)}
-  }else if(/^[1-6]$/.test(k))$('refs').children[+k-1]?.click()
+  }
 }
 document.addEventListener('keydown',keyboard)
 window.addEventListener('hashchange',()=>{if(valid(hash()))go(hash(),false)})

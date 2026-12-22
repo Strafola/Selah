@@ -130,20 +130,6 @@ WBEN (3,271 entries, 260 chapters)
 https://github.com/darrelwright/UniqueBible_Commentaries/blob/master/cWBEN.commentary.zip
 https://www.studylight.org/commentaries/eng/wbc/hebrews-11.html
 
-Bible Cross References, OpenBible.info, 2016-02-01
-https://www.openbible.info/labs/cross-references/
-Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
-https://creativecommons.org/licenses/by/4.0/
-
-The 343,609 source rows were retrieved from
-https://github.com/neuu-org/bible-crossrefs-dataset/blob/main/data/00_raw/openbible/cross_references.txt
-Git blob fbc9881188f0ff1980f7e76c0ff837eee81a08ab.
-
-Changes for this edition
-We indexed book, chapter and verse from 1 in the conventional 66-book order, and used the first verse of a range as the reading destination. We removed self-links and references outside the source numbering. For each source verse we kept up to six distinct destinations with the most votes. Where fewer than three remained, incoming references, ranked by votes, could supplement the list to three. The resulting index has 159,516 links covering 30,297 verses. A link suggests a passage to explore and does not establish how to interpret either verse.
-
-The reference index contains only numerical source and destination IDs.
-
 Bible reader is inspired by bible-tui by Cody Sechelski.
 Copyright (c) 2026 Cody Sechelski
 https://github.com/codysechelski/bible-tui

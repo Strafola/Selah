@@ -10,7 +10,7 @@ Bible reader and Bookshelf.
 
 ## Never open these files. They are generated and huge
 - app/data/ (25 MB of compressed Bibles and commentaries)
-- app/XREF.js, app/sections.js, app/catalog.js
+- app/sections.js, app/catalog.js
 - release/, dist/, app/NOTICES.txt
 If you need to know a file's format, read scripts/pack.mjs or app/modules.js.
 Exclude these paths from every search.

@@ -4,10 +4,10 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 
 // Load the same classic scripts, in the same order, as the browser.
-for (const name of ['BOOKS','catalog','XREF','core']) {
+for (const name of ['BOOKS','catalog','core']) {
   require('node:vm').runInThisContext(require('node:fs').readFileSync(path.resolve(__dirname,'../app',name+'.js'),'utf8'))
 }
-const { Selah: api, BOOKS, COUNTS, XREF } = globalThis
+const { Selah: api, BOOKS, COUNTS } = globalThis
 const counts = [
   50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31,
   12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24,
@@ -107,20 +107,6 @@ test('Imported marks keep supported fields only and reject malformed, unaddressa
     const mark = {'43:1:1':{highlight}}
     assert.deepEqual(api.cleanMarks(mark), mark)
   }
-})
-
-test('Every cross-reference has a valid, distinct target and never links to itself', () => {
-  assert.ok(XREF['43:1:1'].includes('1:1:1'))
-  assert.equal(Object.keys(XREF).length, 30297)
-  let links = 0
-  for (const [id,targets] of Object.entries(XREF)) {
-    assert.ok(api.valid(id), id)
-    assert.ok(targets.length >= 1 && targets.length <= 6, id)
-    assert.equal(new Set([id,...targets]).size, targets.length + 1, id)
-    for (const target of targets) assert.ok(api.valid(target), target)
-    links += targets.length
-  }
-  assert.equal(links,159516)
 })
 
 const fs=require('node:fs')

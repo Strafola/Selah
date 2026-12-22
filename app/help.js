@@ -25,9 +25,8 @@
       ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
     ]],
     ['Study a verse', [
-      ["study", "Study", "u", "Click a verse, then look here. You get an explanation of it, other verses like it and a place for your own notes."],
+      ["study", "Study", "u", "Choose a verse to read commentary or write a note. Use Recent passages to return to chapters you’ve opened."],
       ["commentary", "Commentary", "r", "A Bible teacher from an earlier time explains the passage. It’s his opinion, not Scripture. Click his name to hear from someone else."],
-      ["refs", "Cross-references", "1 to 6", "Other verses that connect to the one you picked. Click one to go there. To come back, open History."],
       ["compare", "Compare", "x", "Puts a second translation beside this one, verse by verse. Good for when a line in the King James makes no sense to you."],
       ["note", "Verse note", quickKeys.note, "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
       ["bookmark", "Bookmark", quickKeys.mark, "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
@@ -124,14 +123,13 @@
   dot($('readProgress'),'read')
   dot(document.querySelector('nav [data-cmd=study]'),'study')
   dot($('author'),'commentary','beforebegin')
-  dot($('refsHeading'),'refs','beforeend')
   dot(document.querySelector('label[for=note]'),'note')
   const actions = {
     promises:['Open What Jesus promises'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
     saved:['Open Saved'],unit:['Choose how much to read'],reminders:['Set reminders'],
     goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open Bookshelf'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
-    refs:['See cross-references'],compare:['Compare translations','compare'],note:['Write a note','note'],
+    compare:['Compare translations','compare'],note:['Write a note','note'],
     bookmarks:['View bookmarks','saved'],highlight:['Choose a color','color'],listen:['Listen','audio'],
     share:['Share a verse','share'],focus:['Open Focus','focus'],backup:['Open Backup','backup']
   }
@@ -209,11 +207,7 @@
     if (outsideReader()) $('studyMode').click()
     await reader.ready
     if (key==='unit') return ($('readingUnit').querySelector(':checked') || $('readingUnit').querySelector('input')).focus()
-    if (key==='study'||key==='refs') {
-      reader.toggleStudy(true)
-      if (key==='refs') $('refs').querySelector('button')?.focus()
-      return
-    }
+    if (key==='study') return reader.toggleStudy(true)
     if (key==='focus' && document.body.classList.contains('zen')) return
     const cmd = actions[key][1]
     if (cmd) reader.run(cmd)

@@ -95,13 +95,22 @@ const run=async (browser,edition)=>{
  assert.equal((await saved('selah.progress.v2')).mode,'paper')
  assert.deepEqual(await chapters(),partial)
  await click('#revisit')
- await page.waitForSelector('.savedItem')
+ await page.waitForSelector('.savedItem p:not(:empty)')
  assert.match(await text('.savedItem'), /Caesar Augustus/)
  await click('#dialog [data-cmd="close"]')
  await page.keyboard.press('b')
  await page.waitForSelector('#page .chosen [data-edition=AKJV]')
  assert.equal(await text('#where'),'Luke 2:1')
  assert.equal(await count('#studyMode[aria-pressed=true]'),1)
+ // The reader no longer suggests related verses or follows them with number keys.
+ await jump('John 1:1')
+ assert.equal(await page.evaluate(()=>'XREF' in globalThis),false)
+ assert.equal(await count('#refs,#refsHeading,[data-help=refs]'),0)
+ assert.doesNotMatch(await text('#study'),/cross[- ]?references|No linked references/i)
+ for(const key of '123456'){
+    await page.keyboard.press(key)
+    assert.equal(await text('#where'),'John 1:1')
+ }
  await click('#brand')
  assert.equal(await count('#dialog [data-cmd=breaks]'),0)
  await click('#dialog [data-cmd="close"]')
@@ -306,7 +315,9 @@ const run=async (browser,edition)=>{
  assert.equal(await text('#mark'),'Bookmark')
  await click('#mark')
  await click('#colorBtn')
- await click('[data-cmd="paint"][data-id="Coral"]')
+ // Number keys still select colors when the highlight palette is open.
+ await page.keyboard.press('2')
+ await page.waitForSelector('#colorBtn[data-color=Coral]')
  await onlyMark('#page',value)
  const markedLine='#page .line[data-id="45"]'
  const secondWord=page.locator(markedLine+' [data-word]').nth(1)
