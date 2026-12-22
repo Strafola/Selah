@@ -116,15 +116,6 @@ Yes. You begin to see Him now, by faith, by looking at Jesus: “Anyone who has 
 
 In the life to come, nothing will be in the way. “Now we see but a dim reflection as in a mirror; then we shall see face to face” (1 Corinthians 13:12). That is where the promise leads: “They will see His face” (Revelation 22:4).[^15]
 
-## Where do Christians disagree?
-
-Christians agree that salvation is God’s gift through Jesus. You may meet believers who differ from this paper on a few points:
-
-- **Future sins.** Some believe each sin is forgiven when we repent of it (Matthew 6:12).
-- **Falling away.** Some believe a Christian can choose to leave Christ (Hebrews 10:26–31).
-- **Baptism.** Some believe God gives forgiveness through baptism, along with faith (Acts 2:38).
-- **Judgment.** Some believe the lost cease to exist, or that everyone is saved in the end.[^16]
-
 ## Notes
 
 [^1]: Scripture is from the Berean Standard Bible as included in Selah ([public domain](https://berean.bible/terms.htm)) unless marked. Other printings may differ slightly.
@@ -142,5 +133,4 @@ Christians agree that salvation is God’s gift through Jesus. You may meet beli
 [^13]: See also The Gospel Coalition on [preservation and perseverance](https://thegospelcoalition.org/essay/preservation-and-perseverance).
 [^14]: The first of his Ninety-five Theses. Discussed by Burk Parsons, [“The Gift of Repentance”](https://learn.ligonier.org/articles/gift-repentance).
 [^15]: David Mathis, [“We Will See His Face”](https://www.desiringgod.org/articles/we-will-see-his-face).
-[^16]: Stanley Grenz describes these views in [Christianity Today](https://www.christianitytoday.com/1998/10/is-hell-forever).
 `

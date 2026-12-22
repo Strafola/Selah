@@ -92,17 +92,23 @@ module.exports = async source => {
     assert.deepEqual(await paper.locator('bdi[dir=rtl]').allTextContents(),['תמים','מתן','בית לחם'])
     assert.ok(await paper.locator('bdi').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).direction==='rtl')))
     const refs=await paper.locator('.paperRef[data-ref]').allTextContents()
-    assert.equal(refs.length,75)
-    for(const title of ['Genesis 3','Gospel of John','2 Corinthians 4:4','Matthew 18:22','Hebrews 10:26–31']){
+    assert.equal(refs.length,72)
+    for(const title of ['Genesis 3','Gospel of John','2 Corinthians 4:4','Matthew 18:22','John 10:28–29']){
       assert.ok(refs.includes(title),title)
     }
-    for(let i=1;i<=16;i++)assert.ok(await note(i).isVisible(),'Note '+i)
+    for(let i=1;i<=15;i++)assert.ok(await note(i).isVisible(),'Note '+i)
+    assert.equal(await paper.locator('ol li').count(),15)
+    assert.equal(await note(16).count(),0)
     await checkTheme(true)
     const questions=page.locator('#paperLinks button')
     assert.equal(await questions.count(),await paper.locator('h1,h2').count())
+    const labels=await questions.allTextContents()
+    assert.deepEqual(labels.slice(-2),['Will I see God?', 'Notes'])
+    assert.deepEqual(await page.locator('#paperJump option').allTextContents(),labels)
     await questions.filter({hasText:'Can I lose it?'}).click()
     assert.ok(await page.locator('#paperScroll').evaluate(el=>el.scrollTop>100))
-    for (const label of ['Where do Christians disagree?', 'Notes', 'Where do Christians disagree?']) {
+    const finalSections=['Will I see God?', 'Notes', 'Will I see God?']
+    for (const label of finalSections) {
       await questions.filter({hasText:label}).click()
       assert.equal(await page.textContent('#paperLinks [aria-current]'), label)
     }
@@ -112,6 +118,12 @@ module.exports = async source => {
     await checkTheme(false)
     for(const width of [420,1000]){
       await page.setViewportSize({width,height:700})
+      if(width===420){
+        for(const label of [...finalSections,'Introduction']){
+          await page.selectOption('#paperJump',{label})
+          assert.equal(await page.textContent('#paperLinks [aria-current]'),label)
+        }
+      }
       for(const mode of ['light','dark']){
         await page.selectOption('#paperTheme',mode)
         await checkTheme(mode==='light')
@@ -146,14 +158,15 @@ module.exports = async source => {
     assert.equal(await page.locator('#readingUnit input:checked').count(),0)
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('selah.progress.v2')).unit),'chapter')
     await back()
-    await ref('Hebrews 10:26–31').scrollIntoViewIfNeeded()
-    const y=(await ref('Hebrews 10:26–31').boundingBox()).y
-    await ref('Hebrews 10:26–31').click()
-    await read('Hebrews 10:26')
+    const range=ref('John 10:28–29')
+    await range.scrollIntoViewIfNeeded()
+    const y=(await range.boundingBox()).y
+    await range.click()
+    await read('John 10:28')
     assert.deepEqual(await page.locator('#page .line').evaluateAll(rows=>rows.map(row=>+row.dataset.id)),
-      [26,27,28,29,30,31])
+      [28,29])
     await back()
-    assert.ok(Math.abs((await ref('Hebrews 10:26–31').boundingBox()).y-y)<4)
+    assert.ok(Math.abs((await range.boundingBox()).y-y)<4)
     await ref('Hebrews 10:14').click()
     await read('Hebrews 10:14')
     await page.locator('#paperContext .paperNote[data-note="9"]').hover()
