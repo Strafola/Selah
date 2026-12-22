@@ -10,7 +10,7 @@ for (const file of ['BOOKS','catalog','core','introductions','sections','journey
   require('../app/' + file + '.js')
 }
 const { SelahPlan: P, SelahJourney: guide, SelahIntroductions: cues, BOOKS, VERSIONS } = globalThis
-const paces = ['quick', 'passage', 'long', 'chapter']
+const through = n => Array.from({length:n}, (_,i) => i+1)
 function unpack(id) {
   const chunks = {}
   const source = readFileSync(join(__dirname, '../app/data', id + '.js'), 'utf8')
@@ -70,8 +70,7 @@ test('The promise guide keeps each invitation in context and matches the written
 test('Every guided range is in bounds in every edition, including omitted verse slots', () => {
   assert.equal(guide.length, 12)
   assert.equal(new Set(guide.map(scene => scene.title)).size, guide.length)
-  const plan = P.restore({guided:false, book:19, pace:'quick', speed:120,
-    positions:{19:kjv[18].slice(0,118).flat().length}})
+  const plan = P.restore({mode:'reader', unit:'section', chapters:{}})
   let start = 1
   for (const {id} of VERSIONS) {
     const bible = id === 'KJV' ? kjv : unpack(id)
@@ -80,11 +79,13 @@ test('Every guided range is in bounds in every edition, including omitted verse 
       assert.equal(verses.length, last-first+1)
       assert.ok(verses.every(Boolean), id+' '+BOOKS[b-1]+' '+c+':'+first+'–'+last)
     }
-    // Switch edition between breaks in the same chapter.
-    const next = P.reading(plan, bible)
-    assert.deepEqual([next.b, next.c, next.start], [19,119,start])
-    assert.equal(P.finish(plan, next, bible), true)
-    start = next.end + 1
+    // Changing edition leaves the next verse and section boundaries intact.
+    assert.equal(P.firstUnread(plan,19,119), '19:119:'+start)
+    const section = P.range(plan,19,119,start)
+    assert.equal(section[2], start)
+    assert.ok(bible[18][118][section[3]-1], id)
+    P.mark(plan,[section])
+    start = section[3]+1
     for (const {title, context, ranges, question} of guide) {
       assert.ok(title.trim() && context.trim() && question.trim() && ranges.length)
       for (const [b,c,first,last] of ranges) {
@@ -106,13 +107,12 @@ test('Every guided range is in bounds in every edition, including omitted verse 
   }
 })
 
-test('The self-paced guide always presents the whole scene and saves one scene at a time', () => {
+test('Both reading sizes leave the full guide intact and completion records every passage', () => {
   let plan = P.restore()
-  assert.equal(plan.guided, true)
   for (const [i, scene] of guide.entries()) {
-    for (const pace of paces) {
-      Object.assign(plan, { pace, speed: pace === 'quick' ? 60 : 600 })
-      const part = P.reading(plan, kjv)
+    for (const unit of ['section','chapter']) {
+      plan.unit = unit
+      const part = P.reading(plan)
       assert.equal(part.scene, i)
       assert.deepEqual(part.ranges, scene.ranges)
       assert.equal(part.question, scene.question)
@@ -120,189 +120,250 @@ test('The self-paced guide always presents the whole scene and saves one scene a
       assert.equal(part.context, scene.context)
       assert.equal(part.id, scene.ranges[0].slice(0,3).join(':'))
     }
-    const part = P.reading(plan, kjv)
-    assert.equal(P.finish(plan, part, kjv), true)
-    assert.equal(P.finish(plan, part, kjv), false)
+    const part = P.reading(plan)
+    assert.ok(P.finish(plan,part))
+    assert.equal(P.finish(plan,part), false)
     plan = serialize(plan)
-    assert.equal(plan.scene, i + 1)
-    assert.deepEqual(plan.positions, {})
-  }
-  assert.equal(P.reading(plan, kjv), null)
-})
-
-test('Guide, book and last selected book in each section resume independently', () => {
-  let plan = P.restore()
-  P.finish(plan, P.reading(plan, kjv), kjv)
-  for (const b of [41,2,43]) {
-    P.select(plan, b)
-    assert.equal(plan.guided, false)
-    assert.equal(P.reading(plan, kjv).start, 1)
-    P.finish(plan, P.reading(plan, kjv), kjv)
-  }
-  plan = serialize(plan)
-  assert.equal(plan.selected[0], 2)
-  assert.equal(plan.selected[5], 43)
-  assert.equal(plan.scene, 1)
-  assert.equal(P.passage(plan, 41, kjv).id, '41:2:1')
-  assert.equal(P.passage(plan, 43, kjv).id, '43:2:1')
-  plan.guided = true
-  assert.deepEqual(P.reading(plan, kjv).ranges, guide[1].ranges)
-  P.select(plan, 41)
-  assert.equal(P.reading(plan, kjv).id, '41:2:1')
-})
-
-test('Book readings default to one whole chapter at a time across all 66 books', () => {
-  const plan = P.restore()
-  assert.equal(plan.pace, 'chapter')
-  let chapters = 0
-  for (let b = 1; b <= BOOKS.length; b++) {
-    P.select(plan, b)
-    for (const [i, verses] of kjv[b-1].entries()) {
-      const part = P.reading(plan, kjv)
-      assert.deepEqual([part.b,part.c,part.start,part.resumeVerse,part.end], [b,i+1,1,1,verses.length])
-      assert.equal(P.finish(plan, part, kjv), true)
-      chapters++
+    assert.equal(plan.scene, i+1)
+    for (const [b,c,start,end] of part.ranges) {
+      const read = plan.chapters[b+':'+c]
+      for (let v=start; v<=end; v++) assert.ok(read.includes(v))
     }
-    assert.equal(plan.positions[b], P.total(b))
   }
-  assert.equal(chapters, 1189)
+  assert.equal(P.reading(plan), null)
 })
 
-test('Upgrade only the old default pace and remember later timed choices', () => {
-  const old = {pace:'passage', speed:180, portion:'usual'}
-  assert.equal(P.restore(old).pace, 'chapter')
-  for (const prefs of [{speed:120}, {portion:'custom'}, {portion:'less'}, {portion:'more'}]) {
-    assert.equal(P.restore({...old, ...prefs}).pace,'passage')
+test('New readers and empty old saves start with no verses marked', () => {
+  for (const saved of [undefined, null, {}, {positions:{}}, {positions:{41:0}}]) {
+    const plan = P.restore(saved)
+    assert.equal(plan.mode, 'guide')
+    assert.equal(plan.unit, 'chapter')
+    assert.deepEqual(plan.chapters, {})
+    assert.equal(P.firstUnread(plan,41), '41:1:1')
   }
-  for (const pace of ['quick','long','chapter']) assert.equal(P.restore({...old, pace}).pace,pace)
-  const plan = P.restore(old)
-  plan.pace = 'passage'
-  assert.equal(serialize(plan).pace, 'passage')
+  const plan = P.restore({guided:false,book:41})
+  assert.equal(plan.mode, 'reader')
+  assert.equal(P.resume(plan,41), '41:1:1')
 })
 
-test('A partially read chapter reopens in full and only counts unread verses', () => {
-  const plan = P.restore({guided:false,book:41,pace:'passage',speed:180,portion:'usual',positions:{41:8}})
-  const chapter = P.reading(plan,kjv)
-  assert.deepEqual([chapter.id,chapter.start,chapter.resumeVerse,chapter.end], ['41:1:1',1,9,45])
-  assert.equal(P.finish(plan,{...chapter,resumeVerse:1},kjv),false)
-  assert.equal(plan.positions[41],8)
-  plan.pace = 'passage'
-  const short = P.reading(serialize(plan),kjv)
-  assert.deepEqual([short.start,short.end], [9,13])
-  assert.equal(P.finish(plan,short,kjv),true)
-  plan.pace = 'chapter'
-  assert.equal(P.finish(plan,chapter,kjv),false)
-  const updated = P.reading(plan,kjv)
-  assert.equal(updated.resumeVerse,14)
-  assert.equal(P.finish(plan,updated,kjv),true)
-  assert.equal(plan.positions[41],45)
-  assert.equal(P.reading(serialize(plan),kjv).id,'41:2:1')
+test('Old positions count the first N verses independently across chapter and book boundaries', () => {
+  const saved = {guided:false,book:41,scene:4,interval:15,pace:'chapter',positions:{41:53,43:51}}
+  const original = structuredClone(saved)
+  const plan = P.restore(saved)
+  assert.deepEqual(saved, original)
+  assert.equal(plan.mode, 'reader')
+  assert.equal(plan.scene, 4)
+  assert.equal(plan.interval, 15)
+  assert.deepEqual(plan.chapters, {'41:1':through(45), '41:2':through(8), '43:1':through(51)})
+  assert.equal(P.firstUnread(plan,41,1), null)
+  assert.equal(P.resume(plan,41), '41:2:9')
+  assert.equal(P.resume(plan,43), '43:2:1')
+  assert.deepEqual(P.range(plan,41,2,9), [41,2,1,28])
+  assert.deepEqual(serialize(plan).chapters, plan.chapters)
 })
 
-test('Changing pace mid-chapter counts every KJV verse exactly once', () => {
-  const speeds = [60, 180, 375, 600, 100]
-  let steps = 0, seen = 0
-  for (const group of P.groups) {
-    const plan = P.restore({ guided:false, book:group.books[0] })
-    for (const b of group.books) {
-      assert.equal(plan.book, b)
-      let offset = 0
-      for (const [c, verses] of kjv[b-1].entries()) {
-        let start = 1
-        while (start <= verses.length) {
-          plan.speed = speeds[steps % speeds.length]
-          plan.pace = paces[steps % paces.length]
-          const part = P.reading(plan, kjv)
-          assert.deepEqual([part.b,part.c,part.resumeVerse,part.offset], [b,c+1,start,offset])
-          assert.equal(part.start, plan.pace === 'chapter' ? 1 : start)
-          assert.ok(Number.isInteger(part.end) && part.end >= start && part.end <= verses.length)
-          if (plan.pace === 'chapter') assert.equal(part.end, verses.length)
-          offset += part.end - start + 1
-          assert.equal(P.finish(plan, part, kjv), true)
-          assert.equal(plan.positions[b], offset)
-          start = part.end + 1
-          steps++
-        }
-      }
-      assert.equal(offset, P.total(b))
-      seen += offset
+test('Upgrade keeps the old save and only sets the reader destination once', () => {
+  const old = JSON.stringify({guided:false,book:41,pace:'quick',positions:{41:8}})
+  const storage = new Map([['selah.breaks.v1',old],['selah-terminal.location','"43:1:1"']])
+  const source = readFileSync(join(__dirname,'../app/progress.js'),'utf8')
+  function launch() {
+    const Selah = {}
+    const localStorage = {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key,value) => storage.set(key,value),
+      removeItem: key => storage.delete(key)
     }
-    assert.equal(P.reading(plan, kjv), null)
+    runInNewContext(source,{Selah,SelahPlan:P,localStorage,window:{addEventListener(){}}})
+    return Selah.progress
   }
-  assert.equal(seen, 31102)
+  const first = launch()
+  assert.equal(first.plan.mode, 'reader')
+  assert.equal(first.plan.unit, 'section')
+  assert.equal(first.start, '41:1:9')
+  assert.equal(JSON.parse(storage.get('selah-terminal.location')), '41:1:9')
+  assert.equal(storage.get('selah.breaks.v1'), old)
+  P.mark(first.plan,[[41,1,9,13]])
+  first.save()
+  storage.set('selah-terminal.location','"43:3:16"')
+  const reopened = launch()
+  assert.equal(P.firstUnread(reopened.plan,41), '41:1:14')
+  assert.equal(JSON.parse(storage.get('selah-terminal.location')), '43:3:16')
+  assert.equal(storage.get('selah.breaks.v1'), old)
 })
 
-test('Speed adjusts the word budget and longer settings reach farther in a long chapter', () => {
-  const positions = {19: kjv[18].slice(0,118).flat().length} // Psalm 119
-  const plan = P.restore({guided:false, book:19, positions})
-  const end = (pace, speed) => P.reading({...plan, pace, speed}, kjv).end
-  assert.ok(end('quick', 60) < end('quick', 180))
-  assert.ok(end('quick', 180) < end('passage', 180))
-  assert.ok(end('passage', 180) < end('long', 180))
-  assert.ok(end('long', 180) < end('chapter', 180))
-  assert.equal(end('chapter', 60), 176)
+test('A finished book stays finished and resumes in the next unfinished book', () => {
+  const plan = P.restore({guided:false,book:41,positions:{41:kjv[40].flat().length,42:2}})
+  assert.equal(P.firstUnread(plan,41), null)
+  for (const [i, verses] of kjv[40].entries()) {
+    assert.deepEqual(plan.chapters['41:'+(i+1)], through(verses.length))
+  }
+  assert.equal(P.resume(serialize(plan),41), '42:1:3')
+  const gospels = Object.fromEntries([40,41,42,43].map(b => [b,kjv[b-1].flat().length]))
+  assert.equal(P.resume(P.restore({positions:gospels}),43), '44:1:1')
 })
 
-test('Less and more always change the range when another whole verse fits', () => {
-  assert.equal(P.restore({speed:120}).portion,'custom')
-  assert.equal(P.restore({portion:'invalid'}).portion,'usual')
+test('Former short readings use sections and the new choice survives reopening', () => {
   for (const pace of ['quick','passage','long']) {
-    for (let b=1; b<=66; b++) {
-      const plan = P.restore({guided:false, book:b})
-      plan.pace = pace
-      plan.positions[b] = 0
-      for (const verses of kjv[b-1]) {
-        const {start,end} = P.passage(plan,b,kjv)
-        const less = P.passage({...plan,portion:'less'},b,kjv)
-        const more = P.passage({...plan,portion:'more'},b,kjv)
-        assert.equal(less.start,start)
-        assert.equal(more.start,start)
-        assert.ok(less.end >= start && (end === start ? less.end === start : less.end < end))
-        assert.ok(more.end <= verses.length && (end === verses.length ? more.end === end : more.end > end))
-        plan.positions[b] += verses.length
+    const plan = P.restore({guided:false,book:41,pace,paceVersion:2,positions:{41:10}})
+    assert.equal(plan.unit, 'section')
+    assert.equal(P.resume(plan,41), '41:1:11')
+    assert.deepEqual(P.range(plan,41,1,11), [41,1,9,13])
+    assert.equal(serialize(plan).unit, 'section')
+    plan.unit = 'chapter'
+    assert.deepEqual(P.range(serialize(plan),41,1,11), [41,1,1,45])
+  }
+})
+
+test('Whole chapters and sections use the same 31,102 verse numbers across all 66 books', () => {
+  const whole = P.restore()
+  const sections = P.restore({chapters:{}, unit:'section'})
+  let total = 0
+  for (const [i,book] of kjv.entries()) {
+    const b = i+1
+    for (const [j,verses] of book.entries()) {
+      const c = j+1
+      const chapter = P.range(whole,b,c)
+      assert.deepEqual(chapter, [b,c,1,verses.length])
+      P.mark(whole,[chapter])
+      let start = 1
+      for (const end of SelahSections[i][j]) {
+        const section = [b,c,start,end]
+        assert.deepEqual(P.range(sections,b,c,start), section)
+        assert.deepEqual(P.range(sections,b,c,end), section)
+        P.mark(sections,[section])
+        start = end+1
       }
+      assert.deepEqual(sections.chapters[b+':'+c], through(verses.length))
+      total += verses.length
     }
+    assert.equal(P.firstUnread(whole,b), null)
+    assert.equal(P.firstUnread(sections,b), null)
   }
+  assert.equal(total, 31102)
+  assert.equal(Object.keys(whole.chapters).length, 1189)
+  assert.deepEqual(serialize(sections).chapters, whole.chapters)
+  assert.equal(P.resume(whole,66), null)
 })
 
-test('A stale or invalid reading never advances the cursor', () => {
-  function reject(plan, part) {
-    const before = structuredClone(plan)
-    assert.equal(P.finish(plan, part, kjv), false)
-    assert.deepEqual(plan, before)
-  }
-  const plan = P.restore({guided:false, book:41})
-  const part = P.reading(plan, kjv)
-  reject(plan, null)
-  reject(plan, {})
-  for (const bad of [{id:'1:1:1'}, {end:9}, {scene:0}, {offset:8}, {b:42}, {c:2}, {start:2}]) {
-    reject(plan, {...part, ...bad})
-  }
-  plan.pace = 'quick'
-  reject(plan, part)
-  plan.guided = true
-  const scene = P.reading(plan, kjv)
-  reject(plan, {...scene, ranges: scene.ranges.slice(0,1)})
-  reject(plan, {...scene, scene:1})
-  plan.scene = guide.length
-  reject(plan, scene)
-  reject(plan, {})
-})
-
-test('Invalid saved settings cannot select an unknown reference or corrupt progress', () => {
-  const plan = P.restore({book:67, speed:-1, pace:'unknown', interval:0, scene:999,
-    selected:{0:43,1:6}, positions:{1:-1,2:1.5,3:1,4:99999,68:1}})
-  assert.equal(plan.book, 41)
-  assert.deepEqual(plan.positions, {3:1})
-  assert.equal(plan.selected[0], undefined)
-  assert.equal(plan.selected[1], 6)
+test('Reading chapters and sections out of order leaves every earlier gap open', () => {
+  let plan = P.restore()
+  P.mark(plan,[P.range(plan,41,2)])
+  assert.equal(P.firstUnread(plan,41), '41:1:1')
+  assert.equal(P.firstUnread(plan,41,2), null)
+  plan.unit = 'section'
+  P.mark(plan,[P.range(plan,41,1,14)])
+  P.mark(plan,[P.range(plan,41,1,1)])
+  plan = serialize(plan)
+  assert.equal(P.firstUnread(plan,41), '41:1:9')
+  P.mark(plan,[P.range(plan,41,1,10)])
+  assert.equal(P.firstUnread(plan,41), '41:1:21')
+  plan.unit = 'chapter'
+  P.mark(plan,[P.range(plan,41,1)])
+  assert.deepEqual(plan.chapters['41:1'], through(45))
+  assert.equal(P.firstUnread(plan,41), '41:3:1')
   assert.equal(plan.scene, 0)
-  assert.equal(plan.pace, 'chapter')
+})
+
+test('Undo a whole chapter without losing earlier sections or progress in other chapters', () => {
+  const plan = P.restore({positions:{41:8}})
+  P.mark(plan,[[41,1,14,20],[41,3,1,3]])
+  const before = structuredClone(plan.chapters)
+  const change = P.mark(plan,[P.range(plan,41,1)])
+  assert.ok(change)
+  assert.equal(P.firstUnread(plan,41), '41:2:1')
+  assert.deepEqual(plan.chapters['41:1'], through(45))
+  P.undo(plan,change)
+  assert.deepEqual(plan.chapters, before)
+  assert.equal(P.firstUnread(plan,41), '41:1:9')
+})
+
+test('Guide Undo restores the study and preserves verses already read in Bible reader', () => {
+  const plan = P.restore()
+  P.mark(plan,[[43,1,1,8],[43,6,25,28]])
+  const before = structuredClone(plan.chapters)
+  const change = P.finish(plan,P.reading(plan))
+  assert.equal(plan.scene, 1)
+  assert.equal(P.firstUnread(plan,43,1), '43:1:19')
+  assert.equal(P.firstUnread(plan,58,1), null)
+  P.undo(plan,change)
+  assert.equal(plan.scene, 0)
+  assert.deepEqual(plan.chapters, before)
+  assert.equal(P.firstUnread(plan,43,1), '43:1:9')
+})
+
+test('Invalid ranges and stale studies cannot partially update progress', () => {
+  const plan = P.restore()
+  const part = P.reading(plan)
+  for (const bad of [null, {}, {...part,scene:1}, {...part,ranges:part.ranges.slice(1)}]) {
+    assert.equal(P.finish(plan,bad), false)
+  }
+  for (const bad of [[41,1,0,1],[41,1,3,1],[41,1,1,46],[67,1,1,1],[41,1,1.5,2]]) {
+    assert.equal(P.mark(plan,[[41,1,1,8],bad]), false)
+  }
+  assert.equal(plan.scene, 0)
+  assert.deepEqual(plan.chapters, {})
+})
+
+test('Repeated, unordered verse numbers are normalized and invalid chapters are ignored', () => {
+  const plan = P.restore({chapters:{'41:1':[4,3,1,1], '42:99':[1], '01:1':[2], '64:1':[15]}})
+  assert.deepEqual(plan.chapters, {'41:1':[1,3,4]})
+  assert.equal(P.firstUnread(plan,41), '41:1:2')
+})
+
+test('Invalid saved settings and impossible offsets are ignored', () => {
+  const plan = P.restore({book:67, speed:-1, pace:'unknown', interval:0, scene:999,
+    positions:{1:-1,2:1.5,3:1,4:99999,68:1}})
+  assert.deepEqual(plan.chapters, {'3:1':[1]})
+  assert.equal(plan.scene, 0)
+  assert.equal(plan.unit, 'chapter')
   assert.equal(plan.speed, 180)
   assert.equal(plan.interval, 30)
-  const before = structuredClone(plan)
-  P.select(plan, 67)
-  assert.deepEqual(plan, before)
+})
+
+test('An old study file adds annotations while preserving local progress and notes', () => {
+  const plan = P.restore({scene:3,positions:{41:8}})
+  const marks = {'41:1:3':{note:'Keep this',bookmark:true}}
+  const old = {selah:1,marks:{'41:1:3':{note:'Earlier',highlight:'Green'},'64:1:15':{note:'Legacy'}}}
+  const merged = P.mergeBackup(old,marks,plan)
+  assert.deepEqual(merged.marks, {
+    '41:1:3':{note:'Keep this',bookmark:true,highlight:'Green'},'64:1:15':{note:'Legacy'}
+  })
+  assert.equal(merged.plan.scene, 3)
+  assert.deepEqual(merged.plan.chapters, {'41:1':through(8)})
+})
+
+test('A new study backup merges verses by chapter and keeps the furthest study', () => {
+  const marks = {'43:1:1':{note:'Word',highlight:'Blue',bookmark:true}}
+  const source = P.restore({scene:4})
+  P.mark(source,[[41,1,3,6],[43,1,1,18]])
+  const raw = JSON.parse(JSON.stringify(P.backup(marks,source)))
+  assert.equal(raw.selah, 2)
+  assert.deepEqual(raw.marks, marks)
+  assert.deepEqual(raw.progress, {chapters:source.chapters,scene:4})
+  const local = P.restore({unit:'section',scene:1,chapters:{'41:1':through(4)}})
+  P.mark(local,[[41,3,1,1]])
+  const merged = P.mergeBackup(raw,{},local)
+  assert.deepEqual(merged.marks, marks)
+  assert.equal(merged.plan.unit, 'section')
+  assert.equal(merged.plan.scene, 4)
+  assert.deepEqual(merged.plan.chapters, {'41:1':through(6),'41:3':[1],'43:1':through(18)})
+  merged.plan.scene = 5
+  const again = P.mergeBackup(raw,merged.marks,merged.plan)
+  assert.equal(again.plan.scene, 5)
+  assert.deepEqual(again.plan.chapters, merged.plan.chapters)
+})
+
+test('Malformed backups are rejected before local entries change', () => {
+  const plan = P.restore({scene:2,positions:{41:2}})
+  const marks = {'41:1:1':{bookmark:true}}
+  const before = structuredClone({marks,plan})
+  for (const raw of [
+    {selah:3,marks:{}}, {selah:1,marks:[]}, {selah:1,marks:{'67:1:1':{note:'bad'}}},
+    {selah:2,marks:{}}, {selah:2,marks:{},progress:{scene:0,chapters:{'41:1':[1,46]}}}
+  ]) {
+    assert.throws(() => P.mergeBackup(raw,marks,plan))
+    assert.deepEqual({marks,plan}, before)
+  }
 })
 
 test('A reminder keeps its deadline through pauses, snoozes, missed ticks and completion', () => {
