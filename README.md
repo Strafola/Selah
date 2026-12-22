@@ -2,9 +2,9 @@
 
 Read the Bible between games or settle in for a longer study. Selah saves your place so you can return to God’s Word when you have a moment.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.2/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.3/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 2** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.2) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.2/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 3** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.3) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.3/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -12,17 +12,19 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 
 [Use Selah in a browser](docs/reading.md#open-the-browser-edition) · [Reading guide](docs/reading.md) · [Build from source](docs/build.md)
 
-![Selah showing the opening of John’s Gospel, with reading modes across the top and Bible books on the left](docs/meet-jesus.png)
+![The opening of John’s Gospel with a gold word marker and a Resume button at the bottom](docs/meet-jesus.png)
 
 ## Where to start
 
 | Choose | What you can do |
 | --- | --- |
 | **Meet Jesus** | Start in John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Take as many breaks as you need. |
-| **Short readings** | Open **Gospels** on the left, choose **Mark** and pick a length. Choose **A little more** or **A little less** to suit your pace. |
+| **Read by book** | Choose **Gospels → Mark** to read one chapter at a time. If you have a shorter break, change **Reading length**. |
 | **Bible reader** | Read a whole chapter, search for a verse, compare translations or write a note. Use **Back to reading** to return to your last passage. |
 
-The three buttons stay at the top. Press **b** to switch between the full Bible and your last reading. Select **+ Save** to revisit a passage later.
+**Click the last word you read.** It turns gold, and Selah remembers your place. Select **Resume** at the bottom to jump back. Click another word to move the marker, or click the same word again to clear it.
+
+Press **b** to switch between the full Bible and your last reading. Use **+ Save** to keep a passage for later, or **Mark as read** when you finish.
 
 ## Between games
 
