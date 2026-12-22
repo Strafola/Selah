@@ -153,6 +153,14 @@ parallel verses and shared highlights and bookmarks follow Cody’s design.
 Selah implements these features in JavaScript, HTML and CSS. The upstream
 MIT notice is included in app/bible-tui-LICENSE.txt and the offline reader.
 
+Listen on Windows
+Kokoro-82M v1.0 by Hexgrad, Heart voice, ONNX conversion by ONNX Community
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+The model and voice are distributed under Apache 2.0. The Windows build
+includes the CPU version of Microsoft ONNX Runtime. See app/voice-licenses.txt
+for credits and license texts. The browser uses a local system voice.
+
 Other sources of inspiration
 https://github.com/eliranwong/UniqueBible
 https://github.com/metaxy/openBibleViewer

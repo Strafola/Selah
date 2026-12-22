@@ -28,13 +28,21 @@ const run=async (browser,edition)=>{
  const url=pathToFileURL(path.resolve(edition)).href
  await page.goto(url)
  await page.waitForSelector('#promiseHome #promisesPaper')
+ if(edition==='app/index.html'){
+   assert.equal(await page.getAttribute('#legalText a:first-child','href'),'bible-tui-LICENSE.txt')
+ }else{
+   const legal=await text('#legalText')
+   const upstream=await readFile(path.resolve('app/bible-tui-LICENSE.txt'),'utf8')
+   assert.ok(legal.includes(upstream))
+   assert.ok(legal.includes('Kokoro-82M v1.0') && legal.includes('Microsoft.ML.OnnxRuntime'))
+ }
  assert.ok(await page.isHidden('#studyPath'))
  assert.equal(await page.getAttribute('#homeBtn','aria-pressed'),'true')
  await click('#journeyBtn')
  await page.waitForSelector('#scripture sup')
  assert.equal(await page.inputValue('#breakVersion'),'AKJV')
  if(edition==='app/index.html'){
-   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf'],['search','fades','reminders']]){
+   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf'],['search','fades'],['reminders','listen']]){
      await Promise.all(group.map(name=>require('./'+name+'.cjs')(page)))
    }
  }

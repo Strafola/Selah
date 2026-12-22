@@ -559,33 +559,30 @@ function share(){
     <p>Copy this passage for a friend. Personal notes are optional.</p>${button('copyShare','Copy passage','','primary')}`)
   if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+active().note:'')
 }
-let voiceSession=0
+let cancelVoice
 function stopAudio(){
   if(!playing)return
-  ++voiceSession;playing=false;window.speechSynthesis?.cancel();status()
+  playing=false
+  cancelVoice?.()
+  cancelVoice=null
+  status()
 }
 function audio(){
   if(playing)return stopAudio()
-  const speech=window.speechSynthesis
-  if(!speech||!window.SpeechSynthesisUtterance)return say('Read aloud requires a browser speech voice')
-  if(!bible)return
+  if(!bible||busy)return
   const end=readingRange()[3]
-  const session=++voiceSession
-  playing=true;status()
-  const next=n=>{
-    if(!playing||session!==voiceSession)return
-    const target=rows.find(r=>r.n>=n&&r.n<=end&&r.text)
-    if(!target){stopAudio();say(plan.unit==='section'?'End of section':'End of chapter');return}
-    choose(target.n,true)
-    const voice=new SpeechSynthesisUtterance(target.text)
-    voice.lang='en-US'
-    const local=speech.getVoices().find(s=>s.localService&&/^en\b/i.test(s.lang))
-    if(local)voice.voice=local
-    voice.onend=()=>next(target.n+1)
-    voice.onerror=()=>{if(session===voiceSession){stopAudio();say('No voice available. Check browser speech settings.')}}
-    speech.speak(voice)
+  const verses=rows.filter(r=>r.n>=v&&r.n<=end&&r.text)
+  if(!verses.length)return say('No words to read in this passage.')
+  playing=true
+  status()
+  if(window.chrome?.webview){
+    clearTimeout(messageTimer)
+    $('message').textContent='Preparing voice…'
+    $('message').classList.add('feedback')
   }
-  next(v)
+  const finish=message=>{stopAudio();say(message)}
+  cancelVoice=Selah.listen.start(verses,n=>choose(n,true),
+    ()=>finish(paperPassage?'End of passage':plan.unit==='section'?'End of section':'End of chapter'),finish)
 }
 
 function backup(){
@@ -612,7 +609,7 @@ function credits(){
     <h3>Commentaries</h3><p>${anchor('https://github.com/darrelwright/UniqueBible_Commentaries','darrelwright / UniqueBible_Commentaries')}. Historical commentary is shown separately from Scripture. The modules contain occasional gaps.</p>
     ${AUTHORS.map(m=>row('readAuthor',esc(m.name),m.id==='burkitt'?'New Testament':'Both Testaments',m.id)).join('')}
     <h3>Cross-references</h3><p>Adapted from ${anchor('https://www.openbible.info/labs/cross-references/','OpenBible.info')} under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. Up to six links per verse, ranked by votes, using the start of each range and reciprocal links.</p>
-    <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. Listen uses your browser’s speech synthesis.</p>`)
+    <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. ${anchor('https://github.com/codysechelski/bible-tui/blob/main/LICENSE','MIT license © 2026 Cody Sechelski')}. The full notice is also in About Selah. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. The Windows app reads aloud offline with Kokoro’s Heart voice. The browser edition uses an installed English voice.</p>`)
 }
 const commands=[
   ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['read','Mark as read',''],['undo','Undo last reading',''],

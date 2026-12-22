@@ -35,7 +35,7 @@
     ]],
     ['Extras', [
       ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
-      ["listen", "Listen", "p", "Your computer reads out loud, starting from the verse you picked. It’s a computer voice, so some names will sound odd. Click again to stop."],
+      ["listen", "Listen", "p", "Start at the verse you picked. The Windows app reads out loud with Heart, a built-in female voice. A browser uses a voice on your device. Some names may sound different. Click Stop to end playback."],
       ["share", "Share", "s", "Gets the verse ready to paste into a message, with the reference on it. Your note stays out unless you check the box."],
       ["focus", "Focus", "f", "Hides the lists and side panels so it’s just you and the text. Press Esc to bring everything back."],
       ["backup", "Backup", "", "Nothing you write leaves this computer, so nobody else has a copy. Save a backup file before you get a new PC. It has your passages, notes, highlights, bookmarks and what you’ve read. Older backup files still work."],

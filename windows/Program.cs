@@ -3,8 +3,28 @@ namespace Selah;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        Environment.SetEnvironmentVariable("ORT_DISABLE_TELEMETRY", "1");
+        if (args is ["--check-voice"])
+        {
+            // Exercise the actual embedded weights and native runtime, without a speaker.
+            try
+            {
+                using var voice = new Voice();
+                byte[] pcm = voice.Render("The LORD is my shepherd; I shall not want.", default);
+                var samples = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(pcm);
+                int peak = 0;
+                foreach (short sample in samples) peak = Math.Max(peak, Math.Abs((int)sample));
+                if (samples.Length is < 24000 or > 240000 || peak < 500) Environment.ExitCode = 2;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+                Environment.ExitCode = 1;
+            }
+            return;
+        }
         ApplicationConfiguration.Initialize();
         // A second launch signals the existing window, even during initialization.
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset,

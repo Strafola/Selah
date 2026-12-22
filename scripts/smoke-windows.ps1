@@ -32,6 +32,18 @@ if (-not $installed) {
     if ($setup.ExitCode -ne 0) { throw "WebView2 installation failed with exit code $($setup.ExitCode)." }
 }
 
+$voice = Start-Process -FilePath $exe -ArgumentList '--check-voice' -PassThru
+try {
+    if (-not $voice.WaitForExit(90000)) {
+        $voice.Kill($true)
+        throw 'Offline speech test timed out.'
+    }
+    if ($voice.ExitCode -ne 0) { throw "Offline speech test failed with exit code $($voice.ExitCode)." }
+    Write-Host 'Synthesized Psalm 23:1 from the embedded voice.'
+} finally {
+    $voice.Dispose()
+}
+
 $first = $null
 $second = $null
 try {
