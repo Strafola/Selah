@@ -6,7 +6,16 @@ import {resolve} from 'node:path'
 import {gunzipSync,deflateSync,inflateSync} from 'node:zlib'
 import {DatabaseSync} from 'node:sqlite'
 import vm from 'node:vm'
-const [root,out] = process.argv.slice(2).map(p => resolve(p))
+const args = process.argv.slice(2)
+const help = args.length === 1 && ['-h', '--help'].includes(args[0])
+if (help || args.length !== 2) {
+  const print = help ? console.log : console.error
+  print('Usage: node tools/pack-data.mjs <v1 checkout> <output.db>')
+  print('Choose the v1 folder containing app/. The output database will be replaced.')
+  print('For a normal build, use CMake with the database parts in data/.')
+  process.exit(help ? 0 : 2)
+}
+const [root,out] = args.map(p => resolve(p))
 const read = f => readFileSync(resolve(root,'app',f),'utf8')
 const ctx = vm.createContext({}); ctx.globalThis = ctx
 for (const f of ['BOOKS.js','catalog.js','core.js','sections.js','references.js','plan.js']) vm.runInContext(read(f),ctx)
