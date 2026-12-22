@@ -8,9 +8,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 8** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.8) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 9** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.9) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -30,9 +30,11 @@ Selah opens on **What Jesus promises**. Choose a question or read from the begin
 
 ![The first study open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
 
-**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Search the whole Bible, either Testament, any book or one chapter. Press **b** to switch between Bible reader and the page you came from.
+**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Press **Alt+S** to search Scripture or **Alt+G** to go to a reference. Turn on **Help → Keyboard mode** to see the [shortcut buttons](docs/reading.md#reading-and-comparing) below the text.
 
 ![Bible reader showing Mark 1 verses 9–13 with One section selected and 8 of 45 verses read](docs/bible-reader.png)
+
+**[Bookshelf](docs/reading.md#bookshelf)** is the tab to the right of **Bible reader**. Look up a book by name or choose **In progress** to find one you’ve started. Select a book to open its first unread verse. Press **b** to switch between the reader and the page you came from.
 
 ## Listen or set a reminder
 
@@ -43,9 +45,8 @@ Open **Reminders** to choose a reading interval. Select **Preview** to hear the 
 ## Keep your place
 
 - **Click a word** to mark it in gold. Choose **Resume** to jump back to that exact word.
-- **Mark as read** records the verses you finished in either view. Read chapters in any order. **Undo** keeps your earlier progress.
+- **Mark as read** records the verses you finished in a study or in Bible reader. Read chapters in any order. **Undo** keeps your earlier progress.
 - **Saved** brings passages, bookmarks, highlights and notes together. Use **+ Save** to keep a passage.
-- Open **Shelf** to see how many chapters you’ve read in each book. Choose a book to go to its first unread verse.
 
 ## Draw closer to God
 
