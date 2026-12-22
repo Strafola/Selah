@@ -16,13 +16,15 @@
 
   // Each book has its own cursor. A change in pace or edition cannot discard verses.
   function restore(data) {
-    const plan = {book: 41, positions: {}, selected: {}, pace: 'passage', interval: 30, speed: 180,
+    const plan = {book: 41, positions: {}, selected: {}, pace: 'passage', interval: 30, speed: 180, portion: 'usual',
       guided: true, scene: 0}
     if (!data || typeof data !== 'object') return plan
     if (groupOf(data.book)) plan.book = data.book
     if (['quick','passage','long','chapter'].includes(data.pace)) plan.pace = data.pace
     plan.interval = minutes(data.interval)
     if (Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600) plan.speed = data.speed
+    plan.portion = ['less','more','custom'].includes(data.portion) ? data.portion :
+      plan.speed === 180 ? 'usual' : 'custom'
     plan.guided = data.guided !== false
     if (Number.isInteger(data.scene) && data.scene >= 0 && data.scene <= SelahJourney.length) plan.scene = data.scene
     for (const group of groups) {
@@ -72,7 +74,24 @@
     let c = 1, start = offset + 1
     while (c <= counts.length && start > counts[c-1]) { start -= counts[c-1]; c++ }
     if (c > counts.length) return null
-    const end = size(plan,b,c,start,counts[c-1],bible?.[b-1][c-1])
+    const stop = counts[c-1], text = bible?.[b-1][c-1]
+    let end = size(plan,b,c,start,stop,text)
+    // Relative amounts move beyond the usual endpoint, even when two
+    // time estimates would round to the same section. Keep whole verses.
+    if (text && plan.pace !== 'chapter' && ['less','more'].includes(plan.portion)) {
+      const less = plan.portion === 'less'
+      const usual = end
+      const target = Math.max(1, Math.round((usual-start+1)*0.4))
+      const limit = less ? start : stop
+      let best = Infinity
+      for (let v = usual + (less ? -1 : 1); less ? v >= limit : v <= limit; v += less ? -1 : 1) {
+        const distance = Math.abs(v-usual)
+        const penalty = SelahQuick[b-1][c-1].includes(v) ? 0 : /[.!?]$/.test(text[v-1]) ? 1 : 2
+        const score = Math.abs(distance-target) + penalty
+        if (score < best) { end = v; best = score }
+        if (distance > target+2) break
+      }
+    }
     const id = [b,c,start].join(':')
     const label = Selah.label(id) + (end === start ? '' : '–' + end)
     return {b,c,start,end,id,label,offset}
