@@ -1,10 +1,10 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
-Use the three tabs at the top. Press **b** to switch between **Bible reader** and the page you came from. The shortcut stays out of the way while you type a note.
+Use the four tabs at the top. Press **b** to switch between **Bible reader** and the page you came from, including **Bookshelf**. This shortcut pauses while you type.
 
 ## What Jesus promises
 
@@ -27,7 +27,7 @@ If you finish study 12 with gaps, the guide takes you back to the first unfinish
 In **Bible reader**, choose a book on the left or select the reference at the top and enter a passage such as `Mark 1:9`. On smaller screens, use the reference at the top to browse books and chapters.
 
 - **Whole chapter** is the default. A chapter opens at its first unread verse. An exact reference takes you straight to the verse you chose.
-- **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use `[` and `]` to move back and forward. Switch back to **Whole chapter** to see the surrounding text. Selah remembers your choice.
+- **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use **Page Up** and **Page Down** to move back and forward. Switch back to **Whole chapter** to see the surrounding text. Selah remembers your choice.
 
 ![One section of Mark 1 with reading controls below the text](bible-reader.png)
 
@@ -35,13 +35,19 @@ In **Bible reader**, choose a book on the left or select the reference at the to
 
 Choose **Mark as read** to record the section, chapter or study you finished. Both views share the same record. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
 
-Open **Shelf** to see all 66 books. Each spine fills as you finish chapters. The numbers show chapters read and chapters in the book. A check means you’ve finished the book. Point to a book or Tab to it for the count. Choose it to open the first unread verse, or the first verse if you’ve finished the book.
-
-![Bible shelf with chapter counts for each book](bible-shelf.png)
-
 **Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next** names the next unread verse ahead of you. When you reach the end, it goes back to any verses you skipped. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
 
 When you upgrade on the same device and profile, Selah converts your old book positions once and keeps the original save. If you’d read the first eight verses of Mark, Bible reader picks up at Mark 1:9. A previous timed reading choice becomes **One section**.
+
+## Bookshelf
+
+Select **Bookshelf** just to the right of **Bible reader**. Type a name in **Find a book**, or open **All books** and choose **Old Testament**, **New Testament**, **In progress**, **Finished** or **Not started**.
+
+The bar beside each book fills as you finish chapters. For example, **3 / 16** beside Mark means you’ve read three of its sixteen chapters. A book appears under **In progress** as soon as you mark even part of a chapter as read.
+
+Select a book to open its first unread verse. A finished book opens at the beginning. Press **b** to return to Bookshelf.
+
+![Bookshelf with the books of each Testament and their chapter counts](bible-shelf.png)
 
 ## Mark your place
 
@@ -57,7 +63,7 @@ Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/ma
 
 ## Optional reminders
 
-In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. In **What Jesus promises** or **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Reminders and desktop alerts start off. New timers have **Play a soft chime** checked. Choose **Preview** to hear it or clear the box for silence. You can change the sound while a timer is running. Timers already running when you upgrade stay silent until you turn the chime on.
+In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. On the other tabs, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Reminders and desktop alerts start off. New timers have **Play a soft chime** checked. Choose **Preview** to hear it or clear the box for silence. You can change the sound while a timer is running. Timers already running when you upgrade stay silent until you turn the chime on.
 
 Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** restarts a running interval in either view. Paused reminders stay paused. Missing a reminder never marks a passage complete.
 
@@ -79,35 +85,47 @@ Short readings use [OpenBible.info’s section data](https://www.openbible.info/
 
 ## Reading and comparing
 
-Bible reader starts with a simple layout. Open **Help → Keyboard mode** to show the shortcut row and status bar. If you used Bible reader before this update, those rows stay visible until you turn them off. Your shortcuts work in both layouts. **Tab** and **Shift+Tab** move between controls.
+In **Bible reader**, open **Help → Keyboard mode** to show the shortcut buttons and status bar. Click a button or press the keys printed on it. Shortcuts still work when the buttons are hidden.
+
+![Bible reader shortcut buttons from Go to through Menu](keyboard-shortcuts.png)
+
+| Action | Shortcut | Also works |
+| --- | --- | --- |
+| Go to a reference such as `Ps 23` or `1 John 4:8` | **Alt+G** | `:` or Ctrl+G |
+| Search all books, either Testament, a book or a chapter | **Alt+S** | `/` or Ctrl+S |
+| Previous or next chapter or section | **PgUp** / **PgDn** | `[` / `]` |
+| Add or remove a bookmark | **Alt+B** | m |
+| Highlight a verse | **Alt+H** | c |
+| Edit a verse note | **Alt+N** | i |
+| Open the command menu | **Alt+M** | Ctrl+P |
+
+### More controls
 
 | Task | Control |
 | --- | --- |
 | Switch between Bible reader and the previous page | b |
-| Jump to a reference such as `Ps 23` or `1 John 4:8` | `:` or Ctrl+G |
-| Move between books, chapters and verses | h / l, then j / k and Enter |
-| First or last item | gg / G |
-| Previous or next chapter or section | `[` / `]` |
+| Move between controls | Tab / Shift+Tab |
+| Switch between the book, chapter and verse lists | ← / → or h / l |
+| Move up or down a list | ↑ / ↓ or k / j |
+| Open a book’s chapters, read a chapter or study a verse | Enter |
+| First or last item | Home / End or gg / G |
 | Open the version list | t or the version button in the upper right |
 | Compare with a second version | x or **Compare** |
 | Change the primary translation while comparing | **Swap** |
 | Return to one translation | **Single** |
-| Search all books, either Testament, any book or one chapter | / or Ctrl+S |
 | Find in the current chapter and repeat | Ctrl+F, then n / N |
 | Open the verse number grid | v |
 | See the selected verse in modern English | Hold e |
 | Open or hide Study | u |
 | Read commentary and switch authors | r or **Read more** |
 | Follow a cross-reference | 1 through 6 |
-| Toggle a bookmark or list bookmarks | m / Shift+M |
-| Highlight a verse or list highlights | c / Shift+C |
-| Edit a note or list notes | i / Shift+I |
+| List bookmarks, highlights or notes | Shift+M, Shift+C or Shift+I |
 | Show recent passages | Shift+H |
 | Share a passage or copy the primary verse | s / yy |
 | Start or stop reading aloud | p |
 | Focus on the text | f |
 | Increase or decrease text size | + / − |
-| Commands and help | Click Menu, Ctrl+P or ? |
+| Open Help | ? |
 
 In a study or Bible reader, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In Importance of Jesus Christ, you can also Tab to the number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
 
