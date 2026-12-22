@@ -652,7 +652,10 @@ int main(int argc, char **argv) {
   CHECK(Welcome::wanted(study));
   hello->findChild<QCheckBox *>()->click();
   hello->findChild<QAbstractButton *>("cross")->click();
-  wait();
+  // WA_DeleteOnClose queues the dialog, then its destructor queues the
+  // shade. A busy offscreen loop may finish before the second event runs.
+  QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+  QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
   CHECK(!w.findChild<QWidget *>("shade"));
   { Study again(bible); QString e2; CHECK(again.open(dir.filePath("study.db"), &e2)); CHECK(!Welcome::wanted(again)); }
 
