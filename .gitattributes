@@ -1,5 +1,6 @@
 * text=auto eol=lf
-*.db.* binary
+*.db binary
+*.db.[0-9][0-9][0-9] binary
 *.sha256 text eol=lf
 *.ico binary
 *.png binary
