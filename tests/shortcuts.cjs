@@ -116,6 +116,12 @@ module.exports = async source => {
     assert.equal(await page.textContent('#highlightRef'),'Mark 1:10')
     await picker.locator('[data-id=Coral]').click()
     await color(10,'Coral')
+    // The color menu closes over the toolbar. C should still clear verse 10.
+    await key('c')
+    await color(10,'')
+    await color(1,'')
+    await key('c')
+    await color(10,'Coral')
     await color(8,'Blue')
     await color(1,'')
     await at('Mark 1:1')
@@ -131,6 +137,50 @@ module.exports = async source => {
     await color(1,'Coral')
     await key('0')
     await color(1,'')
+
+    // A saved highlight clears even with a different pen color. Escape
+    // and a bookmark must not change the target or scroll the verse away.
+    await word(8).hover()
+    await key('Escape')
+    await key('c')
+    await color(8,'')
+    await color(1,'')
+    await key('c')
+    await color(8,'Coral')
+    const beforeBookmark=await scroll()
+    await key('m')
+    await page.waitForSelector('#page .chosen em:not(:empty)')
+    assert.equal(await scroll(),beforeBookmark)
+    await key('C') // Uppercase key value without Shift, as with Caps Lock.
+    await color(8,'')
+    await color(1,'')
+    await key('m')
+    await page.waitForSelector('#page .chosen em:empty',{state:'attached'})
+    assert.equal(await word(1).getAttribute('aria-current'),'location')
+
+    // Clicking a verse selects it. Scrolling with the mouse then brings a
+    // highlighted verse under the pointer without a pointermove event.
+    await key('Home')
+    await word(2).click()
+    const second=await word(2).boundingBox(),tenth=await word(10).boundingBox()
+    await page.mouse.wheel(0,Math.round(tenth.y-second.y))
+    await page.waitForSelector(verse(10)+':hover')
+    await key('c')
+    await color(10,'')
+    await color(2,'')
+    // A new hover wins over the open picker's reference for the toggle.
+    await page.click('#colorBtn')
+    assert.equal(await page.textContent('#highlightRef'),'Mark 1:2')
+    await word(12).hover()
+    await color(12,'Blue')
+    assert.ok(await picker.isVisible())
+    await key('c')
+    await color(12,'')
+    await color(2,'')
+    assert.ok(await picker.isHidden())
+    await at('Mark 1:2')
+    assert.equal(await word(2).getAttribute('aria-current'),'location')
+    await key('Home')
 
     // Arrow keys and keyboard focus take precedence over a stationary pointer.
     await word(4).hover()
