@@ -4,14 +4,16 @@
 
 ## Move from v1.0
 
-Your two copies of Selah keep their own study data. You can keep using v1.0 while you try v2.0.
+Each version saves your work in its own folder. To bring your notes and progress into v2.0, make a backup in v1.0 first.
 
-1. In v1.0, open **Bible reader → Menu → Study backup → Save study file**. Keep a copy of `Selah-study.json` somewhere private. Write down your current verse if you want to return to it.
+1. In v1.0, open **Bible reader → Menu → Study backup → Save study file**. Keep a copy of `Selah-study.json` somewhere private. Note the verse where you stopped.
 2. [Download v2.0](https://github.com/chr7stopher/Selah/releases/download/v2.0/Selah-v2.0-Windows-x64.zip). Extract the ZIP into a new folder. Open **Selah.exe** in that folder.
 3. Choose **File → Bring in a study backup** and select the JSON file from step 1.
 4. Check **Saved** for your notes, highlights and bookmarks. Open **Bookshelf** to check your progress. Mark your word again with **K**.
 
-The import combines progress. Where notes or highlight colors conflict, the ones already in v2.0 stay in place. Your gold word, recent history and settings are separate from the JSON backup. Old saved passage records are preserved in backups. To browse that list, use [v1.0](https://github.com/chr7stopher/Selah/releases/tag/v1.0). Keep the original backup, especially if you plan to go back to v1.0. Its note length limit can shorten longer notes from v2.0.
+Selah combines the verses you’ve marked as read in both versions. If you wrote two different notes on the same verse, the v2.0 note stays in place. The same rule applies to highlight colors.
+
+Keep your original backup. V2.0 preserves your old saved passages in the backup file, but you’ll need [v1.0](https://github.com/chr7stopher/Selah/releases/tag/v1.0) to browse that list. If you move a backup back to v1.0, it can cut notes off after 12,000 characters.
 
 ## Read a chapter or a section
 
@@ -60,7 +62,9 @@ Press **I** to type a note about the verse. **U** opens or closes **Study**, whi
 
 Choose **File → Save a study backup**. Save the JSON file in a private location, preferably on another drive. It includes notes, bookmarks, highlights, progress and any saved passages from older copies. Use **File → Bring in a study backup** to merge a backup.
 
-Your local study database is in `%LOCALAPPDATA%\Selah Desktop\study.db`. The `selah.db` file beside the program contains Bible texts and study material. Keep those two files separate.
+Your gold word, reading history and settings stay on this computer. The backup leaves them out.
+
+Windows stores your study data in `%LOCALAPPDATA%\Selah Desktop\study.db`. The `selah.db` file beside the program contains Bible texts and study material. Keep those two files separate.
 
 If a save warning appears, leave Selah open, check the disk space and use the retry option. Save a backup to another location before closing if the warning persists.
 

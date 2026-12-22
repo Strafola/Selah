@@ -1,0 +1,24 @@
+name: Update v2.0 release notes
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/releases/v2.0.md]
+
+permissions:
+  contents: write
+
+concurrency: release-notes-v2
+jobs:
+  notes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - name: Update the description without replacing the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit v2.0 --notes-file docs/releases/v2.0.md

@@ -42,7 +42,7 @@ sh windows/package.sh
 
 The two release assets are in `dist/`. To check the package on Windows, put both assets in the checkout’s `dist` folder and run `./windows/smoke.ps1` in PowerShell 7. Close any other copy first. The check extracts the ZIP to a temporary folder, verifies the executable version, starts the reader with a temporary profile and checks for a responsive window.
 
-## Data and provenance
+## Bible data and test cases
 
 - [SOURCES.txt](../SOURCES.txt) describes the editions, commentary archives, reading divisions and attribution. Bible texts are compressed by book. The study database is separate.
 - [tools/pack-data.mjs](../tools/pack-data.mjs) and [tests/fixtures.mjs](../tests/fixtures.mjs) are historical comparison tools. To audit the migration, use Node 24 and a separate checkout of the [v1.0 tag](https://github.com/chr7stopher/Selah/tree/v1.0). The packer replaces its output file. Always point it at a disposable path.
@@ -53,6 +53,10 @@ node tools/pack-data.mjs ../selah-v1 build-linux/comparison.db
 node tests/fixtures.mjs ../selah-v1 build-linux/v1-fixtures.json
 build-linux/selah-tests build-linux/selah.db build-linux/v1-fixtures.json
 ```
+
+## Release notes
+
+The [v2.0 release description](releases/v2.0.md) is kept with the source. When that file changes on the main branch, GitHub updates the release text and keeps the existing download and checksum.
 
 ## Source layout
 

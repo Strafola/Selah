@@ -4,7 +4,7 @@
 
 ## What Jesus promises
 
-Choose a question on the left. Select any Bible reference in the text to read the passage in your chosen edition. Press **B** to return to the previous page.
+Choose a question on the left. Click a Bible reference to read the passage in your chosen translation. Press **B** to return to the previous page.
 
 ![The opening question and John 3:16 in What Jesus promises](promises.png)
 
@@ -12,7 +12,7 @@ Choose a question on the left. Select any Bible reference in the text to read th
 
 ## Bible reader
 
-Press **G**, type **John 3:16** and press **Enter**. The chapter opens at the verse. Choose **Study** to read commentary and write your own note. The screenshot below uses **Theme → Parchment**.
+Click the search box at the top, type **John 3:16** and press **Enter**. The chapter opens at the verse. Choose **Study** to read commentary and write your own note. The screenshot below uses **Theme → Parchment**.
 
 ![John 3 with a highlighted verse, chapter progress and the Study pane in Parchment](reader.png)
 
