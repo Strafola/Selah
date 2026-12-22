@@ -163,13 +163,14 @@ function remember(){
   recent=[key(),...recent.filter(k=>k.split(':').slice(0,2).join(':')!==chapter())].slice(0,50)
   write('recent',recent)
 }
+const groupTitle=b=>b===44?'History':b===66?'Prophecy':P.groupOf(b).name
 function books(){
   order=BOOKS.map((_,i)=>i+1)
   if(alpha)order.sort((a,b)=>BOOKS[a-1].localeCompare(BOOKS[b-1]))
   $('order').textContent=alpha?'Bible':'A–Z'
   $('bookList').innerHTML=order.map(b=>{
     const group=P.groupOf(b)
-    const name=b===44?'History':b===66?'Prophecy':group.name
+    const name=groupTitle(b)
     const heading=!alpha&&group.books[0]===b?'<h3>'+name+'</h3>':''
     const count=COUNTS[b-1].length
     const done=!P.firstUnread(plan,b)
@@ -182,6 +183,30 @@ function books(){
     if(y<0||y>list.clientHeight-chosen.offsetHeight)chosen.scrollIntoView({block:pane==='books'?'nearest':'center'})
   }
   chapters()
+}
+function shelf(){
+  let total=0, read=0
+  function spine(b){
+    const name=esc(BOOKS[b-1]), chapters=COUNTS[b-1]
+    const done=chapters.filter((count,i)=>plan.chapters[b+':'+(i+1)]?.length===count).length
+    const count=chapters.length, complete=done===count
+    total+=count
+    read+=done
+    const info=name+': '+done+' of '+count+(count===1?' chapter':' chapters')+' read'
+    const content='<span>'+name+'</span><small>'+(complete?'✓':done+'/'+count)+'</small>'
+    return button('go',content,P.firstUnread(plan,b)||b+':1:1','spine',
+      `data-book="${b}" data-tip="${info}" aria-label="${info}" style="--fill:${done/count*100}%"`)
+  }
+  function testament(title,groups){
+    return '<h2>'+title+'</h2><div class="shelves">'+groups.map(({books})=>
+      '<section class="shelfGroup" style="--books:'+books.length+'"><h3>'+groupTitle(books[0])+'</h3>'+
+      '<div>'+books.map(spine).join('')+'</div></section>'
+    ).join('')+'</div>'
+  }
+  const rows=testament('Old Testament',P.groups.filter(g=>g.books[0]<40))+
+    testament('New Testament',P.groups.filter(g=>g.books[0]>=40))
+  modal('shelf','Bible shelf','<div class="shelfHead"><strong id="shelfTotal">'+read.toLocaleString('en-US')+
+    ' of '+total.toLocaleString('en-US')+' chapters read</strong><span>Choose a book to open its first unread verse.</span></div>'+rows)
 }
 function chapterButton(b,c,grid=false){
   const ref=b+':'+c, n=plan.chapters[ref]?.length||0
@@ -565,7 +590,7 @@ function openNote(){close();toggleStudy(true);$('note').focus()}
 const handlers={
   breaks:()=>$('journeyBtn').click(),
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
-  close,menu,help,credits,share,audio,backup,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
+  close,menu,help,credits,share,audio,backup,shelf,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
   go,book:id=>{go(P.firstUnread(plan,+id)||id+':1:1');focus('chapters')},
   chapter:id=>go(pickBook+':'+id),select:id=>{close();choose(+id);focus('text')},
   prev:()=>stepReading(-1),next:()=>stepReading(1),

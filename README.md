@@ -2,9 +2,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 4** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.4) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 5** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.5) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -14,7 +14,7 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 
 ## Two ways to read
 
-**Meet Jesus** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Each study brings related passages together with a question for prayer.
+**Meet Jesus** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Read one passage at a time or choose **Show the whole study**. Each study ends with a question for prayer.
 
 ![Meet Jesus open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
 
@@ -28,11 +28,13 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 - **Mark as read** records the verses you finished in either view. Read chapters in any order. **Undo** keeps your earlier progress.
 - **Saved** brings passages, bookmarks, highlights and notes together. Use **+ Save** to keep a passage.
 
+- Open **Shelf** to see how many chapters you’ve read in each book. Choose a book to go to its first unread verse.
+
 ## Draw closer to God
 
 Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://www.biblegateway.com/passage/?search=John+6%3A35-40&version=KJV)). In **Meet Jesus**, open **[God’s promises](docs/guide.md#where-god-promises-to-be-with-us)** to read His words in context, including Revelation 3:20 and Jeremiah 29:12–14. **Learn to pray** begins with the Lord’s Prayer in Matthew 6.
 
-In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people. Selah opens in the King James Version. If a verse is hard to follow, choose **Compare** in **Bible reader** and read it alongside another of the ten English translations. The study notes and prayers are separate from Scripture.
+In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people. Selah opens in the King James Version. If a verse is hard to follow, hold its number to see it in modern English. In **Bible reader**, you can also hold **e** for the selected verse, or use **Compare** to read two translations side by side. The study notes and prayers are separate from Scripture.
 
 ## Your notes and privacy
 

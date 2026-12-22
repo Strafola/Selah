@@ -334,7 +334,7 @@
         textBlock.className = 'part'
         const head = document.createElement('div')
         head.className = 'rangeHead'
-        const chapter = addText('button', rangeLabel(range)+' ↗',head)
+        const chapter = addText('button', rangeLabel(range)+' →',head)
         chapter.title = 'Open the chapter in Bible reader'
         chapter.onclick = () => openReader(place.marked(textBlock) ? place.saved.ref : rangeId(range))
         const keep = addText('button',keptIndex(range) < 0 ? '+ Save' : '✓ Saved',head)

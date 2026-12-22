@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -24,6 +24,10 @@ In **Bible reader**, choose a book on the left or select the reference at the to
 ## Keep track of what you read
 
 Choose **Mark as read** to record the section, chapter or study you finished. Both views share the same record. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
+
+Open **Shelf** to see all 66 books. Each spine fills as you finish chapters. The numbers show chapters read and chapters in the book. A check means you’ve finished the book. Point to a book or Tab to it for the count. Choose it to open the first unread verse, or the first verse if you’ve finished the book.
+
+![Bible shelf with chapter counts for each book](bible-shelf.png)
 
 **Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next** names the next unread verse ahead of you. When you reach the end, it goes back to any verses you skipped. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
 
