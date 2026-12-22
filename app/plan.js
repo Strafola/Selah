@@ -16,15 +16,19 @@
 
   // Each book has its own cursor. A change in pace or edition cannot discard verses.
   function restore(data) {
-    const plan = {book: 41, positions: {}, selected: {}, pace: 'passage', interval: 30, speed: 180, portion: 'usual',
+    const plan = {book: 41, positions: {}, selected: {}, pace: 'chapter', paceVersion: 2, interval: 30, speed: 180, portion: 'usual',
       guided: true, scene: 0}
     if (!data || typeof data !== 'object') return plan
     if (groupOf(data.book)) plan.book = data.book
-    if (['quick','passage','long','chapter'].includes(data.pace)) plan.pace = data.pace
     plan.interval = minutes(data.interval)
     if (Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600) plan.speed = data.speed
     plan.portion = ['less','more','custom'].includes(data.portion) ? data.portion :
       plan.speed === 180 ? 'usual' : 'custom'
+    // Earlier saves recorded the 1–2 minute default even if the reader
+    // never chose a pace. Keep custom settings and every new choice.
+    const oldDefault = data.paceVersion == null && data.pace === 'passage' &&
+      plan.speed === 180 && plan.portion === 'usual'
+    if (!oldDefault && ['quick','passage','long','chapter'].includes(data.pace)) plan.pace = data.pace
     plan.guided = data.guided !== false
     if (Number.isInteger(data.scene) && data.scene >= 0 && data.scene <= SelahJourney.length) plan.scene = data.scene
     for (const group of groups) {
@@ -71,9 +75,11 @@
   function passage(plan, b = plan.book, bible) {
     const offset = plan.positions[b] || 0
     const counts = COUNTS[b-1]
-    let c = 1, start = offset + 1
-    while (c <= counts.length && start > counts[c-1]) { start -= counts[c-1]; c++ }
+    let c = 1, resumeVerse = offset + 1
+    while (c <= counts.length && resumeVerse > counts[c-1]) { resumeVerse -= counts[c-1]; c++ }
     if (c > counts.length) return null
+    // Show earlier verses for context without moving the saved cursor back.
+    const start = plan.pace === 'chapter' ? 1 : resumeVerse
     const stop = counts[c-1], text = bible?.[b-1][c-1]
     let end = size(plan,b,c,start,stop,text)
     // Relative amounts move beyond the usual endpoint, even when two
@@ -94,7 +100,7 @@
     }
     const id = [b,c,start].join(':')
     const label = Selah.label(id) + (end === start ? '' : '–' + end)
-    return {b,c,start,end,id,label,offset}
+    return {b,c,start,end,id,label,offset,resumeVerse}
   }
 
   function reading(plan,bible) {
@@ -108,11 +114,11 @@
   }
   function finish(plan, part, bible) {
     const current = reading(plan,bible)
-    if (!part || !current || ["id","b","c","start","end","scene","offset"].some(key => part[key] !== current[key])) return false
+    if (!part || !current || ["id","b","c","start","end","scene","offset","resumeVerse"].some(key => part[key] !== current[key])) return false
     if (plan.guided && JSON.stringify(part.ranges) !== JSON.stringify(current.ranges)) return false
     if (plan.guided) { plan.scene++; return true }
-    const {b,start,end,offset} = part
-    plan.positions[b] = offset + end - start + 1
+    const {b,resumeVerse,end,offset} = current
+    plan.positions[b] = offset + end - resumeVerse + 1
     if (plan.positions[b] === total(b)) {
       const list = groupOf(b).books, i = list.indexOf(b)
       const next = [...list.slice(i+1), ...list.slice(0,i)].find(n => passage(plan,n))
