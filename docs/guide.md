@@ -1,4 +1,4 @@
-# Meet Jesus
+# Importance of Jesus Christ
 
 These twelve studies are meant to be read slowly. Keep your Bible open as you pray. Start with Jesus’ own words and read the surrounding chapter when something is difficult.
 

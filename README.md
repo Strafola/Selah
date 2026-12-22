@@ -2,9 +2,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 6** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.6) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 7** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.7) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -12,13 +12,19 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 
 [Use Selah in a browser](docs/reading.md#open-the-browser-edition) · [Reading guide](docs/reading.md) · [Build from source](docs/build.md)
 
-## Two ways to read
+## Start with What Jesus promises
 
-**Meet Jesus** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Read one passage at a time or choose **Show the whole study**. Each study ends with a question for prayer.
+Selah opens on **What Jesus promises**. Choose a question or read from the beginning. Select a Bible reference to read the passage, then choose **← What Jesus promises** to return to your place. Point to a **(?)** to read a note.
 
-![Meet Jesus open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
+![What Jesus promises with a list of questions and links to John 3:16 and John 17:3](docs/what-jesus-promises.png)
 
-**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Search Scripture, compare translations, or add notes beside a verse. Press **b** to switch between Bible reader and Meet Jesus.
+## Studies and Bible reading
+
+**Importance of Jesus Christ** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Read one passage at a time or choose **Show the whole study**. Each study ends with a question for prayer.
+
+![The first study open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
+
+**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Search the whole Bible, either Testament, any book or one chapter. Press **b** to switch between Bible reader and the page you came from.
 
 ![Bible reader showing Mark 1 verses 9–13 with One section selected and 8 of 45 verses read](docs/bible-reader.png)
 
@@ -27,16 +33,17 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 - **Click a word** to mark it in gold. Choose **Resume** to jump back to that exact word.
 - **Mark as read** records the verses you finished in either view. Read chapters in any order. **Undo** keeps your earlier progress.
 - **Saved** brings passages, bookmarks, highlights and notes together. Use **+ Save** to keep a passage.
-
 - Open **Shelf** to see how many chapters you’ve read in each book. Choose a book to go to its first unread verse.
 
 ## Draw closer to God
 
-Open **What Jesus promises** from **Meet Jesus** or **Bible reader → Menu**. Select a Bible reference to read the passage, then choose **← What Jesus promises** to return to your place. Point to a **(?)** to read a note.
+Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://www.biblegateway.com/passage/?search=John+6%3A35-40&version=KJV)). In **Importance of Jesus Christ**, open **[God’s promises](docs/guide.md#where-god-promises-to-be-with-us)** to read His words in context, including Revelation 3:20 and Jeremiah 29:12–14. **Learn to pray** begins with the Lord’s Prayer in Matthew 6.
 
-Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://www.biblegateway.com/passage/?search=John+6%3A35-40&version=KJV)). In **Meet Jesus**, open **[God’s promises](docs/guide.md#where-god-promises-to-be-with-us)** to read His words in context, including Revelation 3:20 and Jeremiah 29:12–14. **Learn to pray** begins with the Lord’s Prayer in Matthew 6.
+In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people.
 
-In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people. Selah opens in the King James Version. If a verse is hard to follow, hold its number to see it in modern English. In **Bible reader**, you can also hold **e** for the selected verse, or use **Compare** to read two translations side by side. The study notes and prayers are separate from Scripture.
+Choose from 12 offline translations, including the American Standard Version (ASV) and English Revised Version (ERV). The American King James Version (AKJV) is the default. Selah remembers your choice when you upgrade.
+
+If a verse is hard to follow, hold its number to see it in modern English. In **Bible reader**, you can also hold **e** for the selected verse, or use **Compare** to read two translations side by side. The study notes and prayers are separate from Scripture.
 
 ## Your notes and privacy
 

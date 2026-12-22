@@ -1,24 +1,26 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
-Use **Meet Jesus** and **Bible reader** at the top of the window, or press **b** to switch. The shortcut stays out of the way while you type a note.
+Use the three tabs at the top. Press **b** to switch between **Bible reader** and the page you came from. The shortcut stays out of the way while you type a note.
 
-**Meet Jesus** opens with John 1. Choose one of the twelve numbers at the top. Point to a number or Tab to it to see the title. Each number fills in as you read, including verses you read in Bible reader. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
+## What Jesus promises
+
+Selah opens here the first time. Choose a question on the left or use the drop-down on a small screen. Under **Appearance**, choose **System**, **Light** or **Dark**.
+
+Select a Bible reference to open the cited verses in your current translation. Choose **← What Jesus promises** to return to the same spot. The paper, notes and Bible passages work offline. Only the original links to outside sources need an internet connection.
+
+Point to a **(?)**, Tab to it, or tap it to see a numbered note. Move away, press **Esc** or tap elsewhere to hide it. Notes fade in and out unless you’ve turned on reduced motion.
+
+## Importance of Jesus Christ
+
+The first study opens with John 1. Choose one of the twelve numbers at the top. Point to a number or Tab to it to see the title. Each number fills in as you read, including verses you read in Bible reader. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
 
 Choose **Mark as read** after each passage. Stop for now or continue to the next passage. The last step is a question for reflection. Choose **Show the whole study** to see all its passages and the question together. Selah remembers your choice.
 
 If you finish study 12 with gaps, the guide takes you back to the first unfinished study. Once you’ve read all twelve, **Read Mark** opens Mark 1 in Bible reader. **Read again** returns to the first study and keeps your progress.
-
-## What Jesus promises
-
-Open **What Jesus promises** from **Meet Jesus** or **Bible reader → Menu**. On smaller screens, the Meet Jesus link is under **Options**. The page follows your system appearance. Choose **Light** or **Dark** at the top to change it.
-
-Select a Bible reference to open the cited verses in your current translation. Choose **← What Jesus promises** to return to the same spot. The paper, notes and Bible passages work offline. Only the original links to outside sources need an internet connection.
-
-Point to a **(?)**, Tab to it, or tap it to see a numbered note. Move away, press **Esc** or tap elsewhere to hide it.
 
 ## Read a chapter or a section
 
@@ -55,7 +57,7 @@ Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/ma
 
 ## Optional reminders
 
-In **Meet Jesus**, use **Reading reminders** in the side panel. In **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Desktop alerts are a separate choice. Both start off.
+In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. In **What Jesus promises** or **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Desktop alerts are a separate choice. Both start off.
 
 Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** restarts a running interval in either view. Paused reminders stay paused. Missing a reminder never marks a passage complete.
 
@@ -81,7 +83,7 @@ Bible reader starts with a simple layout. Open **Help → Keyboard mode** to sho
 
 | Task | Control |
 | --- | --- |
-| Switch between Bible reader and Meet Jesus | b |
+| Switch between Bible reader and the previous page | b |
 | Jump to a reference such as `Ps 23` or `1 John 4:8` | `:` or Ctrl+G |
 | Move between books, chapters and verses | h / l, then j / k and Enter |
 | First or last item | gg / G |
@@ -90,7 +92,7 @@ Bible reader starts with a simple layout. Open **Help → Keyboard mode** to sho
 | Compare with a second version | x or **Compare** |
 | Change the primary translation while comparing | **Swap** |
 | Return to one translation | **Single** |
-| Search all books, a Testament or the current book | / or Ctrl+S |
+| Search all books, either Testament, any book or one chapter | / or Ctrl+S |
 | Find in the current chapter and repeat | Ctrl+F, then n / N |
 | Open the verse number grid | v |
 | See the selected verse in modern English | Hold e |
@@ -107,9 +109,11 @@ Bible reader starts with a simple layout. Open **Help → Keyboard mode** to sho
 | Increase or decrease text size | + / − |
 | Commands and help | Click Menu, Ctrl+P or ? |
 
-In either view, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In Meet Jesus, you can also Tab to the number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
+In a study or Bible reader, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In Importance of Jesus Christ, you can also Tab to the number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
 
-Use quotes around a phrase like `"living water"`. Unquoted terms may appear in any order within one verse. Searches use the primary translation. Compare aligns verse numbers and marks gaps where the selected edition has no separate verse. On narrow screens the two translations are stacked per verse.
+Select the version button to choose from 12 offline editions. New readers start with the American King James Version (AKJV). If you’ve chosen a translation before, Selah keeps your choice. The AKJV, American Standard Version (ASV) and English Revised Version (ERV) come from [OpenBible.com](https://openbible.com/textfiles/).
+
+In **Search**, pick a book to see a second list with its chapters. Leave it on **All chapters** to search the whole book. Use quotes around a phrase like `"living water"`. Unquoted terms may appear in any order within one verse. Searches use the primary translation. Compare aligns verse numbers and marks gaps where the selected edition has no separate verse. On narrow screens the two translations are stacked per verse.
 
 The Study pane shows the most specific matching passage or a labeled chapter overview. **Read more** puts that entry first, followed by other entries from the chapter. Morgan, Peake and Sutcliffe include both Testaments, with occasional gaps. Burkitt covers the New Testament. The commentaries are historical interpretations. For wording-sensitive study, check the source editions for transcription and numbering differences.
 
@@ -119,7 +123,8 @@ Notes, colors and bookmarks belong to a reference across versions. The Windows a
 
 Open **Study → Backup → Save study file** before moving to another device or clearing browser data. In the other copy, choose **Merge a study file**. Keep the JSON file private.
 
-- The file includes saved passages, notes, bookmarks, highlights, verses read in each chapter and your place in Meet Jesus. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
+- Older green highlights appear in coral, including those restored from a backup.
+- The file includes saved passages, notes, bookmarks, highlights, verses read in each chapter and your place in Importance of Jesus Christ. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
 - Older study files still work. They add only what they contain and leave your other entries alone.
 - Your gold word marker, scroll position, history and reminder settings stay on the device.
 
