@@ -1,7 +1,7 @@
 # Rules for working on Selah
 
-Selah is an offline Bible reader for Windows. It has two views, Meet Jesus and
-Bible reader.
+Selah is an offline Bible reader for Windows. Its three tabs are What Jesus promises,
+Bible reader and Bookshelf.
 
 ## Language
 - Keep the reader in plain JavaScript, HTML and CSS. Keep the Windows window in C#.
@@ -16,14 +16,15 @@ If you need to know a file's format, read scripts/pack.mjs or app/modules.js.
 Exclude these paths from every search.
 
 ## Where things are
-- app/index.html    page layout for both views
-- app/breaks.js     Meet Jesus, saved passages, reminders. Styles: breaks.css
+- app/index.html    page layout for all three tabs
+- app/breaks.js     navigation, prayer, promises and reminders. Styles: breaks.css
 - app/terminal.js   Bible reader, keyboard shortcuts, dialogs. Styles: terminal.css
 - app/plan.js       reading progress and backup rules
-- app/progress.js   saves progress and shares it between the two views
+- app/progress.js   saves reading progress and loads older saves
 - app/place.js      the gold word
 - app/core.js       verse lookup and search
-- app/journey.js    text of the twelve studies
+- app/promises.js   What Jesus promises, its notes and links to Bible reader
+- app/references.js passages for God’s promises, grouped by topic
 - windows/          the Windows window and tray icon
 
 ## Working style

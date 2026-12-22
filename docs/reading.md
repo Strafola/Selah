@@ -1,10 +1,10 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.11/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.12/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
-Use the four tabs at the top. Press **b** to switch between **Bible reader** and the page you came from, including **Bookshelf**. This shortcut pauses while you type.
+Choose **What Jesus promises**, **Bible reader** or **Bookshelf** at the top. Press **b** to switch between **Bible reader** and the page you came from, including **Bookshelf**. This shortcut pauses while you type.
 
 ## What Jesus promises
 
@@ -14,30 +14,26 @@ Select a Bible reference to open the cited verses in your current translation. C
 
 Point to a **(?)**, Tab to it, or tap it to see a numbered note. Move away, press **Esc** or tap elsewhere to hide it. Notes fade in and out unless you’ve turned on reduced motion.
 
-## Importance of Jesus Christ
-
-Choose **Birth**, **Forgiveness**, **The cross** or **Resurrection**. The [four-part guide](guide.md) follows Luke’s Gospel in order. Read both passages together or clear **Show both passages** to read one at a time. On a smaller screen, look under **Options**. Selah remembers your choice.
-
-The Bible text comes from your selected translation. The commentary underneath each passage summarizes a scholar’s work. Select the author’s name to read the source online. **See also** opens a related passage in Bible reader. Press **b** to return.
-
-Choose **Mark as read** to record the verses on screen. **Undo** keeps verses you had already read. The numbered circles also fill as you mark those verses in Bible reader. Missing a passage at the end? Selah brings you back to the first unfinished part. The guide closes with 1 Corinthians 15:3–4. **Read Mark** opens Mark 1 and **Read again** keeps your progress.
-
-**God’s promises** and **Learn to pray** are available throughout. You can use either without changing your place.
+Choose **[Learn to pray](guide.md#learn-to-pray)** to read the Lord’s Prayer or **[God’s promises](guide.md#where-god-promises-to-be-with-us)** to find passages by topic. Both use the translation you chose in **Bible reader**. Select **×** in the dialog to return to your place.
 
 ## Read a chapter or a section
 
 In **Bible reader**, choose a book on the left or select the reference at the top and enter a passage such as `Mark 1:9`. On smaller screens, use the reference at the top to browse books and chapters.
 
-- **Whole chapter** is the default. A chapter opens at its first unread verse. An exact reference takes you straight to the verse you chose.
-- **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use **Page Up** and **Page Down** to move back and forward. Switch back to **Whole chapter** to see the surrounding text. Selah remembers your choice.
+Below the text, select either side of the switch or use the arrow keys while it has focus. The light side shows your choice. Links from **What Jesus promises** open only the cited verses, so neither side is lit until you choose one.
+
+- **Whole Chapter** is the default. A chapter opens at its first unread verse. An exact reference takes you straight to the verse you chose.
+- **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use **Page Up** and **Page Down** to move back and forward. Switch back to **Whole Chapter** to see the surrounding text. Selah remembers your choice.
 
 ![One section of Mark 1 with reading controls below the text](bible-reader.png)
 
 ## Keep track of what you read
 
-Choose **Mark as read** to record the section, chapter or study you finished. Both views share the same record. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
+In **Bible reader**, choose **Mark as read** to record the chapter, section or linked passage you finished. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
 
 **Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next** names the next unread verse ahead of you. When you reach the end, it goes back to any verses you skipped. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
+
+If your last tab is no longer available after an update, Selah opens **What Jesus promises** unless you have a gold word. The verses you marked as read still count in **Bible reader** and **Bookshelf**.
 
 When you upgrade on the same device and profile, Selah converts your old book positions once and keeps the original save. If you’d read the first eight verses of Mark, Bible reader picks up at Mark 1:9. A previous timed reading choice becomes **One section**.
 
@@ -53,11 +49,13 @@ Select a book to open its first unread verse. A finished book opens at the begin
 
 ## Mark your place
 
-Click the last word you read. It turns gold. Choose **Resume** at the bottom to return to that exact word, even if it occurs several times in the verse. If it’s outside the current passage, Selah opens it in the right translation in Bible reader.
+Click the last word you read. It turns gold. Selah saves the verse, translation and exact word on this device. When you reopen Selah, Bible reader takes you back there, even if you looked up another passage or switched tabs before closing.
+
+Choose **Resume** at the bottom of Bible reader to jump back while you read. Opening a direct verse link takes you to the linked verse and keeps your gold word for later.
 
 Click another word to move the marker. Click the gold word again or choose **×** next to **Resume** to clear it. Marking a reading as read clears a word marker in that passage. **Undo** restores it.
 
-Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. In either view, **Saved** lets you filter passages, bookmarks, highlights and notes. Choose **Open** to read the verse in Bible reader. **Remove** deletes just that item. You can choose **Undo** to put it back.
+Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. On any tab, **Saved** lets you filter passages, bookmarks, highlights and notes. Choose **Open** to read the verse in Bible reader. **Remove** deletes just that item. You can choose **Undo** to put it back.
 
 ## Open the browser edition
 
@@ -65,9 +63,9 @@ Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/ma
 
 ## Optional reminders
 
-In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. On the other tabs, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Reminders and desktop alerts start off. New timers have **Play a soft chime** checked. Choose **Preview** to hear it or clear the box for silence. You can change the sound while a timer is running. Timers already running when you upgrade stay silent until you turn the chime on.
+Choose **Reminders** at the top of any tab. Pick 1–240 minutes and select **Turn on reminders**. Reminders and desktop alerts start off. New timers have **Play a soft chime** checked. Choose **Preview** to hear it or clear the box for silence. You can change the sound while a timer is running. Timers already running when you upgrade stay silent until you turn the chime on.
 
-Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** restarts a running interval in either view. Paused reminders stay paused. Missing a reminder never marks a passage complete.
+Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** in **Bible reader** restarts a running interval. Paused reminders stay paused. Missing a reminder never marks a passage complete.
 
 Leave Selah open to receive reminders. A background tab or system settings may delay alerts. Some browsers need a click after reopening before they allow sound. On Windows, switch to Selah with **Alt+Tab**. You can also enable **Ctrl+Alt+S** from the system tray icon for the current session.
 
@@ -129,7 +127,7 @@ In **Bible reader**, open **Help → Keyboard mode** to show the shortcut button
 | Increase or decrease text size | + / − |
 | Open Help | ? |
 
-In a study or Bible reader, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In Importance of Jesus Christ, you can also Tab to the number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
+In **Bible reader**, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In **Learn to pray** and **God’s promises**, you can also Tab to the verse number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
 
 Select the version button to choose from 12 offline editions. New readers start with the American King James Version (AKJV). If you’ve chosen a translation before, Selah keeps your choice. The AKJV, American Standard Version (ASV) and English Revised Version (ERV) come from [OpenBible.com](https://openbible.com/textfiles/).
 
@@ -152,8 +150,8 @@ Notes, colors and bookmarks belong to a reference across versions. The Windows a
 Open **Study → Backup → Save study file** before moving to another device or clearing browser data. In the other copy, choose **Merge a study file**. Keep the JSON file private.
 
 - Older green highlights appear in coral, including those restored from a backup.
-- The file includes saved passages, notes, bookmarks, highlights, verses read in each chapter and your place in Importance of Jesus Christ. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
-- Older study files still work. Selah uses the verses you’ve read to find your first unfinished passage in Luke. A number from the older guide no longer points to a different study.
+- The file includes saved passages, notes, bookmarks, highlights and the verses you’ve read in each chapter. Import combines your reading progress and keeps your existing note or color when two values conflict.
+- Selah saves study files in format 5 and can still import formats 1–4.
 - Your gold word marker, scroll position, history and reminder settings stay on the device.
 
 The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links or updating WebView2 can contact external services.

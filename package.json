@@ -1,6 +1,6 @@
 {
   "name": "selah-reader",
-  "version": "4.0.0-preview.11",
+  "version": "4.0.0-preview.12",
   "private": true,
   "description": "Selah • Offline Scripture breaks and a full Bible reader for Windows",
   "scripts": {

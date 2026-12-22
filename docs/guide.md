@@ -1,24 +1,6 @@
-# Importance of Jesus Christ
+# Prayer and God’s promises
 
-These four readings follow Luke’s account in order. Each pairs two passages. Read the Scripture first, then use the short note beneath it to check a detail against the text. In Selah the passages and notes are available offline. The links below open the King James Version and the original commentary online.
-
-| Part | Read in Luke | What to look for |
-| --- | --- | --- |
-| 1 · Birth | [2:1–7](https://www.biblegateway.com/passage/?search=Luke%202%3A1-7&version=KJV) and [2:8–20](https://www.biblegateway.com/passage/?search=Luke%202%3A8-20&version=KJV) | What does the angel call the child the shepherds find in Bethlehem? |
-| 2 · Forgiveness | [5:17–26](https://www.biblegateway.com/passage/?search=Luke%205%3A17-26&version=KJV) and [5:27–32](https://www.biblegateway.com/passage/?search=Luke%205%3A27-32&version=KJV) | How does Jesus show His authority to forgive? Why does He sit down to eat with tax collectors? |
-| 3 · The cross | [22:14–20](https://www.biblegateway.com/passage/?search=Luke%2022%3A14-20&version=KJV) and [23:32–49](https://www.biblegateway.com/passage/?search=Luke%2023%3A32-49&version=KJV) | What does Jesus give His disciples at the supper? What does He promise the man beside Him? |
-| 4 · Resurrection | [24:1–12](https://www.biblegateway.com/passage/?search=Luke%2024%3A1-12&version=KJV) and [24:36–49](https://www.biblegateway.com/passage/?search=Luke%2024%3A36-49&version=KJV) | What do the women remember? What does Jesus tell His followers to proclaim? |
-
-The guide closes with Paul’s summary of Christ’s death for our sins, burial and resurrection on the third day in [1 Corinthians 15:3–4](https://www.biblegateway.com/passage/?search=1%20Corinthians%2015%3A1-8&version=KJV).
-
-## Sources for the notes
-
-The notes are Selah’s short summaries of published work. Each author’s name in the app links to the relevant commentary or journal article. The questions above the passages are reading prompts.
-
-- **Birth** — Darrell L. Bock on [Bethlehem and David](https://www.biblegateway.com/resources/ivp-nt/Birth) in [*Luke*, IVP New Testament Commentary](https://www.ivpress.com/luke-ivpntc). Karl Kuhn on [the sign given to the shepherds](https://www.workingpreacher.org/commentaries/narrative-lectionary/birth-of-jesus/commentary-on-luke-21-1415-20) in Luther Seminary’s *Working Preacher*.
-- **Forgiveness** — Bock on [the healing of the paralyzed man](https://www.biblegateway.com/resources/ivp-nt/Healing-Paralytic-Authority-Forgive-Sin). Yohanes Parihala on [the meal at Levi’s house](https://doi.org/10.4102/ve.v42i1.2292), *Verbum et Ecclesia* 42, no. 1 (2021), article 2292. This is original research in a [peer-reviewed journal](https://verbumetecclesia.org.za/index.php/ve/pages/view/journal-information).
-- **The cross** — Bock on [the Last Supper and the new covenant](https://www.biblegateway.com/resources/ivp-nt/Last-Supper-Jesus-Final-Teaching). Judith Jones on [Jesus’ promise on the cross](https://www.workingpreacher.org/commentaries/revised-common-lectionary/sunday-of-the-passion-palm-sunday-3/commentary-on-luke-2214-2356-4) in *Working Preacher*.
-- **Resurrection** — Katherine A. Shaner on [the women at the tomb](https://www.workingpreacher.org/commentaries/narrative-lectionary/resurrection-3/commentary-on-luke-241-12-11) and Michael Joseph Brown on [Jesus’ appearance to His followers](https://www.workingpreacher.org/commentaries/revised-common-lectionary/third-sunday-of-easter-2/commentary-on-luke-2436b-48-2), both in *Working Preacher*.
+Open [What Jesus promises](reading.md#what-jesus-promises) in Selah. Choose **Learn to pray** or **God’s promises**. Both use the translation you chose in **Bible reader** and work offline.
 
 ## Learn to pray
 
@@ -30,7 +12,7 @@ Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://
 
 Start with one passage. Who is speaking? Who first heard these words? Read the lines before and after the promise. Some promises belong to one person facing a particular hardship. Others are invitations to anyone who will come.
 
-In Selah, choose **God’s promises** to read these passages offline in your chosen Bible. The links below open the King James Version on Bible Gateway.
+In **God’s promises**, choose a topic and open a passage. Select **+ Save** to keep it in **Saved**. The links below open the King James Version on Bible Gateway.
 
 ### Where to begin
 
