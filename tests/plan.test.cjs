@@ -143,15 +143,63 @@ test('Guide, book and last selected book in each section resume independently', 
   assert.equal(plan.selected[0], 2)
   assert.equal(plan.selected[5], 43)
   assert.equal(plan.scene, 1)
-  assert.equal(P.passage(plan, 41, kjv).id, '41:1:9')
-  assert.equal(P.passage(plan, 43, kjv).id, '43:1:19')
+  assert.equal(P.passage(plan, 41, kjv).id, '41:2:1')
+  assert.equal(P.passage(plan, 43, kjv).id, '43:2:1')
   plan.guided = true
   assert.deepEqual(P.reading(plan, kjv).ranges, guide[1].ranges)
   P.select(plan, 41)
-  assert.equal(P.reading(plan, kjv).start, 9)
+  assert.equal(P.reading(plan, kjv).id, '41:2:1')
 })
 
-test('Changing pace and reading speed mid-chapter visits every KJV verse exactly once', () => {
+test('Book readings default to one whole chapter at a time across all 66 books', () => {
+  const plan = P.restore()
+  assert.equal(plan.pace, 'chapter')
+  let chapters = 0
+  for (let b = 1; b <= BOOKS.length; b++) {
+    P.select(plan, b)
+    for (const [i, verses] of kjv[b-1].entries()) {
+      const part = P.reading(plan, kjv)
+      assert.deepEqual([part.b,part.c,part.start,part.resumeVerse,part.end], [b,i+1,1,1,verses.length])
+      assert.equal(P.finish(plan, part, kjv), true)
+      chapters++
+    }
+    assert.equal(plan.positions[b], P.total(b))
+  }
+  assert.equal(chapters, 1189)
+})
+
+test('Upgrade only the old default pace and remember later timed choices', () => {
+  const old = {pace:'passage', speed:180, portion:'usual'}
+  assert.equal(P.restore(old).pace, 'chapter')
+  for (const prefs of [{speed:120}, {portion:'custom'}, {portion:'less'}, {portion:'more'}]) {
+    assert.equal(P.restore({...old, ...prefs}).pace,'passage')
+  }
+  for (const pace of ['quick','long','chapter']) assert.equal(P.restore({...old, pace}).pace,pace)
+  const plan = P.restore(old)
+  plan.pace = 'passage'
+  assert.equal(serialize(plan).pace, 'passage')
+})
+
+test('A partially read chapter reopens in full and only counts unread verses', () => {
+  const plan = P.restore({guided:false,book:41,pace:'passage',speed:180,portion:'usual',positions:{41:8}})
+  const chapter = P.reading(plan,kjv)
+  assert.deepEqual([chapter.id,chapter.start,chapter.resumeVerse,chapter.end], ['41:1:1',1,9,45])
+  assert.equal(P.finish(plan,{...chapter,resumeVerse:1},kjv),false)
+  assert.equal(plan.positions[41],8)
+  plan.pace = 'passage'
+  const short = P.reading(serialize(plan),kjv)
+  assert.deepEqual([short.start,short.end], [9,13])
+  assert.equal(P.finish(plan,short,kjv),true)
+  plan.pace = 'chapter'
+  assert.equal(P.finish(plan,chapter,kjv),false)
+  const updated = P.reading(plan,kjv)
+  assert.equal(updated.resumeVerse,14)
+  assert.equal(P.finish(plan,updated,kjv),true)
+  assert.equal(plan.positions[41],45)
+  assert.equal(P.reading(serialize(plan),kjv).id,'41:2:1')
+})
+
+test('Changing pace mid-chapter counts every KJV verse exactly once', () => {
   const speeds = [60, 180, 375, 600, 100]
   let steps = 0, seen = 0
   for (const group of P.groups) {
@@ -165,7 +213,8 @@ test('Changing pace and reading speed mid-chapter visits every KJV verse exactly
           plan.speed = speeds[steps % speeds.length]
           plan.pace = paces[steps % paces.length]
           const part = P.reading(plan, kjv)
-          assert.deepEqual([part.b,part.c,part.start,part.offset], [b,c+1,start,offset])
+          assert.deepEqual([part.b,part.c,part.resumeVerse,part.offset], [b,c+1,start,offset])
+          assert.equal(part.start, plan.pace === 'chapter' ? 1 : start)
           assert.ok(Number.isInteger(part.end) && part.end >= start && part.end <= verses.length)
           if (plan.pace === 'chapter') assert.equal(part.end, verses.length)
           offset += part.end - start + 1
@@ -185,7 +234,8 @@ test('Changing pace and reading speed mid-chapter visits every KJV verse exactly
 
 test('Speed adjusts the word budget and longer settings reach farther in a long chapter', () => {
   const positions = {19: kjv[18].slice(0,118).flat().length} // Psalm 119
-  const end = (pace, speed) => P.reading(P.restore({guided:false, book:19, positions, pace, speed}), kjv).end
+  const plan = P.restore({guided:false, book:19, positions})
+  const end = (pace, speed) => P.reading({...plan, pace, speed}, kjv).end
   assert.ok(end('quick', 60) < end('quick', 180))
   assert.ok(end('quick', 180) < end('passage', 180))
   assert.ok(end('passage', 180) < end('long', 180))
@@ -198,7 +248,8 @@ test('Less and more always change the range when another whole verse fits', () =
   assert.equal(P.restore({portion:'invalid'}).portion,'usual')
   for (const pace of ['quick','passage','long']) {
     for (let b=1; b<=66; b++) {
-      const plan = P.restore({guided:false, book:b, pace})
+      const plan = P.restore({guided:false, book:b})
+      plan.pace = pace
       plan.positions[b] = 0
       for (const verses of kjv[b-1]) {
         const {start,end} = P.passage(plan,b,kjv)
@@ -246,7 +297,7 @@ test('Invalid saved settings cannot select an unknown reference or corrupt progr
   assert.equal(plan.selected[0], undefined)
   assert.equal(plan.selected[1], 6)
   assert.equal(plan.scene, 0)
-  assert.equal(plan.pace, 'passage')
+  assert.equal(plan.pace, 'chapter')
   assert.equal(plan.speed, 180)
   assert.equal(plan.interval, 30)
   const before = structuredClone(plan)
