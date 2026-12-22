@@ -28,7 +28,7 @@ const run=async (browser,edition)=>{
  const url=pathToFileURL(path.resolve(edition)).href
  await page.goto(url)
  await page.waitForSelector('#scripture sup')
- if(edition==='app/index.html')await Promise.all(['help','resume','lists','path','saved'].map(name=>require('./'+name+'.cjs')(page)))
+ if(edition==='app/index.html')await Promise.all(['help','resume','lists','path','saved','simple'].map(name=>require('./'+name+'.cjs')(page)))
  await page.check('#wholeStudy')
  await page.waitForSelector('#scripture [data-verse="58:1:14"]')
  assert.equal(await count('.part'),4)

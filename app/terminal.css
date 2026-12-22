@@ -1,7 +1,7 @@
 @font-face{font-family:Jet;src:url(mono.woff) format('woff');font-weight:100 900;font-display:swap}
-:root{--bg:#1b2220;--panel:#242f2a;--fg:#f1f0e7;--dim:#abb9b1;--line:#46564f;--active:#a6dcbb;--cyan:#a1dacc;--lilac:#dbbf8d;--number:#ecd49f;--dark:#14221b;--size:17px}
+:root{--bg:#1b2220;--panel:#242f2a;--fg:#f1f0e7;--dim:#abb9b1;--line:#46564f;--active:#a6dcbb;--cyan:#a1dacc;--lilac:#dbbf8d;--number:#ecd49f;--dark:#14221b;--size:21px}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-body{margin:0;padding:0 15px 8px;background:var(--bg);color:var(--fg);font:450 16px/1.45 Jet,Consolas,monospace;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-variant-ligatures:none}
+body{margin:0;padding:0 15px 8px;background:var(--bg);color:var(--fg);font:400 16px/1.45 var(--sans);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-variant-ligatures:none}
 button,a,input,textarea{font:inherit;color:inherit;border:0;border-radius:0;background:none;padding:0;cursor:pointer}
 button{text-align:left}
 a{color:var(--cyan);text-underline-offset:3px}
@@ -374,3 +374,33 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 .savedItem button{margin-right:8px;border:1px solid var(--line)}
 #savedFeedback{font-size:14px}
 .rangeHead button.helpDot{padding:0}
+
+/* Both layouts share one reading pane and the same keyboard commands. */
+body:not(.keyboardMode) :is(#commands,header kbd,header .hint,#legal kbd,#state,#position,footer>button,footer #message:not(.feedback)){display:none}
+body:not(.keyboardMode) footer{background:transparent;flex-wrap:wrap;padding-top:5px;justify-content:center;gap:4px}
+body:not(.keyboardMode) footer #placeBar{justify-content:center;max-width:100%}
+body:not(.keyboardMode) footer .feedback{flex-basis:100%;text-align:center}
+body:not(.keyboardMode) #text .caption div{gap:8px}
+#text .caption div{flex:none}
+#text .caption div button{color:var(--active);font-weight:600}
+#text .caption div button:focus-visible{outline:2px solid var(--number)}
+#page,#page .line,.line .phrase{font-family:Georgia,'Times New Roman',serif}
+#page .line{line-height:1.63}
+#page .line :is(.n,em,small){font-family:var(--sans);font-size:14px}
+#page .line .n{font-variant-numeric:tabular-nums}
+#bookList button,#chapList button{font-size:15px}
+#bookList h3{font-size:14px}
+#text .bar button{font-weight:500}
+#text .bar .helpDot{font-weight:600}
+@media(max-width:570px){
+  #modeBar+header #brand,body:not(.on-break) header #brand{display:block}
+  body:not(.keyboardMode) .bar button[data-cmd=share]{display:inline-block}
+  #text .caption div button{padding-inline:4px}
+  #text .caption{gap:4px}
+}
+@media(max-width:380px){
+  #page .line{gap:4px}
+  body:not(.keyboardMode) .bar button[data-cmd=share]{display:none}
+  #text .caption div button{font-size:12px}
+  body:not(.keyboardMode) #text .caption div{gap:0}
+}

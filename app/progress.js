@@ -3,6 +3,7 @@
   'use strict'
   const P = SelahPlan, key = 'selah.progress.v2'
   const get = id => { try { return JSON.parse(localStorage.getItem(id)) } catch { return null } }
+  const previousLocation = get('selah-terminal.location')
   const current = get(key)
   const legacy = current ? null : get('selah.breaks.v1')
   const plan = P.restore(current || legacy)
@@ -45,5 +46,5 @@
     Object.assign(plan,P.restore(data),{mode:plan.mode})
     document.dispatchEvent(new Event('selah-progress'))
   })
-  Selah.progress = {plan, start, save, complete, undo, get temporary(){return temporary}}
+  Selah.progress = {plan, start, previousLocation, save, complete, undo, get temporary(){return temporary}}
 })()

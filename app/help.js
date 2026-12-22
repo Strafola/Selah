@@ -232,8 +232,11 @@
     hide()
     reader.modal('help','Help',
       '<div class="helpOptions"><input type="search" id="helpFilter" placeholder="Search help and shortcuts" aria-label="Search help">'+
-      '<label><input type="checkbox" id="showHelp"> Show the (?) buttons and explain things when I point at them</label></div>','helpFilter')
+      '<label><input type="checkbox" id="showHelp"> Show the (?) buttons and explain things when I point at them</label>'+
+      '<label><input type="checkbox" id="keyboardMode"> Keyboard mode · Show the shortcut row and status bar in Bible reader</label></div>','helpFilter')
     const content = $('content')
+    $('keyboardMode').checked = document.body.classList.contains('keyboardMode')
+    $('keyboardMode').onchange = e => reader.setKeyboardMode(e.target.checked)
     const check = $('showHelp')
     check.checked = enabled
     check.onchange = () => {
@@ -262,9 +265,9 @@
     const keys = element('div','',content)
     keys.id = 'helpKeys'
     const header = element('h3','Bible reader shortcuts',keys)
-    const extra = [['Switch panes','h / l'],['Move selection','j / k or ↑ / ↓'],['Select','Enter'],
+    const extra = [['Move between buttons','Tab / Shift+Tab'],['Switch panes','h / l'],['Move selection','j / k or ↑ / ↓'],['Select','Enter'],
       ['First or last','gg / G'],['Previous or next reading','[ / ]'],['Next or previous match','n / N'],
-      ['Copy verse','yy'],['Close or cancel','Esc'],['Go to a verse',':'],['Commands','Ctrl+P']]
+      ['Copy verse','yy'],['Close or cancel','Esc'],['Next reading',']'],['Previous reading','['],['Go to a verse',':'],['Commands','Ctrl+P']]
     const rows = extra.concat(reader.commands.filter(c => c[2]).map(([,label,key])=>[label,key])).map(([name,key]) => {
       const row = element('div',name,keys)
       row.className = 'row'

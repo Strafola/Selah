@@ -17,10 +17,18 @@ function write(k,value){
   try{localStorage.setItem('selah-terminal.'+k,JSON.stringify(value));stored=true}
   catch{stored=false;say('Browser storage full or unavailable. Export your notes.')}
 }
+// Save this once before the first new reader visit creates a location.
+const keyboardPreference=read('keyboard',null)
+function setKeyboardMode(value){
+  body.classList.toggle('keyboardMode',value)
+  write('keyboard',value)
+}
+if(keyboardPreference===null)setKeyboardMode(valid(progress.previousLocation))
+else body.classList.toggle('keyboardMode',keyboardPreference===true)
 const historyRows=read('recent',[])
 const collection=Selah.collection
 let marks=collection.marks,recent=Array.isArray(historyRows)?historyRows.filter(valid).slice(0,50):[]
-let size=Math.min(26,Math.max(14,Number(read('size',17))||17)),alpha=!!read('alpha',false)
+let size=Math.min(26,Math.max(14,Number(read('size',21))||21)),alpha=!!read('alpha',false)
 const hash=()=>location.hash.slice(1).replaceAll('-',':')
 let [book,ch,v=1]=parse([hash(),read('location',''),'43:1:1'].find(valid))
 let pane='text',pickBook=book,pickCh=ch,order=[],popup='',popupIndex=-1
@@ -113,9 +121,11 @@ let messageTimer
 function say(text){
   if(dialog.open){$('feedback').textContent=text;return}
   clearTimeout(messageTimer);$('message').textContent=text
+  $('message').classList.add('feedback')
   messageTimer=setTimeout(status,3500)
 }
 function status(){
+  $('message').classList.remove('feedback')
   $('message').textContent=stored?(phone.matches?version+' · '+label(key()):pane==='text'?'j/k verses   h/l panes   : jump':pane==='books'?'j/k move   Enter chapters   a sort':'j/k move   Enter read'):'Storage unavailable'
   $('position').textContent=`${version}  │  ${label(key())}  │  ${pane}  │  ${Math.min(100,Math.round(v/peak()*100))}%`
   $('state').textContent=busy?'LOADING':playing?'LISTEN':second?'COMPARE':'NORMAL'
@@ -642,8 +652,7 @@ function keyboard(e){
   if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
   const shortcuts={b:'breaks',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
   if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
-  if(k==='Tab'&&e.target.closest('#modeBar,#readingStrip,button,a,select'))return
-  if(k==='Tab'&&!phone.matches&&!body.classList.contains('zen')){e.preventDefault();movePane(e.shiftKey?-1:1);return}
+  if(k==='Tab')return
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){
     e.preventDefault()
     if(e.target.matches('button'))e.target.blur()
@@ -678,7 +687,7 @@ Selah.reader={
   },
   get version(){return version},
   get ready(){return opening},
-  run, modal, close, commands, toggleStudy,
+  run, modal, close, commands, toggleStudy, setKeyboardMode,
   refresh:readingControls, updateTitle,
   hide(){close();stopAudio();body.classList.add('on-break')},
   directLink

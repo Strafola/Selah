@@ -65,11 +65,13 @@ Short readings use [OpenBible.info’s section data](https://www.openbible.info/
 
 ## Reading and comparing
 
+Bible reader starts with a simple layout. Open **Help → Keyboard mode** to show the shortcut row and status bar. If you used Bible reader before this update, those rows stay visible until you turn them off. Your shortcuts work in both layouts. **Tab** and **Shift+Tab** move between controls.
+
 | Task | Control |
 | --- | --- |
 | Switch between Bible reader and Meet Jesus | b |
 | Jump to a reference such as `Ps 23` or `1 John 4:8` | `:` or Ctrl+G |
-| Move between books, chapters and verses | h / l or Tab, then j / k and Enter |
+| Move between books, chapters and verses | h / l, then j / k and Enter |
 | First or last item | gg / G |
 | Previous or next chapter or section | `[` / `]` |
 | Open the version list | t or the version button in the upper right |

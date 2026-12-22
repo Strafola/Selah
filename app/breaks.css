@@ -14,7 +14,7 @@ body:not(.on-break) #breaks{display:contents}
 }
 body:not(.on-break) #modeBar{margin-inline:-15px}
 body:not(.on-break) header{padding-block:9px 13px}
-#brand{font:500 14px Jet,monospace;letter-spacing:0}
+#brand{font:500 14px var(--sans);letter-spacing:0}
 .wordmark{font:600 27px/1 Georgia,serif;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}
 .wordmark svg,#revisit svg{color:var(--accent)}
 #modes{display:flex;align-items:stretch;padding:3px;gap:3px;border:1px solid #46534e;background:#0e1513;border-radius:7px}
@@ -39,7 +39,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 }
 #breaks #studyPath .stone{
   display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1;padding:0;
-  border:1px solid #51635a;border-radius:50%;font:600 14px/1 Jet,monospace;color:var(--ink);
+  border:1px solid #51635a;border-radius:50%;font:600 14px/1 var(--sans);color:var(--ink);
   background:linear-gradient(to top,#385c48 var(--filled,0%),transparent var(--filled,0%))
 }
 #studyPath .stone:not(:last-child)::after{
@@ -64,7 +64,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 #breaks aside,#reading{overflow:auto;overscroll-behavior:contain}
 #breaks aside{padding:26px clamp(15px,1.6vw,30px);min-height:0}
 #breaks h2{color:#e6ebe5;font:600 16px/1.35 var(--sans)}
-.overline{color:var(--muted);font:600 12px/1.55 Jet,monospace;letter-spacing:1.15px;text-transform:uppercase}
+.overline{color:var(--muted);font:600 12px/1.55 var(--sans);letter-spacing:1.15px;text-transform:uppercase}
 #aboutBreaks{border-top:1px solid var(--rule);width:100%;padding:16px 0;color:var(--muted);font-size:14px}
 #reading{background:#1b2220}
 #readInner{max-width:860px;padding:clamp(27px,3vw,54px) clamp(24px,3.9vw,74px) 48px;margin:0 auto}
@@ -83,11 +83,11 @@ body:not(.on-break) header{padding-block:9px 13px}
   margin-top:22px;border-top:1px solid var(--rule);padding-top:12px;
   font:normal var(--script-size)/1.63 Georgia,'Times New Roman',serif;color:#f3f0e6;overflow-wrap:anywhere
 }
-.passageBody sup{color:var(--amber);font:500 .56em/0 Jet,monospace;margin:0 .38em 0 .22em;vertical-align:.58em}
+.passageBody sup{color:var(--amber);font:500 .56em/0 var(--sans);margin:0 .38em 0 .22em;vertical-align:.58em}
 .passageBody sup:first-child{margin-left:0}
 #scripture:empty{display:none}
 #scripture .omission{color:var(--muted);font-size:80%;font-style:italic}
-#breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 Jet,monospace}
+#breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 var(--sans)}
 #breaks summary:hover{color:var(--ink)}
 #reflect{border-left:2px solid var(--accent);padding-left:18px;margin-top:32px}
 #reflect p{margin:10px 0;color:#dce4de;font:italic 19px/1.5 Georgia,serif}
@@ -115,7 +115,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 #guidePanel p{font-size:14px;color:var(--muted);margin-top:10px}
 #pray,#learnBody button,#seePromises,#promises{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
 #outline{margin-top:12px;display:flex;flex-direction:column;align-items:stretch}
-#outline button{font:14px/1.5 Jet,monospace;padding:5px 8px;color:#c7ddcf;border-radius:3px}
+#outline button{font:14px/1.5 var(--sans);padding:5px 8px;color:#c7ddcf;border-radius:3px}
 #outline button[aria-current=step]{color:var(--accent);background:#25372e;box-shadow:inset 2px 0 var(--accent)}
 .wholeChoice{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .wholeChoice input{flex:none}
@@ -144,7 +144,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 #breakInfo p{font:normal 16px/1.55 'Segoe UI',Arial,sans-serif;color:#c7d2ca}
 #breakInfo a{color:var(--accent)}
 .rangeHead,.learnHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.rangeHead{font:500 14px/1.5 Jet,monospace;color:var(--accent);margin:0 0 13px}
+.rangeHead{font:500 14px/1.5 var(--sans);color:var(--accent);margin:0 0 13px}
 .rangeHead button{padding:5px 0}
 .part+.part{margin-top:28px;padding-top:15px;border-top:1px solid var(--rule)}
 .part{scroll-margin:20px}
@@ -164,8 +164,8 @@ body:not(.on-break) header{padding-block:9px 13px}
 #breaks .part .passageBody sup::after{content:"\2060"}
 #learnBody select{margin:16px 0;position:sticky;top:0;font-size:16px}
 #learnBody summary:has(.reference){font:600 17px/1.5 var(--sans);color:var(--ink)}
-.reference{display:block;margin:5px 0 0 18px;font:14px/1.4 Jet,monospace;color:var(--accent)}
-#legalText{white-space:pre-wrap;font:12px/1.5 Jet,monospace;overflow-wrap:anywhere;user-select:text}
+.reference{display:block;margin:5px 0 0 18px;font:14px/1.4 var(--sans);color:var(--accent)}
+#legalText{white-space:pre-wrap;font:12px/1.5 var(--sans);overflow-wrap:anywhere;user-select:text}
 #progress{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sizing{flex-shrink:0}
 #timerInfo{white-space:nowrap}
