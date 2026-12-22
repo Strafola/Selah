@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.14/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.15/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -29,7 +29,9 @@ Below the text, select either side of the switch or use the arrow keys while it 
 
 ## Keep track of what you read
 
-In **Bible reader**, choose **Mark as read** to record the chapter, section or linked passage you finished. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
+In **Bible reader**, choose **Mark as read** to record the chapter, section or linked passage you finished. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter.
+
+A dot means you’ve read part of a chapter. When you finish it, the number turns gold and a check appears beside it. Select a finished chapter and the whole row turns gold. On **Bookshelf**, a gold check means you’ve finished the book.
 
 **Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next** names the next unread verse ahead of you. When you reach the end, it goes back to any verses you skipped. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
 
@@ -100,6 +102,8 @@ In **Bible reader**, open **Help → Keyboard mode** to show the shortcut button
 | Open the command menu | **Alt+M** | Ctrl+P |
 
 ### More controls
+
+![Search, History and Study with their keyboard shortcuts beside the translation picker](reader-toolbar.png)
 
 | Task | Control |
 | --- | --- |
