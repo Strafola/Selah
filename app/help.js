@@ -10,7 +10,7 @@
       ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. Bible reader remembers your text size."],
     ]],
     ['Keep your place', [
-      ["word", "The gold word", "", "Click the last word you read and it turns gold. You can close Selah and come back next week. Click Resume at the bottom and you’ll land on that same word."],
+      ["word", "The gold word", "", "Click the last word you read and it turns gold. Selah opens to that word in the same translation next time. Choose Resume to jump back now. Click the gold word again or choose × to clear it."],
       ["read", "Mark as read", "", "Click this when you finish reading. Selah counts those verses as read, and a chapter gets a ✓ when you’ve read all of it. Clicked too soon? Undo shows up right away."],
       ["save", "+ Save", "", "Keeps the whole passage in Saved. Choose Passages to see it again. To keep one verse, click Bookmark in Bible reader."],
       ["saved", "Saved", "", "Find passages, bookmarks, highlights and notes in one list. Choose a tab or type in the filter. Open takes you to the verse. If you remove something by mistake, click Undo."],

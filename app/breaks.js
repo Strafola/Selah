@@ -340,10 +340,10 @@
   })
   window.addEventListener('focus', tick)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() })
-  if (active() && plan.mode === 'reader') {
-    if (shared.start) Selah.reader.open(shared.start)
-    else Selah.reader.open()
-  }
+  // Direct verse links have already opened the reader. Otherwise the gold
+  // word takes priority over the last tab or any passage visited later.
+  if (active() && place.saved) Selah.reader.open(place.saved.ref,place.saved.version)
+  else if (active() && plan.mode === 'reader') Selah.reader.open(shared.start)
   if (active()) openPage(lastPage)
   else {
     syncModes()

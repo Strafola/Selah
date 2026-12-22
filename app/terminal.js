@@ -3,7 +3,9 @@
 const $=id=>document.getElementById(id),dialog=$('dialog'),page=$('page'),body=document.body
 const {label,valid,reference,parse,colors,adjacent,fold}=Selah
 const P=SelahPlan, progress=Selah.progress, plan=progress.plan
-const directLink = valid(location.hash.slice(1).replaceAll('-',':'))
+// An explicit verse link wins. A hash written by this reader is just its last location.
+const directLink = valid(location.hash.slice(1).replaceAll('-',':')) &&
+  (!Selah.place.saved || history.state?.selahVerse !== location.hash)
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const button=(cmd,content,id='',cls='',attributes='')=>`<button class="${cls}" data-cmd="${cmd}" data-id="${esc(id)}" ${attributes}>${content}</button>`
 const row=(cmd,content,hint='',id='')=>button(cmd,`<span>${content}</span><small>${esc(hint)}</small>`,id,'row')
@@ -162,7 +164,7 @@ function focus(name){
 function savePosition(replace=true){
   write('location',key())
   const value='#'+key().replaceAll(':','-')
-  if(location.hash!==value)try{history[replace?'replaceState':'pushState']({},'',value)}catch{/* Local file viewers can disable history writes. */}
+  if(location.hash!==value)try{history[replace?'replaceState':'pushState']({selahVerse:value},'',value)}catch{/* Local file viewers can disable history writes. */}
 }
 function remember(){
   recent=[key(),...recent.filter(k=>k.split(':').slice(0,2).join(':')!==chapter())].slice(0,50)
