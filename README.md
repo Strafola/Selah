@@ -1,10 +1,10 @@
 # Selah
 
-Read the Bible between games or settle in for a longer study. Selah saves your place so you can return to God’s Word when you have a moment.
+An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.3/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 3** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.3) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.3/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 4** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.4) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -12,23 +12,21 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 
 [Use Selah in a browser](docs/reading.md#open-the-browser-edition) · [Reading guide](docs/reading.md) · [Build from source](docs/build.md)
 
-![The opening of John’s Gospel with a gold word marker and a Resume button at the bottom](docs/meet-jesus.png)
+## Two ways to read
 
-## Where to start
+**Meet Jesus** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Each study brings related passages together with a question for prayer.
 
-| Choose | What you can do |
-| --- | --- |
-| **Meet Jesus** | Start in John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Take as many breaks as you need. |
-| **Read by book** | Choose **Gospels → Mark** to read one chapter at a time. If you have a shorter break, change **Reading length**. |
-| **Bible reader** | Read a whole chapter, search for a verse, compare translations or write a note. Use **Back to reading** to return to your last passage. |
+![Meet Jesus open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
 
-**Click the last word you read.** It turns gold, and Selah remembers your place. Select **Resume** at the bottom to jump back. Click another word to move the marker, or click the same word again to clear it.
+**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Search Scripture, compare translations, or add notes beside a verse. Press **b** to switch between Bible reader and Meet Jesus.
 
-Press **b** to switch between the full Bible and your last reading. Use **+ Save** to keep a passage for later, or **Mark as read** when you finish.
+![Bible reader showing Mark 1 verses 9–13 with One section selected and 8 of 45 verses read](docs/bible-reader.png)
 
-## Between games
+## Keep your place
 
-Leave Selah open and use **Alt+Tab** when you’re ready. Reminders are off by default. Selah doesn’t watch your game, show an overlay or pull you out of a match. If you want a reminder, choose an interval and select **Turn on reminders**. Desktop alerts are a separate choice.
+- **Click a word** to mark it in gold. Choose **Resume** to jump back to that exact word.
+- **Mark as read** records the verses you finished in either view. Read chapters in any order. **Undo** keeps your earlier progress.
+- **+ Save** adds the passage to **Saved passages** for later.
 
 ## Draw closer to God
 
@@ -38,9 +36,11 @@ In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [M
 
 ## Your notes and privacy
 
-Your progress and notes stay on your device. To save a copy of your notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
+Your progress and notes stay on your device. To save a copy of your reading progress, notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
 
 ## Open source
+
+Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by Cody Sechelski.
 
 [MIT license](LICENSE) · [Bible and commentary sources](SOURCES.txt) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt) · [Font license](app/OFL.txt)
 
