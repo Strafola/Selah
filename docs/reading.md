@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -57,11 +57,11 @@ Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/ma
 
 ## Optional reminders
 
-In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. In **What Jesus promises** or **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Desktop alerts are a separate choice. Both start off.
+In **Importance of Jesus Christ**, use **Reading reminders** in the side panel. In **What Jesus promises** or **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Reminders and desktop alerts start off. New timers have **Play a soft chime** checked. Choose **Preview** to hear it or clear the box for silence. You can change the sound while a timer is running. Timers already running when you upgrade stay silent until you turn the chime on.
 
 Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** restarts a running interval in either view. Paused reminders stay paused. Missing a reminder never marks a passage complete.
 
-Leave Selah open to receive reminders. A background tab or system settings may delay alerts. On Windows, switch to Selah with **Alt+Tab**. You can also enable **Ctrl+Alt+S** from the system tray icon for the current session.
+Leave Selah open to receive reminders. A background tab or system settings may delay alerts. Some browsers need a click after reopening before they allow sound. On Windows, switch to Selah with **Alt+Tab**. You can also enable **Ctrl+Alt+S** from the system tray icon for the current session.
 
 ## How the books are grouped
 
@@ -117,9 +117,15 @@ In **Search**, pick a book to see a second list with its chapters. Leave it on *
 
 The Study pane shows the most specific matching passage or a labeled chapter overview. **Read more** puts that entry first, followed by other entries from the chapter. Morgan, Peake and Sutcliffe include both Testaments, with occasional gaps. Burkitt covers the New Testament. The commentaries are historical interpretations. For wording-sensitive study, check the source editions for transcription and numbering differences.
 
+## Listen to a passage
+
+In Bible reader, select a verse and choose **Listen** or press **p**. Selah follows the spoken verse until the end of your chapter, section or linked passage. Press **p** again or choose **Stop** to stop. Starting playback does not mark verses as read.
+
+The Windows app includes **Heart**, Kokoro’s American English female voice. It creates speech on your computer. The first verse may take a few seconds to start. Proper names, older spellings and words with more than one pronunciation can sound different from what you expect. Follow along with the text. The browser edition uses an installed English voice and skips cloud voices. If the Windows app cannot load its speech engine, it also tries an installed voice. Heart uses the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+
 ## Notes and privacy
 
-Notes, colors and bookmarks belong to a reference across versions. The Windows and local browser editions include the same Bible texts. The reader uses browser storage for study entries, preferences and history. There is no account sync or analytics service in the app. **Listen** uses the browser's speech engine, prefers an installed English voice and depends on the voices available on your device. Some systems use a network-based voice.
+Notes, colors and bookmarks belong to a reference across versions. The Windows and local browser editions include the same Bible texts. The reader uses browser storage for study entries, preferences and history. There is no account sync or analytics service in the app.
 
 Open **Study → Backup → Save study file** before moving to another device or clearing browser data. In the other copy, choose **Merge a study file**. Keep the JSON file private.
 
@@ -128,7 +134,7 @@ Open **Study → Backup → Save study file** before moving to another device or
 - Older study files still work. They add only what they contain and leave your other entries alone.
 - Your gold word marker, scroll position, history and reminder settings stay on the device.
 
-The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links, updating WebView2 or choosing a network speech voice can contact external services.
+The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links or updating WebView2 can contact external services.
 
 ## About the texts
 

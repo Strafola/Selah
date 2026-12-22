@@ -8,9 +8,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 7** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.7) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 8** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.8) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.8/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -33,6 +33,12 @@ Selah opens on **What Jesus promises**. Choose a question or read from the begin
 **Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Search the whole Bible, either Testament, any book or one chapter. Press **b** to switch between Bible reader and the page you came from.
 
 ![Bible reader showing Mark 1 verses 9–13 with One section selected and 8 of 45 verses read](docs/bible-reader.png)
+
+## Listen or set a reminder
+
+In **Bible reader**, select a verse and choose **Listen** or press **p**. The Windows app includes Heart, a female voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). It reads on your computer with no account, voice download or internet connection. The browser edition uses a local English voice if one is installed.
+
+Open **Reminders** to choose a reading interval. Select **Preview** to hear the gentle two-note chime. You can turn sound and desktop alerts on or off separately.
 
 ## Keep your place
 
@@ -57,6 +63,6 @@ Your progress and notes stay on your device. To save a copy of your reading prog
 
 ## Open source
 
-[MIT license](LICENSE) · [Bible and commentary sources](SOURCES.txt) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt) · [Font license](app/OFL.txt)
+[MIT license](LICENSE) · [Bible and commentary sources](SOURCES.txt) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt) · [Voice licenses](app/voice-licenses.txt) · [Font license](app/OFL.txt)
 
 Selah’s original code and guides are open source. The included translations, commentaries, cross-references and other components have their own terms. Review [the source notes](SOURCES.txt) before redistributing them.
