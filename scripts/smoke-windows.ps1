@@ -98,11 +98,11 @@ $layout = {
     Test-Row 'Find a book', 'Filter books'
     Invoke-Control 'Bible reader'
     Test-Row 'Search', 'History', 'Study', ('AKJV ' + [char]0x25BE)
-    Test-Row 'Bookmark', 'Color', 'Share'
+    Test-Row 'Bookmark', 'Highlight', 'Color', 'Share'
     Invoke-Control 'Color'
     Test-Row 'Yellow', 'Coral', 'Blue', 'Purple', 'Pink', 'Orange'
     Invoke-Control 'Close colors'
-    Test-Row 'Bookmark', 'Color', 'Share'
+    Test-Row 'Bookmark', 'Highlight', 'Color', 'Share'
     Test-Row 'Whole Chapter', 'One section'
     $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(710, 660)
     # Wait for WebView2 to switch to its two-row header after the native resize.
