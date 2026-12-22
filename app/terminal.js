@@ -258,6 +258,18 @@ function chapters(){
   $('chapList').innerHTML=COUNTS[pickBook-1].map((_,i)=>chapterButton(pickBook,i+1)).join('')
   $('chapList').querySelector('.current')?.scrollIntoView({block:'nearest'})
 }
+// Resizing the window or opening the shortcut row can hide the selected chapter.
+const keepSelectionVisible=new ResizeObserver(entries=>{
+  for(const {target:list} of entries){
+    if(!list.clientHeight)continue
+    const current=list.querySelector('.current')
+    if(!current)continue
+    const row=current.getBoundingClientRect(),bounds=list.getBoundingClientRect()
+    if(row.top<bounds.top)list.scrollTop+=row.top-bounds.top
+    else if(row.bottom>bounds.bottom)list.scrollTop+=row.bottom-bounds.bottom
+  }
+})
+for(const id of ['bookList','chapList'])keepSelectionVisible.observe($(id))
 function authorBox(){
   modal('authors','Choose commentary',AUTHORS.map(m=>button('setAuthor',
     `<span>${esc(m.name)}<small>${esc(m.description)}</small></span><b>${m.id===author?'✓':''}</b>`,m.id,'row option')).join(''))

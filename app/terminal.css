@@ -12,7 +12,8 @@ kbd{font:650 .96em Jet,monospace;color:var(--cyan)}
 h1,h2,h3,p{margin:0;font:inherit}
 [hidden]{display:none!important}
 header,footer,nav,.bar,#commands,.pair,.caption,#legal{display:flex;align-items:center}
-header{gap:22px;min-height:62px;padding:6px 2px 12px;flex-shrink:0}
+header{gap:22px;min-height:62px;padding:6px 0 12px;flex-shrink:0}
+header :is(.jump,#version){height:36px}
 #brand{font-size:19px;font-weight:700;letter-spacing:-.7px;white-space:nowrap}
 #brand b{color:var(--active);font-size:21px}
 .jump{display:flex;gap:10px;padding:5px 10px;align-items:center;border:1px solid var(--line);background:var(--field);flex:1;max-width:475px;min-width:0}
@@ -26,7 +27,7 @@ main{display:flex;flex:1;min-height:0;gap:10px}
 .pane,dialog{border:1px solid var(--line);display:flex;flex-direction:column;position:relative;min-height:0;min-width:0}
 .pane{padding:15px 0 6px}
 .pane.active,dialog{border-color:var(--active)}
-.caption{position:absolute;top:0;left:9px;right:9px;transform:translateY(-53%);justify-content:space-between;color:#dce1ef;font-size:14px;font-weight:600;pointer-events:none}
+.caption{position:absolute;top:-.5px;left:9px;right:9px;transform:translateY(-50%);justify-content:space-between;color:#dce1ef;font-size:14px;font-weight:600;pointer-events:none}
 .caption>*{background:var(--bg);padding:0 7px;pointer-events:auto}
 .caption button:hover{color:var(--cyan)}
 .caption div{display:flex;gap:7px;padding:0 2px}
@@ -36,23 +37,26 @@ main{display:flex;flex:1;min-height:0;gap:10px}
 #order{color:var(--dim);font-size:13px}
 .scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
 #books{width:clamp(185px,15.6vw,235px)}
-#chapters{width:62px}
-#bookList,#chapList{padding:0 5px}
-#bookList h3{color:var(--lilac);margin:12px 0 4px;padding-left:6px;font-size:14px;font-weight:650}
+#chapters{width:70px}
+#chapters .caption{inset-inline:0;justify-content:center}
+#chapList{scrollbar-gutter:stable both-edges;font-variant-numeric:tabular-nums}
+#bookList{padding:0 5px;--indent:11px}
+#bookList h3{color:var(--lilac);margin:12px 0 4px;padding-left:var(--indent);font-size:14px;font-weight:650}
 #bookList h3:first-child{margin-top:0}
 #bookList button,#chapList button,#nearby button,.row,.line{width:100%;display:flex;align-items:baseline;gap:8px;padding:4px 9px;font-size:14.5px}
-#bookList button{padding-left:12px;white-space:nowrap}
+#bookList button{padding-left:var(--indent);white-space:nowrap}
 #bookList button span,.row small,.end{margin-left:auto;color:var(--dim);font-size:13px}
-#chapList button{justify-content:center}
+#chapList button{justify-content:center;align-items:center;padding-inline:0}
 button.current{background:#d6dcfa;color:var(--dark);font-weight:650}
 button.current span{color:#323640!important}
 .active button.current,button.current:hover:not(:disabled),button.primary,button.primary:hover:not(:disabled){background:var(--cyan);color:var(--dark)}
 button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
-#text{flex:1}
-.bar{font-size:14px;padding:0 14px 9px;border-bottom:1px solid var(--rule);gap:clamp(6px,1.15vw,22px);color:var(--dim)}
+#text{flex:1;container-type:inline-size;--parallel:3ch 1fr 1fr 1ch;--verse-gap:12px}
+#text>*{--inset:clamp(7px,2.2cqw,16px)}
+.bar{font-size:14px;padding:0 var(--inset) 9px;border-bottom:1px solid var(--rule);gap:clamp(6px,1.15vw,22px);color:var(--dim)}
 .verseActions,.voiceActions{display:flex;align-items:center}
 .verseActions{gap:inherit}
-#verseNo{color:var(--number);min-width:58px}
+#verseNo{color:var(--number);min-width:58px;padding-left:0}
 .voiceActions{gap:6px}
 #voice{width:3.6em;text-align:center}
 #voiceVolume{
@@ -62,7 +66,7 @@ button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
 #voiceVolume:focus-visible{outline:2px solid var(--number);outline-offset:1px}
 #voicePercent{font-size:13px;font-variant-numeric:tabular-nums;width:2.8em;text-align:right}
 #compare{margin-left:auto;color:var(--cyan)}
-#page{display:flex;flex-direction:column;padding:12px 13px 6px;font-size:var(--size)}
+#page{display:flex;flex-direction:column;padding:12px var(--inset) 6px;font-size:var(--size)}
 #page>div{flex:none}
 #page .line{font-size:inherit;line-height:1.55;gap:14px;align-items:baseline;padding:4px 12px 4px 4px;overflow-wrap:anywhere;margin:1px 0}
 .line .n{display:inline-block;flex:0 0 3ch;text-align:right;color:var(--number);font-weight:700}
@@ -76,7 +80,7 @@ button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
 [data-color=Pink]{--stripe:#e294be}
 [data-color=Orange]{--stripe:#eeae69}
 [data-color]:not([data-color=""]) .phrase{background:var(--stripe);color:var(--dark)}
-#legal{font-size:12px;gap:6px;color:var(--dim);padding:7px 15px 2px}
+#legal{font-size:12px;gap:6px;color:var(--dim);padding:7px var(--inset) 2px}
 #legal button:last-child{margin-left:auto}
 #study{width:clamp(255px,22vw,350px)}
 #studyScroll{padding:5px 16px}
@@ -133,7 +137,7 @@ dialog p,.blurb{color:var(--dim);font-size:14px;line-height:1.65;margin:10px 0 1
 .numbers button{text-align:center;padding:6px 0;font-size:15px;color:var(--stripe,var(--fg))}
 .numbers button.chosen{background:var(--cyan);color:var(--dark);font-weight:700}
 body.zen #books,body.zen #chapters,body.zen #study,body.noStudy #study{display:none}
-body.zen #page{max-width:1050px;width:100%;margin-inline:auto}
+body.zen :is(#page,#columns){max-width:1050px;width:100%;margin-inline:auto}
 dialog{padding:20px 16px 14px;width:min(590px,94vw);max-height:84dvh;overflow:visible;background:var(--bg);color:var(--fg)}
 dialog:not([open]){display:none}
 dialog::backdrop{background:#090b10ad}
@@ -162,12 +166,12 @@ dialog .swatch+span{margin-right:auto}
 @media(max-width:910px){
   body{padding:0 8px 7px}
   nav [data-cmd=history]{display:none}
-  #books{width:174px}#chapters{width:52px}
-  #bookList button{padding:4px;font-size:14px}
+  #books{width:174px}#chapters{width:66px}
+  #bookList{--indent:4px}
+  #bookList button{padding-right:4px;font-size:14px}
   #bookList button span{display:none}
   main{gap:7px}
-  #page{padding:9px}
-  .bar{gap:6px;padding-inline:9px}
+  .bar{gap:6px}
   .bar button{font-size:13px}
   #position{font-size:12px}
 }
@@ -178,9 +182,8 @@ dialog .swatch+span{margin-right:auto}
   body.showStudy #study{display:flex;width:100%}
   body.showStudy #text{display:none}
   #version{padding:4px 6px;font-size:13px}
-  .bar{gap:2px;justify-content:space-between;overflow-x:auto}
+  header :is(.jump,#version){height:32px}
   #verseNo{min-width:0}
-  #compare{margin-left:0}
   #page .line{gap:9px;padding-inline:0 4px}
   #page .line .n{font-size:14px}
   .jump{gap:7px;padding:5px 7px;font-size:14px;max-width:none}
@@ -191,7 +194,7 @@ dialog .swatch+span{margin-right:auto}
   dialog{padding-inline:9px}
 }
 @media(max-width:430px){#commands #shareSmall{display:flex}#commands button[data-cmd=menu]{display:none}nav button kbd,#brand b,.jump kbd,.bar button[data-cmd=share]{display:none}#brand{font-size:15px}.bar button{font-size:13px}.jump{font-size:13px}#version{font-size:12px}}
-@media(max-width:350px){nav{display:none}.bar{padding-inline:3px}}
+@media(max-width:350px){nav{display:none}}
 
 #colorBtn{color:var(--stripe,var(--dim))}
 #content .numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
@@ -204,12 +207,24 @@ dialog .swatch+span{margin-right:auto}
 #legal{gap:12px;font-size:13px}
 #legal button{flex:none}
 #legal #edition{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;color:var(--cyan)}
-#columns{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:6px 24px 6px calc(32px + 3ch);border-bottom:1px solid var(--rule);font-size:14px;color:var(--number)}
+#columns{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:6px var(--inset);border-bottom:1px solid var(--rule);font-size:14px;color:var(--number)}
 #columns button:nth-child(2){color:var(--dim);padding:0 7px}
 #columns button:last-child{justify-self:end;color:var(--cyan)}
-#page .line{flex:none;display:grid;grid-template-columns:3ch 1fr 1ch;gap:12px;padding:5px 4px}
+#page .line{flex:none;display:grid;grid-template-columns:3ch 1fr 1ch;gap:var(--verse-gap);padding:5px 4px}
 #page .line .phrase{min-width:0;user-select:text}
-#page.parallel .line{grid-template-columns:3ch 1fr 1fr 1ch;padding-block:9px;border-bottom:1px solid var(--rule)}
+#page.parallel .line{grid-template-columns:var(--parallel);padding-block:9px;border-bottom:1px solid var(--rule)}
+/* The edition names and Swap follow the verse columns, including the scrollbar. */
+@media(min-width:881px){
+  #page.parallel,#columns{scrollbar-gutter:stable}
+  #columns{
+    grid-template-columns:var(--parallel);gap:var(--verse-gap);overflow:hidden;
+    padding-inline:calc(var(--inset) + 4px);font:var(--size) Georgia,'Times New Roman',serif
+  }
+  #columns button{font:14px/1.45 var(--sans);grid-row:1}
+  #columns button:first-child{grid-column:2;justify-self:start}
+  #columns button:nth-child(2){grid-column:3;justify-self:start;transform:translateX(-50%)}
+  #columns button:last-child{grid-column:3}
+}
 #page.parallel .phrase+.phrase{border-left:1px solid var(--line);padding-left:15px;align-self:stretch}
 .phrase small{display:none}
 .missing{color:var(--dim);font-style:italic;font-size:.9em}
@@ -243,9 +258,8 @@ dialog button.current :is(b,small,i,span,kbd){color:var(--dark)}
 #results .pair button{color:var(--cyan)}
 mark{background:#62552a;color:#fff6b7}
 @media(max-width:1250px){
-  #page .line{gap:9px}
-  #page.parallel .line{grid-template-columns:2.5ch 1fr 1fr 1ch}
-  .bar{gap:6px;padding-inline:9px}
+  #text{--parallel:2.5ch 1fr 1fr 1ch;--verse-gap:9px}
+  .bar{gap:6px}
   .bar button{font-size:14px}
 }
 @media(max-width:980px){
@@ -259,7 +273,7 @@ mark{background:#62552a;color:#fff6b7}
   #page.parallel .phrase+.phrase small{color:var(--cyan)}
   #page.parallel .line:not([data-color=""]) small{color:inherit;font-weight:700}
   #page.parallel .line em{grid-area:1 / 3}
-  #legal{gap:8px;padding-inline:10px}
+  #legal{gap:8px}
 }
 @media(max-width:750px){
   #page .line{grid-template-columns:2.4ch 1fr .8ch;gap:7px}
@@ -267,12 +281,10 @@ mark{background:#62552a;color:#fff6b7}
   .bar{gap:2px}
   .bar button{font-size:13px}
   nav button{font-size:14px}
-  #columns{padding:5px 18px 5px 44px}
+  #columns{padding-block:5px}
 }
 @media(max-width:510px){
-  #page{padding-inline:6px}
   #legal{font-size:12px}
-  .bar{padding-inline:6px}
   dialog .option{padding:9px 4px;gap:8px}
   dialog .option span{font-size:15px}
   dialog .option small{font-size:13px}
@@ -293,7 +305,7 @@ mark{background:#62552a;color:#fff6b7}
 /* Keep the current reading and its progress visible while the verses scroll. */
 #readingStrip,#readingStrip>div{display:flex;align-items:center;gap:12px}
 #readingStrip{
-  border-top:1px solid var(--line);margin-top:5px;padding:10px 15px 4px;
+  border-top:1px solid var(--line);margin-top:5px;padding:10px var(--inset) 4px;
   font-size:14px;flex-wrap:wrap;row-gap:6px
 }
 #readingStrip :is(.unitChoice,.saveChoice,.verseCount){gap:7px;white-space:nowrap}
@@ -322,11 +334,12 @@ mark{background:#62552a;color:#fff6b7}
 #readProgress{color:var(--dim);font-size:13px}
 #readActions{min-width:0}
 #readActions button{white-space:nowrap}
+#nextUnread{display:block;overflow:hidden;text-overflow:ellipsis;text-align:center}
 [data-progress]{position:relative}
 [data-progress=done]::after,[data-progress=partial]::after{position:absolute;right:2px;font-size:12px;content:'✓'}
 [data-progress=partial]::after{content:'•'}
 @media(max-width:910px){
-  #readingStrip{font-size:13px;padding-inline:9px;gap:8px}
+  #readingStrip{font-size:13px;gap:8px}
   #readingStrip #readActions{gap:8px}
   #readActions .primary{font-size:13px;padding-inline:9px}
 }
@@ -373,11 +386,10 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 #study h3{gap:6px;flex-wrap:wrap}
 #compare{margin-right:calc(4px - clamp(6px,1.15vw,22px))}
 #compare:has(+.helpDot[hidden]){margin-right:0}
-#text{container-type:inline-size}
 @media(max-width:1250px){#compare{margin-right:0}}
 @media(max-width:1120px){header .jump,nav [data-cmd=study]{margin-right:0}}
 @container (max-width:660px){
-  .bar{gap:6px;padding-inline:9px}
+  .bar{gap:6px}
   #compare{margin-right:0}
 }
 @container (max-width:590px){
@@ -386,17 +398,22 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
   .voiceActions{flex:1;min-width:0}
   #voiceVolume{flex:1;max-width:155px}
 }
-@container (max-width:620px){
-  #readingStrip .verseCount{margin-left:0}
-  #readingStrip{padding:7px 10px 3px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 8px}
+@container (max-width:800px){
+  #readingStrip:has(#nextUnread:not([hidden])){display:grid}
+  #readingStrip{padding-block:7px 3px;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 8px}
+  #readingStrip:has(#nextUnread:not([hidden])) .verseCount{margin-left:0}
   #readingStrip .unitChoice{grid-column:1/3}
   #readingStrip .saveChoice{grid-column:3}
   #readingStrip #readActions{grid-column:2/-1}
   #readingStrip #readActions,#readingStrip .saveChoice{justify-self:end}
   #readingUnit label{padding-inline:7px}
 }
+@container (max-width:620px){
+  #readingStrip{display:grid}
+  #readingStrip .verseCount{margin-left:0}
+}
 @container (max-width:390px){
-  #readingStrip{font-size:12px;padding-inline:5px;column-gap:4px}
+  #readingStrip{font-size:12px;column-gap:4px}
   #readingStrip :is(.unitChoice,.saveChoice,.verseCount){gap:5px}
   #readingUnit,#readProgress{font-size:12px}
   #readingUnit label{padding-inline:4px}
@@ -423,6 +440,7 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 #dialog[data-kind=saved]{width:min(700px,94vw)}
 #savedTabs,#savedFeedback{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #savedTabs{margin-bottom:10px}
+@media(max-width:480px){#savedTabs button{flex:auto;text-align:center}}
 #savedTabs button,.savedItem button,#undoSaved{padding:6px 9px;font-size:14px;color:var(--cyan)}
 #savedTabs [aria-pressed=true]{background:var(--active);color:var(--dark)}
 .savedItem{border-top:1px solid var(--line);padding:10px 3px}
@@ -449,6 +467,15 @@ body:not(.keyboardMode) #text .caption div{gap:8px}
 #bookList h3{font-size:14px}
 #text .bar button{font-weight:500}
 #text .bar .helpDot{font-weight:600}
+@media(min-width:921px){
+  .keyboardMode footer{
+    display:grid;
+    --status-width:94px;grid-template-columns:var(--status-width) 1fr minmax(0,auto) 1fr var(--status-width)
+  }
+  .keyboardMode #state{text-align:center}
+  .keyboardMode #position{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .keyboardMode footer>button{justify-self:end}
+}
 @media(max-width:570px){
   #modeBar+header #brand,body:not(.on-break) header #brand{display:block}
   body:not(.keyboardMode) .bar button[data-cmd=share]{display:inline-block}
@@ -538,7 +565,7 @@ sup[data-modern]:focus-visible{outline:2px solid var(--active);outline-offset:2p
 
 /* What Jesus promises uses the system palette unless the reader chooses one. */
 #paperContext button[data-cmd=promises]{font:600 14px/1.4 var(--sans);color:var(--active)}
-#paperContext{flex:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}
+#paperContext{flex:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px var(--inset);border-bottom:1px solid var(--line)}
 #paperContext span{display:flex;gap:8px}
 #promiseHome,#paperTip{
   color-scheme:dark;--paper:#191e2d;--print:var(--fg);--link:var(--active);--rule:#424e68;--wash:#242c42;

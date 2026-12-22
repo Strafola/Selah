@@ -5,7 +5,7 @@ module.exports = async source => {
   const browser=source.context().browser()
   const url=source.url().split('#')[0]
   const viewport={width:1366,height:820}
-  const page=await browser.newPage({viewport})
+  const page=await browser.newPage({viewport,deviceScaleFactor:1.25})
   const errors=[]
   const key=k=>page.keyboard.press(k)
   const font=selector=>page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)
@@ -16,28 +16,43 @@ module.exports = async source => {
     }
     assert.ok(await page.isVisible('#placeBar'))
   }
-  const checkFit=async()=>{
-    for(const width of [320,420,700,1000,1121,1366]){
+  const checkFit=async(page,hasMarker)=>{
+    await page.evaluate(()=>document.fonts.ready)
+    for(const width of [320,420,700,1000,1121,1234,1366]){
       await page.setViewportSize({width,height:720})
       const issues=await page.evaluate(()=>{
         const problems=[]
-        for(const selector of ['#modeBar','header','#text .caption','.bar','#readingStrip','#commands','footer']){
+        for(const selector of ['#modeBar','header','#text .caption','.bar','#readingStrip','#legal','#commands','footer']){
           const el=document.querySelector(selector)
           if(!el?.offsetWidth)continue
           const bounds=el.getBoundingClientRect()
           if(el.scrollWidth>el.clientWidth+1 || bounds.left < -1 || bounds.right>innerWidth+1)problems.push(selector)
         }
-        const unit=document.getElementById('readingUnit').getBoundingClientRect()
-        const dot=document.querySelector('#readingUnit+.helpDot').getBoundingClientRect()
-        if(dot.left<=unit.right || Math.abs(unit.top+unit.height/2-dot.top-dot.height/2)>.5)
-          problems.push('Reading switch and help button are misaligned')
-        const prev=document.querySelector('#text [data-cmd=prev]').getBoundingClientRect()
-        const name=document.getElementById('heading').getBoundingClientRect()
-        if(prev.left<name.right-1)problems.push('chapter title overlaps Previous')
+        const box=selector=>document.querySelector(selector).getBoundingClientRect()
+        const center=r=>(r.top+r.bottom)/2
+        const off=(a,b)=>Math.abs(a-b)*devicePixelRatio>.5 // Allow half a physical pixel for rounding.
+        const tabs=box('#modes')
+        if(off((tabs.left+tabs.right)/2,innerWidth/2))problems.push('Tabs off center')
+        for(const row of [
+          ['#openHelp','#revisit','#readerReminders'],['#brand','.jump','#version'],
+          ['#voice','#voiceVolume','#voicePercent','#compare'],['#readProgress','#markRead']
+        ]){
+          const y=center(box(row[0]))
+          if(row.some(id=>off(center(box(id)),y)))problems.push(row.join(' / '))
+        }
+        for(const name of ['saved','goto','compare','unit','save','read']){
+          const dot=document.querySelector('.helpDot[data-help='+name+']')
+          const a=dot.previousElementSibling.getBoundingClientRect(),b=dot.getBoundingClientRect()
+          if(b.left<=a.right || b.left-a.right>12 || off(center(a),center(b)))problems.push(name+' help button')
+        }
+        const chapter=box('#readingUnit label:first-child'),section=box('#readingUnit label:last-child')
+        if(off(chapter.width,section.width) || off(chapter.right,section.left) || off(center(chapter),center(section)))
+          problems.push('Uneven reading switch')
+        if(box('#text [data-cmd=prev]').left<box('#heading').right-1)problems.push('chapter title overlaps Previous')
         return problems
       })
       assert.deepEqual(issues,[],'Controls fit at '+width+'px: '+issues.join(', '))
-      assert.ok(await page.isVisible('#resumeWord'))
+      if(hasMarker)assert.ok(await page.isVisible('#resumeWord'))
     }
     await page.setViewportSize(viewport)
   }
@@ -95,7 +110,7 @@ module.exports = async source => {
       assert.equal(await font('#page [data-word]'),family)
       assert.doesNotMatch(await font('#mark'),/Jet|monospace/i)
       if(keyboard)assert.match(await font('#commands kbd'),/Jet|monospace/i)
-      await checkFit()
+      await checkFit(page,true)
       await checkKeys()
       await key('?')
       await page.waitForSelector('#keyboardMode')
@@ -114,7 +129,7 @@ module.exports = async source => {
   }finally{await page.context().close()}
 
   // A saved location from an earlier version turns on the keyboard rows once.
-  const legacy=await browser.newPage({viewport})
+  const legacy=await browser.newPage({viewport,deviceScaleFactor:1.5})
   try{
     await legacy.addInitScript(()=>localStorage.setItem('selah-terminal.location',JSON.stringify('41:5:2')))
     await legacy.goto(url)
@@ -122,6 +137,7 @@ module.exports = async source => {
     await legacy.waitForSelector('#page .line')
     assert.equal(await legacy.textContent('#where'),'Mark 5:2')
     assert.ok(await legacy.isVisible('body.keyboardMode #commands'))
+    await checkFit(legacy,false)
     await legacy.click('#openHelp')
     assert.ok(await legacy.isChecked('#keyboardMode'))
     await legacy.uncheck('#keyboardMode')
@@ -130,5 +146,29 @@ module.exports = async source => {
     await legacy.reload()
     await legacy.waitForSelector('#page .line')
     await legacy.waitForSelector('#commands',{state:'hidden'})
+    await legacy.click('#where')
+    await legacy.fill('#jumpBox','Psalm 119:123')
+    await legacy.press('#jumpBox','Enter')
+    await legacy.waitForSelector('#chapList .current[data-id="119"]')
+    await legacy.setViewportSize({width:800,height:600})
+    await legacy.waitForFunction(()=>{
+      const list=document.getElementById('chapList')
+      const item=list.querySelector('.current').getBoundingClientRect()
+      return item.bottom<=list.getBoundingClientRect().bottom+1 && item.top>=list.getBoundingClientRect().top-1
+    })
+    assert.ok(await legacy.locator('#chapters .caption span').evaluate(el=>el.scrollWidth<=el.clientWidth))
+    // All three sets of optional controls must leave enough room to read.
+    await legacy.click('#compare')
+    await legacy.click('[data-cmd=pair][data-id=BSB]')
+    await legacy.waitForSelector('#page.parallel .chosen')
+    await legacy.click('#readingUnit [value=section]')
+    await legacy.click('#markRead')
+    await legacy.click('#openHelp')
+    await legacy.check('#keyboardMode')
+    await legacy.keyboard.press('Escape')
+    await legacy.setViewportSize({width:404,height:461})
+    const bounds=async selector=>legacy.locator(selector).boundingBox()
+    const verses=await bounds('#page'),tools=await bounds('#legal'),commands=await bounds('#commands')
+    assert.ok(verses.height>=100 && tools.y+tools.height<=commands.y,'Short windows keep Scripture and controls separate')
   }finally{await legacy.context().close()}
 }
