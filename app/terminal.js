@@ -353,6 +353,13 @@ document.addEventListener('selah-saved',e=>{
     const symbol=page.querySelector('.chosen em')
     if(symbol)symbol.textContent=(active().bookmark?'*':'')+(active().note?'⁺':'')
     $('saved').textContent=collection.temporary?'Unsaved':active().note?'Saved':''
+  }else if(e.detail==='highlight'){
+    // Repainting the chapter would scroll back to the selected verse.
+    for(const el of page.querySelectorAll('.line')){
+      const color=marks[chapter()+':'+el.dataset.id]?.highlight||''
+      if(el.dataset.color!==color)el.dataset.color=color
+    }
+    status()
   }else if(e.detail==='passages')readingControls()
   else {
     if(document.activeElement!==$('note'))study()
@@ -361,11 +368,13 @@ document.addEventListener('selah-saved',e=>{
   if(collection.temporary)say('Storage unavailable. Saved items are temporary.')
 })
 function close(){
+  hidePicker()
   matches=[]
   if(dialog.open)dialog.close()
   popup='';$('content').replaceChildren();$('feedback').textContent=''
 }
 function modal(type,title,html,autofocus){
+  hidePicker()
   popup=type;popupIndex=-1;dialog.dataset.kind=type
   $('title').textContent=title
   $('content').innerHTML=html;$('feedback').textContent=''
@@ -433,6 +442,7 @@ function phrase(str,id,n){
   return str?Selah.place.verse(str,id,chapter()+':'+n):'<span class="missing">No separate verse in '+esc(id)+'</span>'
 }
 function renderPage(reposition=true){
+  hidePicker()
   readingControls()
   const [,,start,end]=readingRange()
   if(!playing && !busy && !body.classList.contains('on-break')){
@@ -594,9 +604,58 @@ function historyList(){
   }
   $('filter').oninput=paint;paint()
 }
-function palette(){
-  modal('color','Highlight · '+label(key()),colors.map((name,i)=>button('paint',`<i class="swatch"></i><span>${name}</span>${active().highlight===name?'✓':''}<kbd>${i+1}</kbd>`,name,'row',`data-color="${name}"`)).join('')+row('paint','Remove highlight','0'))
+// The picker owns its verse until dismissed. Moving the pointer to a swatch
+// must never retarget it or change the reader's selection.
+const picker=$('highlightPicker'),colorBtn=$('colorBtn')
+let pen=read('highlightColor',colors[0])
+if(!colors.includes(pen))pen=colors[0]
+$('highlightColors').innerHTML=colors.map((name,i)=>button('paint',i+1,name,'swatch',
+  `data-color="${name}" aria-label="${name}" aria-keyshortcuts="${i+1}" title="${name} (${i+1})"`)).join('')
+function hidePicker(){
+  if(picker.hidden)return
+  const restore=picker.contains(document.activeElement)
+  picker.hidden=true
+  if(restore)colorBtn.focus({preventScroll:true})
+  colorBtn.setAttribute('aria-expanded','false')
 }
+function palette(quick=false){
+  if(!bible||busy||notice)return
+  const hovered=quick&&page.querySelector('.line:hover')
+  const target=hovered||page.querySelector('.chosen')
+  if(!target)return
+  const ref=chapter()+':'+target.dataset.id
+  let color=marks[ref]?.highlight
+  if(quick&&!color){
+    color=pen
+    collection.setMark(ref,'highlight',color,true)
+  }
+  picker.dataset.ref=ref
+  $('highlightRef').textContent=label(ref)
+  for(const swatch of $('highlightColors').children)
+    swatch.setAttribute('aria-pressed',String(swatch.dataset.id===color))
+  $('eraseHighlight').disabled=!color
+  picker.hidden=false
+  colorBtn.setAttribute('aria-expanded','true')
+  if(!quick)focusSwatch()
+}
+function focusSwatch(){
+  const selected=picker.querySelector('[aria-pressed=true]')||picker.querySelector('[data-color="'+pen+'"]')
+  selected.focus({preventScroll:true})
+}
+function paint(color){
+  if(picker.hidden)return
+  const ref=picker.dataset.ref
+  hidePicker()
+  if(color){
+    pen=color
+    write('highlightColor',pen)
+  }
+  collection.setMark(ref,'highlight',color)
+}
+document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))hidePicker()},true)
+document.addEventListener('focusin',e=>{if(!picker.contains(e.target))hidePicker()})
+page.addEventListener('scroll',hidePicker)
+$('closePicker').onclick=hidePicker
 async function copyText(value){
   try{await navigator.clipboard.writeText(value);say('Copied')}
   catch{modal('copy','Copy selection',`<textarea readonly rows="6" id="toCopy">${esc(value)}</textarea>`,'toCopy');$('toCopy').select()}
@@ -674,6 +733,7 @@ const quickKeys={
   mark:'Alt+B',color:'Alt+H',note:'Alt+N',menu:'Alt+M'
 }
 const quickActions=new Map(Object.entries(quickKeys).map(([action,key])=>[key,action]))
+quickActions.set('c','color')
 for(const el of document.querySelectorAll('#commands button, header button[data-cmd]')){
   const key=quickKeys[el.dataset.cmd]
   if(!key)continue
@@ -720,7 +780,7 @@ const handlers={
   study:()=>toggleStudy(),note:openNote,openNote:id=>{go(id);openNote()},
   saved:()=>collection.open('bookmarks'),history:historyList,colors:()=>collection.open('highlights'),notes:()=>collection.open('notes'),
   mark:async()=>{await change('bookmark',!active().bookmark);say((active().bookmark?'Marked ':'Unmarked ')+label(key()))},
-  color:palette,paint:async id=>{close();await change('highlight',id);say(id?id+' · '+label(key()):'Highlight removed')},
+  color:()=>palette(true),palette:()=>palette(),paint,
   search:()=>searchBox(),local:()=>searchBox(true),global:()=>searchBox(),find:q=>searchBox(false,q),results:id=>searchPage(+id),
   copyShare:()=>copyText($('shareText').value),smaller:()=>resize(-1),larger:()=>resize(1),
   import:()=>$('file').click(),export:()=>{
@@ -760,8 +820,7 @@ function keyboard(e){
   if(e.isComposing||e.defaultPrevented||body.classList.contains('on-break')||$('learn').open||$('breakInfo').open)return
   const k=e.key
   if(dialog.open){
-    if(popup==='color'&&/^[0-6]$/.test(k)){e.preventDefault();run('paint',colors[+k-1]||'');return}
-    if(['goto','menu','notes','saved','history','colors','color','versions','authors'].includes(popup)){
+    if(['goto','menu','notes','saved','history','colors','versions','authors'].includes(popup)){
       const options=[...$('content').querySelectorAll('.row,.result')]
       if(k==='Tab'){
         popupIndex=-1
@@ -784,25 +843,39 @@ function keyboard(e){
     return
   }
   if(e.target.matches('select')&&k!=='b')return
+  if(e.target.matches('textarea,input:not([name=readingUnit],#voiceVolume)')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
+  if(!picker.hidden){
+    if(k==='Escape'){e.preventDefault();hidePicker();return}
+    if(k==='Tab'&&!picker.contains(e.target)){e.preventDefault();focusSwatch();return}
+    if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[0-6]$/.test(k)){
+      e.preventDefault();paint(colors[+k-1]||'');return
+    }
+    if(picker.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(k)){
+      e.preventDefault()
+      const choices=[...picker.querySelectorAll('button:enabled')]
+      choices[(choices.indexOf(e.target)+(k==='ArrowRight'?1:-1)+choices.length)%choices.length].focus()
+      return
+    }
+  }
   if(e.target.name==='readingUnit'){
     if(k==='Enter'){e.preventDefault();e.target.click();return}
     if(k==='Escape'){e.target.blur();return}
     if(k.startsWith('Arrow') || k===' ' || k==='Tab')return
   }
-  if(e.target===voiceVolume && k==='p' && !e.ctrlKey && !e.metaKey && !e.altKey){
-    e.preventDefault()
-    if(!e.repeat)audio()
+  if(e.altKey&&(e.ctrlKey||e.metaKey))return
+  const action=!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&quickActions.get(e.altKey?'Alt+'+k.toUpperCase():k)
+  if(e.target===voiceVolume&&action!=='color'){
+    if(k==='Escape')e.target.blur()
+    if(k==='p'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault()
+      if(!e.repeat)audio()
+    }
     return
   }
-  if(e.target.matches('textarea,input:not([name=readingUnit])')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
-  if(e.altKey&&(e.ctrlKey||e.metaKey))return
-  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
-    const action=quickActions.get(e.altKey?'Alt+'+k.toUpperCase():k)
-    if(action){
-      e.preventDefault()
-      if(!e.repeat)run(action)
-      return
-    }
+  if(action){
+    e.preventDefault()
+    if(!e.repeat)run(action)
+    return
   }
   if(e.ctrlKey||e.metaKey){
     const command={g:'goto',s:'global',f:'local',p:'menu'}[k.toLowerCase()]
@@ -811,7 +884,7 @@ function keyboard(e){
   }
   if(e.altKey)return
   if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
-  const shortcuts={b:'backToPage',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
+  const shortcuts={b:'backToPage',':':'goto','/':'search','?':'help','[':'prev',']':'next',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
   if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
   if(k==='Tab')return
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){

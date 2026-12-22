@@ -146,7 +146,7 @@
       <div class="verseActions">
         <button id="verseNo" data-cmd="verse"></button>
         <button data-cmd="mark" id="mark">Bookmark</button>
-        <button data-cmd="color" id="colorBtn">Color</button>
+        <button data-cmd="palette" id="colorBtn" aria-controls="highlightPicker" aria-expanded="false">Color</button>
         <button data-cmd="share">Share</button>
       </div>
       <div class="voiceActions">
@@ -158,6 +158,14 @@
         <output id="voicePercent" for="voiceVolume" aria-hidden="true">100%</output>
       </div>
       <button data-cmd="compare" id="compare">Compare</button>
+      <div id="highlightPicker" role="group" aria-labelledby="highlightRef" hidden>
+        <span id="highlightRef" aria-live="polite"></span>
+        <div id="highlightColors"></div>
+        <div class="highlightActions">
+          <button id="eraseHighlight" data-cmd="paint" data-id="" aria-keyshortcuts="0" title="Remove highlight (0)">Remove</button>
+          <button id="closePicker" aria-label="Close colors" title="Close colors (Esc)">×</button>
+        </div>
+      </div>
     </div>
     <div id="paperContext" hidden><button data-cmd="promises">← What Jesus promises</button><span></span></div>
     <div id="columns" hidden></div>
@@ -209,7 +217,7 @@
 </div>
 <footer><b id="state">NORMAL</b><span role="status" id="message"></span>
     <span id="placeBar" role="status">
-      <span id="wordHint">Click a word to save your place</span>
+      <span id="wordHint">Click a word to save your place<span> · Point to a verse and press <kbd>c</kbd> to highlight</span></span>
       <button id="resumeWord" hidden></button>
       <button id="clearWord" aria-label="Clear saved word" title="Clear saved word" hidden>×</button>
     </span>

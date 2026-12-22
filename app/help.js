@@ -31,7 +31,7 @@
       ["note", "Verse note", quickKeys.note, "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
       ["bookmark", "Bookmark", quickKeys.mark, "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
       ["bookmarks", "Bookmarks list", "M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
-      ["highlight", "Highlight", quickKeys.color, "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
+      ["highlight", "Highlight", quickKeys.color, "Point to a verse and press c or Alt+H. Selah highlights it right away. Choose a color above the passage or press 1–6. The next verse will use that color. To edit a highlight, point to it and press c again. Press 0 to remove it or Esc to keep it."],
     ]],
     ['Extras', [
       ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
@@ -129,12 +129,12 @@
     goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open Bookshelf'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
     compare:['Compare translations','compare'],note:['Write a note','note'],
-    bookmarks:['View bookmarks','saved'],highlight:['Choose a color','color'],listen:['Listen','audio'],
+    bookmarks:['View bookmarks','saved'],highlight:['Choose a color','palette'],listen:['Listen','audio'],
     share:['Share a verse','share'],focus:['Open Focus','focus'],backup:['Open Backup','backup']
   }
   const commands = {versions:'translation',larger:'size',smaller:'size',goto:'goto',search:'search',
     global:'search',local:'search',shelf:'shelf',history:'history',sort:'books',study:'study',authors:'commentary',comment:'commentary',
-    compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',audio:'listen',
+    compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',palette:'highlight',audio:'listen',
     share:'share',focus:'focus',backup:'backup',read:'read'}
   const ids = {homeBtn:'promises',studyMode:'reader',shelf:'shelf',resumeWord:'word',
     markRead:'read',readerReminders:'reminders'}
