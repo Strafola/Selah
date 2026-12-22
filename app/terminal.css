@@ -361,3 +361,16 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
   #readingStrip:has(#nextUnread:not([hidden])) #readActions{grid-column:1/-1;justify-content:flex-end;margin-left:0}
   #readActions #nextUnread{white-space:normal;overflow-wrap:anywhere}
 }
+
+#dialog[data-kind=saved]{width:min(700px,94vw)}
+#savedTabs,#savedFeedback{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#savedTabs{margin-bottom:10px}
+#savedTabs button,.savedItem button,#undoSaved{padding:6px 9px;font-size:14px;color:var(--cyan)}
+#savedTabs [aria-pressed=true]{background:var(--active);color:var(--dark)}
+.savedItem{border-top:1px solid var(--line);padding:10px 3px}
+.savedItem strong{color:var(--number)}
+.savedItem small{margin-left:1em;color:var(--dim)}
+.savedItem p{margin:5px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.savedItem button{margin-right:8px;border:1px solid var(--line)}
+#savedFeedback{font-size:14px}
+.rangeHead button.helpDot{padding:0}

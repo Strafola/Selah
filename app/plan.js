@@ -69,10 +69,12 @@
     }
     return resume(plan,b)
   }
+  function validRange(r) {
+    return Array.isArray(r) && r.length === 4 && r.every(Number.isInteger) &&
+      r[2] >= 1 && r[2] <= r[3] && r[3] <= Selah.length(r[0],r[1])
+  }
   function mark(plan,ranges) {
-    if (!Array.isArray(ranges) || !ranges.length || !ranges.every(r =>
-      Array.isArray(r) && r.length === 4 && r.every(Number.isInteger) &&
-      r[2] >= 1 && r[2] <= r[3] && r[3] <= Selah.length(r[0],r[1]))) return false
+    if (!Array.isArray(ranges) || !ranges.length || !ranges.every(validRange)) return false
     // Record only the new verses. A study may overlap earlier chapters or itself.
     const added = {}
     for (const [b,c,start,end] of ranges) {
@@ -172,17 +174,19 @@
     return [b,c,i ? ends[i-1]+1 : 1,ends[i]]
   }
 
-  function backup(marks,plan) {
-    return {selah:2,marks,progress:{chapters:plan.chapters,scene:plan.scene}}
+  function backup(marks,plan,passages = []) {
+    return {selah:3,marks,progress:{chapters:plan.chapters,scene:plan.scene},passages}
   }
-  function mergeBackup(raw,marks,plan) {
-    if (!record(raw) || ![1,2].includes(raw.selah) || !record(raw.marks)) throw Error('Invalid study backup')
+  function mergeBackup(raw,marks,plan,passages = []) {
+    if (!record(raw) || ![1,2,3].includes(raw.selah) || !record(raw.marks)) throw Error('Invalid study backup')
+    const incoming = raw.selah === 3 ? raw.passages : []
+    if (!Array.isArray(incoming) || !incoming.every(validRange)) throw Error('Invalid saved passages')
     const entries = Selah.cleanMarks(raw.marks)
     if (Object.keys(entries).length !== Object.keys(raw.marks).length) throw Error('Invalid study entry')
     const combined = {...marks}
     for (const [ref,item] of Object.entries(entries)) combined[ref] = {...item,...marks[ref]}
     const merged = {...plan,chapters:{...plan.chapters}}
-    if (raw.selah === 2) {
+    if (raw.selah >= 2) {
       const saved = raw.progress
       if (!validScene(saved?.scene) || !record(saved.chapters)) throw Error('Invalid study progress')
       const chapters = chaptersFrom(saved.chapters,true)
@@ -193,7 +197,9 @@
       const scene = Math.max(plan.scene,saved.scene)
       restoreStudy(merged,scene,scene === plan.scene ? plan.step : undefined)
     }
-    return {marks:combined,plan:merged}
+    const kept = new Map()
+    for (const range of [...passages,...incoming]) kept.set(range.join(':'),range)
+    return {marks:combined,plan:merged,passages:[...kept.values()]}
   }
 
   // Reminders never advance reading progress. Keep an absolute deadline when minimized.
@@ -210,6 +216,6 @@
       default: return state.paused ? -2 : left
     }
   }
-  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, nextUnread, resume, range, mark, undo,
+  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, nextUnread, resume, range, validRange, mark, undo,
     reading, studyProgress, firstPassage, nextStudy, backup, mergeBackup, clock, minutes}
 })()

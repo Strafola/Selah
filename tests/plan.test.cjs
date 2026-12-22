@@ -420,7 +420,8 @@ test('A new study backup merges verses by chapter and keeps the furthest study',
   const source = P.restore({scene:4})
   P.mark(source,[[41,1,3,6],[43,1,1,18]])
   const raw = JSON.parse(JSON.stringify(P.backup(marks,source)))
-  assert.equal(raw.selah, 2)
+  assert.equal(raw.selah, 3)
+  assert.deepEqual(raw.passages, [])
   assert.deepEqual(raw.marks, marks)
   assert.deepEqual(raw.progress, {chapters:source.chapters,scene:4})
   const local = P.restore({unit:'section',scene:1,chapters:{'41:1':through(4)}})
@@ -436,12 +437,55 @@ test('A new study backup merges verses by chapter and keeps the furthest study',
   assert.deepEqual(again.plan.chapters, merged.plan.chapters)
 })
 
+test('A study backup includes saved passages and imports each range once in local order', () => {
+  const plan = P.restore()
+  const local = [[41,1,1,8],[43,1,1,18]]
+  const incoming = [[43,1,1,18],[43,1,1,51],[43,3,16,16]]
+  const before = structuredClone(local)
+  const file = JSON.parse(JSON.stringify(P.backup({},plan,incoming)))
+  assert.deepEqual(file.passages, incoming)
+  assert.ok(file.passages.every(P.validRange))
+  file.passages.push([43,3,16,16])
+  const merged = P.mergeBackup(file,{},plan,local)
+  assert.deepEqual(merged.passages, [...before,[43,1,1,51],[43,3,16,16]])
+  assert.deepEqual(local, before)
+  const again = P.mergeBackup(file,{},plan,merged.passages)
+  assert.deepEqual(again.passages, merged.passages)
+})
+
+test('Version 1 and 2 backups leave saved passages alone', () => {
+  const local = [[19,23,1,6],[43,3,16,16]]
+  const marks = {'41:1:1':{bookmark:true}}
+  const progress = {scene:0,chapters:{'41:1':[1,2]}}
+  for (const file of [{selah:1,marks},{selah:2,marks,progress}]) {
+    const merged = P.mergeBackup(file,{},P.restore(),local)
+    assert.deepEqual(merged.passages, local)
+    assert.deepEqual(merged.marks, marks)
+    assert.deepEqual(merged.plan.chapters, file.progress?.chapters || {})
+  }
+})
+
+test('Malformed saved passages reject the entire import without changing local entries', () => {
+  const plan = P.restore()
+  const marks = {'41:1:1':{bookmark:true}}
+  const local = [[19,23,1,6]]
+  const before = structuredClone({plan,marks,local})
+  const file = P.backup({'43:1:1':{note:'Incoming'}},P.restore({positions:{43:18}}))
+  const invalid = [null,{},[41,1,1],[41,1,1,2,3],['41',1,1,2],[67,1,1,2],
+    [41,17,1,2],[41,1,0,2],[41,1,3,2],[41,1,1,46],[41,1,1.5,2]]
+  for (const range of invalid) assert.equal(P.validRange(range), false)
+  for (const passages of [undefined,null,{},...invalid.map(range => [[43,1,1,18],range])]) {
+    assert.throws(() => P.mergeBackup({...file,passages},marks,plan,local))
+    assert.deepEqual({plan,marks,local}, before)
+  }
+})
+
 test('Malformed backups are rejected before local entries change', () => {
   const plan = P.restore({scene:2,positions:{41:2}})
   const marks = {'41:1:1':{bookmark:true}}
   const before = structuredClone({marks,plan})
   for (const raw of [
-    {selah:3,marks:{}}, {selah:1,marks:[]}, {selah:1,marks:{'67:1:1':{note:'bad'}}},
+    {selah:4,marks:{}}, {selah:3,marks:{},passages:[]}, {selah:1,marks:[]}, {selah:1,marks:{'67:1:1':{note:'bad'}}},
     {selah:2,marks:{}}, {selah:2,marks:{},progress:{scene:0,chapters:{'41:1':[1,46]}}}
   ]) {
     assert.throws(() => P.mergeBackup(raw,marks,plan))

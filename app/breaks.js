@@ -27,26 +27,17 @@
   $('mobileTimer').onclick = () => drawer($('breaks').dataset.drawer ? '' : 'mobileTimer')
   const narrow = matchMedia('(max-width: 950px)')
   narrow.addEventListener('change', () => drawer())
-  const keptKey = 'selah.breaks.kept'
-  const isRange = row => Array.isArray(row) && row.length === 4 && row.every(Number.isInteger) &&
-    row[2] > 0 && row[3] >= row[2] && row[3] <= Selah.length(row[0],row[1])
-  const saved = get(keptKey)
-  let kept = Array.isArray(saved) ? saved.filter(isRange) : []
+  const collection = Selah.collection
   const rangeId = ([b,c,v]) => [b,c,v].join(':')
   const rangeLabel = range => Selah.label(rangeId(range)) + (range[2]===range[3] ? '' : '–'+range[3])
-  const keptIndex = range => kept.findIndex(r => r.join() === range.join())
-  function keepRange(range) {
-    const index = keptIndex(range)
-    if (index < 0) kept.unshift(range)
-    else kept.splice(index,1)
-    put(keptKey,kept)
-    for (const el of $('scripture').querySelectorAll('[data-saved-range]')) {
-      if (el.dataset.savedRange === range.join()) el.textContent = keptIndex(range) < 0 ? '+ Save' : '✓ Saved'
+  const keptIndex = collection.index
+  const keepRange = collection.toggle
+  document.addEventListener('selah-saved', () => {
+    for (const el of document.querySelectorAll('[data-saved-range]')) {
+      el.textContent = collection.has(el.dataset.savedRange.split(',').map(Number)) ? '✓ Saved' : '+ Save'
     }
-    $('keptCount').textContent = kept.length || ''
-    if (!active()) Selah.reader.refresh()
-  }
-  Selah.passages = {has: range => keptIndex(range) >= 0, toggle: keepRange}
+    if (collection.temporary) show('Storage unavailable. Saved items are temporary.')
+  })
   function passageText(bible, range, parent) {
     const [b,c,start,end] = range
     let words = 0
@@ -119,7 +110,8 @@
           const save = addText('button','',item)
           const label = () => { save.textContent = keptIndex(ref) < 0 ? '+ Save' : '✓ Saved' }
           label()
-          save.onclick = () => { keepRange(ref); label() }
+          save.dataset.savedRange = ref.join()
+          save.onclick = () => keepRange(ref)
         }
         root.scrollTop = 0
       }
@@ -148,20 +140,11 @@
       for (const r of [[40,6,5,15],[42,11,1,13],[45,8,22,27],[59,1,2,8],[43,14,15,27],[50,2,12,16]]) addReference(bible,r,root)
     } catch (err) { addText('p',err.message) }
   }
-  $('revisit').onclick = async () => {
-    openPanel('Saved passages')
-    if (!active()) edition = Selah.reader.version
-    if (!kept.length) return addText('p','Select “Save” beside a passage to save it here. You can return to it for prayer or read it again in a different translation.')
-    try {
-      const bible = await Selah.module(edition)
-      for (const range of kept) {
-        addReference(bible,range,$('learnBody'),kept.length === 1)
-        const item = $('learnBody').lastChild
-        const remove = addText('button','Remove from this list',item)
-        remove.onclick = () => { keepRange(range); item.remove(); if (!kept.length) $('revisit').click() }
-      }
-    } catch (err) { addText('p',err.message) }
-  }
+  $('revisit').onclick = () => collection.open('all',active()?edition:Selah.reader.version)
+  collection.bind(ref => {
+    if (active()) openReader(ref)
+    else Selah.reader.open(ref)
+  })
   function visit(scene,step=P.firstPassage(plan,scene)) {
     rememberScroll()
     plan.scene = scene
@@ -211,7 +194,6 @@
   function progress() {
     $('progress').textContent = temporary || shared.temporary ? 'Storage unavailable · progress is temporary' :
       'Meet Jesus · '+(SelahJourney[plan.scene]?.title || 'Complete')
-    $('keptCount').textContent = kept.length || ''
   }
   function syncModes() {
     const before = active() ? $('timerInfo') : $('position')

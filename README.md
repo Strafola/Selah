@@ -26,7 +26,7 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 
 - **Click a word** to mark it in gold. Choose **Resume** to jump back to that exact word.
 - **Mark as read** records the verses you finished in either view. Read chapters in any order. **Undo** keeps your earlier progress.
-- **+ Save** adds the passage to **Saved passages** for later.
+- **Saved** brings passages, bookmarks, highlights and notes together. Use **+ Save** to keep a passage.
 
 ## Draw closer to God
 
@@ -36,7 +36,7 @@ In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [M
 
 ## Your notes and privacy
 
-Your progress and notes stay on your device. To save a copy of your reading progress, notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
+Your progress and notes stay on your device. To save a copy of your reading progress, passages, notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
 
 ## Open source
 

@@ -10,8 +10,8 @@
     ['Keep your place', [
       ["word", "The gold word", "", "Click the last word you read and it turns gold. You can close Selah and come back next week. Click Resume at the bottom and you’ll land on that same word."],
       ["read", "Mark as read", "", "Click this when you finish reading. Selah counts those verses as read, and a chapter gets a ✓ when you’ve read all of it. Clicked too soon? Undo shows up right away."],
-      ["save", "+ Save", "", "Keeps this whole passage in Saved passages so you can find it again. If you only want one verse, use Bookmark in Bible reader."],
-      ["saved", "Saved passages", "", "Every passage you’ve clicked + Save on. Open one to read it again, or remove it when you’re done with it."],
+      ["save", "+ Save", "", "Keeps the whole passage in Saved. Choose Passages to see it again. To keep one verse, click Bookmark in Bible reader."],
+      ["saved", "Saved", "", "Find passages, bookmarks, highlights and notes in one list. Choose a tab or type in the filter. Open takes you to the verse. If you remove something by mistake, click Undo."],
       ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. The [ and ] keys move to the next bit."],
       ["reminders", "Reading reminders", "", "Pick a number of minutes and Selah will tell you when it’s time to read. It just changes the window’s title, so it won’t interrupt a game. Check the desktop alert box if you want a pop-up too. That one can show over other apps."],
     ]],
@@ -27,15 +27,15 @@
       ["refs", "Cross-references", "1 to 6", "Other verses that connect to the one you picked. Click one to go there. To come back, open History."],
       ["compare", "Compare", "x", "Puts a second translation beside this one, verse by verse. Good for when a line in the King James makes no sense to you."],
       ["note", "Verse note", "i", "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
-      ["bookmark", "Bookmark", "m", "Marks one verse so you can find it later. Click it again to take the bookmark off."],
-      ["bookmarks", "Bookmarks list", "M", "All the verses you’ve bookmarked. Your highlights and notes are in the same window."],
+      ["bookmark", "Bookmark", "m", "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
+      ["bookmarks", "Bookmarks list", "M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
       ["highlight", "Highlight", "c", "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
     ]],
     ['Extras', [
       ["listen", "Listen", "p", "Your computer reads out loud, starting from the verse you picked. It’s a computer voice, so some names will sound odd. Click again to stop."],
       ["share", "Share", "s", "Gets the verse ready to paste into a message, with the reference on it. Your note stays out unless you check the box."],
       ["focus", "Focus", "f", "Hides the lists and side panels so it’s just you and the text. Press Esc to bring everything back."],
-      ["backup", "Backup", "", "Nothing you write leaves this computer, so nobody else has a copy. Save a backup file before you get a new PC. It has your notes, highlights, bookmarks and what you’ve read. Saved passages aren’t in it yet."],
+      ["backup", "Backup", "", "Nothing you write leaves this computer, so nobody else has a copy. Save a backup file before you get a new PC. It has your passages, notes, highlights, bookmarks and what you’ve read. Older backup files still work."],
     ]],
   ]
   const $ = id => document.getElementById(id)
@@ -145,7 +145,7 @@
   decorateGuide()
   const actions = {
     guide:['Open Meet Jesus'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
-    saved:['Open saved passages'],unit:['Choose how much to read'],reminders:['Set reminders'],
+    saved:['Open Saved'],unit:['Choose how much to read'],reminders:['Set reminders'],
     goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
     refs:['See cross-references'],compare:['Compare translations','compare'],note:['Write a note','note'],

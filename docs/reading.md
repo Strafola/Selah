@@ -35,7 +35,7 @@ Click the last word you read. It turns gold. Choose **Resume** at the bottom to 
 
 Click another word to move the marker. Click the gold word again or choose **×** next to **Resume** to clear it. Marking a reading as read clears a word marker in that passage. **Undo** restores it.
 
-**+ Save** adds the full passage to **Saved passages**. Choose **Bookmark** in Bible reader to keep an individual verse in **Bookmarks**. Your word marker, saved passages, verse colors, notes and bookmarks are separate.
+Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. In either view, **Saved** lets you filter passages, bookmarks, highlights and notes. Choose **Open** to read the verse in Bible reader. **Remove** deletes just that item. You can choose **Undo** to put it back.
 
 ## Open the browser edition
 
@@ -102,9 +102,9 @@ Notes, colors and bookmarks belong to a reference across versions. The Windows a
 
 Open **Study → Backup → Save study file** before moving to another device or clearing browser data. In the other copy, choose **Merge a study file**. Keep the JSON file private.
 
-- The file includes notes, bookmarks, highlights, verses read in each chapter and your place in Meet Jesus. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
-- Older study files still work. They add study entries and leave reading progress alone.
-- Your gold word marker, saved passages, scroll position, history and reminder settings stay on the device.
+- The file includes saved passages, notes, bookmarks, highlights, verses read in each chapter and your place in Meet Jesus. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
+- Older study files still work. They add only what they contain and leave your other entries alone.
+- Your gold word marker, scroll position, history and reminder settings stay on the device.
 
 The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links, updating WebView2 or choosing a network speech voice can contact external services.
 

@@ -1,7 +1,7 @@
 'use strict'
 ;(()=>{
 const $=id=>document.getElementById(id),dialog=$('dialog'),page=$('page'),body=document.body
-const {label,valid,reference,parse,colors,cleanMarks,adjacent,fold}=Selah
+const {label,valid,reference,parse,colors,adjacent,fold}=Selah
 const P=SelahPlan, progress=Selah.progress, plan=progress.plan
 const directLink = valid(location.hash.slice(1).replaceAll('-',':'))
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -18,7 +18,8 @@ function write(k,value){
   catch{stored=false;say('Browser storage full or unavailable. Export your notes.')}
 }
 const historyRows=read('recent',[])
-let marks=cleanMarks(read('marks',{})),recent=Array.isArray(historyRows)?historyRows.filter(valid).slice(0,50):[]
+const collection=Selah.collection
+let marks=collection.marks,recent=Array.isArray(historyRows)?historyRows.filter(valid).slice(0,50):[]
 let size=Math.min(26,Math.max(14,Number(read('size',17))||17)),alpha=!!read('alpha',false)
 const hash=()=>location.hash.slice(1).replaceAll('-',':')
 let [book,ch,v=1]=parse([hash(),read('location',''),'43:1:1'].find(valid))
@@ -61,7 +62,7 @@ function readingControls(){
     $('nextUnread').textContent=next?'Next: '+label(next)+' →':'All read'
     $('nextUnread').title=next?'Next unread verse · '+label(next):'Every chapter is read'
   }
-  $('saveRange').textContent=Selah.passages?.has(readingRange())?'✓ Saved':'+ Save'
+  $('saveRange').textContent=collection.has(readingRange())?'✓ Saved':'+ Save'
 }
 function stepReading(delta){
   const [,,start,end]=readingRange()
@@ -82,7 +83,7 @@ $('readingUnit').onchange=e=>{
   renderPage()
 }
 $('saveRange').onclick=()=>{
-  Selah.passages.toggle(readingRange())
+  collection.toggle(readingRange())
 }
 
 $('markRead').onclick=()=>{
@@ -255,25 +256,25 @@ function toggleStudy(show){
   if(show)study()
 }
 function change(prop,value){
-  const obj=active()
-  if(value)obj[prop]=value;else delete obj[prop]
-  if(Object.keys(obj).length)marks[key()]=obj;else delete marks[key()]
-  write('marks',marks)
-  if(prop!=='note'){renderPage(false);status()}
+  return collection.setMark(key(),prop,value)
 }
 $('note').oninput=e=>{
   const s=e.target.value
   change('note',s.trim()?s:'')
-  const symbol=page.querySelector('.chosen em')
-  if(symbol)symbol.textContent=(active().bookmark?'*':'')+(active().note?'⁺':'')
-  $('saved').textContent=stored?(s.trim()?'Saved':''):'Unsaved'
 }
-window.addEventListener('storage',e=>{
-  if(e.key==='selah-terminal.marks'){
-    marks=cleanMarks(read('marks',{}))
+document.addEventListener('selah-saved',e=>{
+  marks=collection.marks
+  if(body.classList.contains('on-break'))return
+  if(e.detail==='note'){
+    const symbol=page.querySelector('.chosen em')
+    if(symbol)symbol.textContent=(active().bookmark?'*':'')+(active().note?'⁺':'')
+    $('saved').textContent=collection.temporary?'Unsaved':active().note?'Saved':''
+  }else if(e.detail==='passages')readingControls()
+  else {
     if(document.activeElement!==$('note'))study()
     renderPage(false);status()
   }
+  if(collection.temporary)say('Storage unavailable. Saved items are temporary.')
 })
 function close(){
   matches=[]
@@ -450,16 +451,15 @@ function searchPage(n){
   $('content').scrollTop=0
 }
 
-function savedList(type){
-  const [title,prop]={saved:['Bookmarks','bookmark'],colors:['Highlights','highlight'],notes:['Notes','note'],history:['History','']}[type]
-  const entries=prop?Object.keys(marks).filter(id=>marks[id][prop]).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):recent
-  modal(type,title+' · '+entries.length,`<div class="pair">${button('saved','Bookmarks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
+function historyList(){
+  const entries=recent
+  modal('history','History · '+entries.length,`<div class="pair">${button('saved','Bookmarks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
   const paint=()=>{
     popupIndex=-1
     const term=fold($('filter').value.trim())
     $('items').innerHTML=entries.filter(id=>fold(label(id)+' '+(marks[id]?.note||'')+' '+(marks[id]?.highlight||'')).includes(term)).map(id=>{
       const m=marks[id]||{}
-      return button(type==='notes'?'openNote':'go',`<b>${label(id)}</b>${esc(m.note||m.highlight||'')}`,id,'result',`data-color="${m.highlight||''}"`)
+      return button('go',`<b>${label(id)}</b>${esc(m.note||m.highlight||'')}`,id,'result',`data-color="${m.highlight||''}"`)
     }).join('')||'<p>No matching entries.</p>'
   }
   $('filter').oninput=paint;paint()
@@ -508,7 +508,7 @@ function audio(){
 }
 
 function backup(){
-  modal('backup','Study backup','<p>Save your notes, bookmarks, highlights, verses read and place in Meet Jesus. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
+  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in Meet Jesus. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
 }
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
@@ -516,15 +516,12 @@ $('file').onchange=async e=>{
   try{
     if(file.size>9000000)throw Error()
     const raw=JSON.parse(await file.text())
-    const merged=P.mergeBackup(raw,marks,plan)
-    write('marks',merged.marks)
-    if(!stored)return
-    marks=merged.marks
-    Object.assign(plan,merged.plan)
+    const merged=await collection.merge(raw,plan)
+    Object.assign(plan,merged)
     lastRead=null
-    const saved=progress.save()
+    const saved=progress.save()&&!collection.temporary
     close();books();study();status();renderPage(false)
-    say(saved?'Study file merged':'Study entries saved. Reading progress is temporary.')
+    say(saved?'Study file merged':'Storage unavailable. Keep your backup file.')
   }catch{say('Choose a valid Selah study backup.')}
 }
 function credits(){
@@ -569,14 +566,14 @@ const handlers={
   sort:()=>{alpha=!alpha;write('alpha',alpha);books();say(alpha?'Alphabetical order':'Bible order')},
   focus:()=>{body.classList.toggle('zen');body.classList.remove('showStudy');focus('text')},
   study:()=>toggleStudy(),note:openNote,openNote:id=>{go(id);openNote()},
-  saved:()=>savedList('saved'),history:()=>savedList('history'),colors:()=>savedList('colors'),notes:()=>savedList('notes'),
-  mark:()=>{change('bookmark',!active().bookmark);say((active().bookmark?'Marked ':'Unmarked ')+label(key()))},
-  color:palette,paint:id=>{close();change('highlight',id);say(id?id+' · '+label(key()):'Highlight removed')},
+  saved:()=>collection.open('bookmarks'),history:historyList,colors:()=>collection.open('highlights'),notes:()=>collection.open('notes'),
+  mark:async()=>{await change('bookmark',!active().bookmark);say((active().bookmark?'Marked ':'Unmarked ')+label(key()))},
+  color:palette,paint:async id=>{close();await change('highlight',id);say(id?id+' · '+label(key()):'Highlight removed')},
   search:()=>searchBox(),local:()=>searchBox(true),global:()=>searchBox(),find:q=>searchBox(false,q),results:id=>searchPage(+id),
   copyShare:()=>copyText($('shareText').value),smaller:()=>resize(-1),larger:()=>resize(1),
   import:()=>$('file').click(),export:()=>{
     const link=document.createElement('a')
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(P.backup(marks,plan),null,2)],{type:'application/json'}))
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(P.backup(marks,plan,collection.passages),null,2)],{type:'application/json'}))
     link.download='Selah-study.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
   }
 }

@@ -55,7 +55,7 @@ module.exports = async source => {
     for(let i=0;i<5 && !await page.locator('#dialog [data-cmd=notes]:focus').count();i++)await key('Shift+Tab')
     assert.ok(await page.locator('#dialog [data-cmd=notes]:focus').count())
     await key('Enter')
-    check(await page.locator('#dialog[open][data-kind=notes]').count()===1,'Enter on Notes')
+    check(await page.locator('#dialog[open][data-kind=saved] [data-tab=notes][aria-pressed=true]').count()===1,'Enter on Notes')
     if(await page.locator('#dialog[open]').count())await key('Escape')
     await key('H')
     await page.waitForSelector('#filter')

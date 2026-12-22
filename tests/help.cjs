@@ -121,6 +121,12 @@ module.exports = async source => {
     for (const topic of ['reader','translation','goto','search','history','compare','note','backup']) {
       assert.ok(await help.locator('[data-help-action="'+topic+'"]').isVisible(),topic+' action')
     }
+    for (const topic of ['save','saved','bookmark']) {
+      assert.match(await help.locator('[data-topic="'+topic+'"]').innerText(),/\bSaved\b/)
+    }
+    const backup=await help.locator('[data-topic=backup]').innerText()
+    assert.match(backup,/passages/i)
+    assert.doesNotMatch(backup,/aren’t in it yet/)
     assert.match(await help.innerText(),/Ctrl\s*\+?\s*F/i)
     assert.match(await help.innerText(),/Show the \(\?\) buttons and explain things when I point at them/)
     await page.fill('#helpFilter','living water')

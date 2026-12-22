@@ -20,6 +20,7 @@
 <script defer src="plan.js"></script>
 <script defer src="progress.js"></script>
 <script defer src="place.js"></script>
+<script defer src="saved.js"></script>
 <script defer src="terminal.js"></script>
 <script defer src="breaks.js"></script>
 <script defer src="help.js"></script>
@@ -37,7 +38,7 @@
   <div class="utilities">
     <button id="openHelp" data-cmd="help" aria-haspopup="dialog">Help</button>
     <button id="readerReminders" aria-haspopup="dialog">Reminders</button>
-    <button id="revisit"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h10v14l-5-3-5 3z"/></svg>Saved<span class="wide"> passages</span> <small id="keptCount"></small></button>
+    <button id="revisit"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h10v14l-5-3-5 3z"/></svg>Saved <small id="keptCount"></small></button>
   </div>
 </div>
 <div id="breaks">
@@ -113,7 +114,7 @@
       <p>Mark as read saves the verses you finished in either view. Undo keeps any verses you had already read. Study → Backup saves your reading progress, notes, bookmarks and highlights.</p>
       <h3>Bible reader</h3>
       <p>Bible reader is inspired by <a href="https://github.com/codysechelski/bible-tui" target="_blank" rel="noopener noreferrer">bible-tui</a> by Cody Sechelski.</p>
-      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. KJV is the default. Try BSB for contemporary English, or compare editions in the Bible reader. Use “Save” to collect passages to pray over and revisit.</p>
+      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. KJV is the default. Try BSB for contemporary English, or compare editions in the Bible reader. Use “+ Save” to collect passages to pray over and revisit.</p>
       <h3>Further reading on 1 Peter</h3><p>Compare the <a href="https://www.usccb.org/sites/default/files/flipbooks/catechism/167/" target="_blank" rel="noopener noreferrer">Catechism, paragraphs 632–635</a>, <a href="https://learn.ligonier.org/devotionals/spirits-prison" target="_blank" rel="noopener noreferrer">Ligonier’s study on the spirits in prison</a> and <a href="https://www.thegospelcoalition.org/themelios/article/the-hopelessness-of-the-unevangelized/" target="_blank" rel="noopener noreferrer">Themelios, sections 3.1.9–10</a>. Selah’s commentary and prayers are separate from the Bible text.</p>
       <h3>Windows controls</h3><p>Switch to Selah with Alt+Tab. Right-click its system tray icon to enable Ctrl+Alt+S for this session. Optional desktop reminders can appear over other apps. Closing the program stops notifications.</p>
       <p>Open Bible reader → Sources for edition and commentary credits.</p>
@@ -127,7 +128,6 @@
   <button data-cmd="goto" class="jump"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
   <nav>
     <button data-cmd="search"><kbd>/</kbd> Search</button>
-    <button data-cmd="saved"><kbd>M</kbd> Bookmarks</button>
     <button data-cmd="history"><kbd>H</kbd> History</button>
     <button data-cmd="study"><kbd>u</kbd> Study</button>
   </nav>
