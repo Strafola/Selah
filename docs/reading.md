@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.12/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.13/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -118,7 +118,6 @@ In **Bible reader**, open **Help → Keyboard mode** to show the shortcut button
 | See the selected verse in modern English | Hold e |
 | Open or hide Study | u |
 | Read commentary and switch authors | r or **Read more** |
-| Follow a cross-reference | 1 through 6 |
 | List bookmarks, highlights or notes | Shift+M, Shift+C or Shift+I |
 | Show recent passages | Shift+H |
 | Share a passage or copy the primary verse | s / yy |

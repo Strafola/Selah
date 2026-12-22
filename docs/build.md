@@ -34,7 +34,7 @@ npm run build
 npm run standalone
 ```
 
-To rebuild offline, place `akjv.txt`, `asv.txt`, `erv.txt` and the original Bible archives in `raw/` and commentary archives in `zips/` with their original filenames, then omit both `--download` flags. The converters use the Python standard library. The resulting JSON is indexed by canonical book, chapter and verse numbers. See `SOURCES.txt` for module filenames, rights references, formatting changes and cross-reference attribution.
+To rebuild offline, place `akjv.txt`, `asv.txt`, `erv.txt` and the original Bible archives in `raw/` and commentary archives in `zips/` with their original filenames, then omit both `--download` flags. The converters use the Python standard library. The resulting JSON is indexed by canonical book, chapter and verse numbers. See `SOURCES.txt` for module filenames, rights references and formatting changes.
 
 ## Offline speech on Windows
 
