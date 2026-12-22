@@ -144,8 +144,16 @@ We indexed book, chapter and verse from 1 in the conventional 66-book order, and
 
 The reference index contains only numerical source and destination IDs.
 
-The UI and workflows are an original implementation inspired by the user-selected projects.
+Bible reader is inspired by bible-tui by Cody Sechelski.
+Copyright (c) 2026 Cody Sechelski
 https://github.com/codysechelski/bible-tui
+https://github.com/codysechelski/bible-tui/blob/main/CONTRIBUTING.md
+The book and chapter panes, keyboard navigation, reference shortcuts,
+parallel verses and shared highlights and bookmarks follow Cody’s design.
+Selah implements these features in JavaScript, HTML and CSS. The upstream
+MIT notice is included in app/bible-tui-LICENSE.txt and the offline reader.
+
+Other sources of inspiration
 https://github.com/eliranwong/UniqueBible
 https://github.com/metaxy/openBibleViewer
 https://www.theword.net/

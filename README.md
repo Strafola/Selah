@@ -1,5 +1,11 @@
 # Selah
 
+> **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).**
+>
+> Thank you, Cody, for the book, chapter and verse layout, keyboard navigation, reference shortcuts and side-by-side comparison that shaped Selah’s reader. Your design also guided how bookmarks and highlights follow a verse across translations. All bible-tui code used or adapted in Selah is credited to Cody under the MIT license.
+>
+> **bible-tui © 2026 Cody Sechelski** · [Full MIT license](app/bible-tui-LICENSE.txt) · [Original project](https://github.com/codysechelski/bible-tui) · [Contributing to bible-tui](https://github.com/codysechelski/bible-tui/blob/main/CONTRIBUTING.md)
+
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
 ## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.7/Selah.exe)
@@ -50,8 +56,6 @@ If a verse is hard to follow, hold its number to see it in modern English. In **
 Your progress and notes stay on your device. To save a copy of your reading progress, passages, notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
 
 ## Open source
-
-Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by Cody Sechelski.
 
 [MIT license](LICENSE) · [Bible and commentary sources](SOURCES.txt) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt) · [Font license](app/OFL.txt)
 
