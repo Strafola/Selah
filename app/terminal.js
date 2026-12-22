@@ -36,7 +36,7 @@ const lookup=(items,id)=>items.find(m=>m.id===id)
 let version=lookup(VERSIONS,read('version','KJV'))?.id||'KJV'
 let author=lookup(AUTHORS,read('author',''))?.id||AUTHORS[0].id
 let second='',bible=null,parallel=null,commentary=null,commentError='',rows=[],requestNumber=0,commentRequest=0
-let query='',lastFind='',scope='all',matches=[],busy=false,notice='',playing=false
+let query='',lastFind='',matches=[],busy=false,notice='',playing=false
 const key=()=>[book,ch,v].join(':'), chapter=()=>book+':'+ch, active=()=>marks[key()]||{}
 const numbers=()=>rows.length?rows.map(r=>r.n):Array.from({length:Selah.length(book,ch)},(_,i)=>i+1)
 const line=()=>rows[v-1]?.text||''
@@ -458,25 +458,65 @@ function chapterFind(delta=1,include=false){
 }
 function searchBox(local=false,prefill=''){
   if(!bible)return say('Open a Bible version to search')
-  const scopes=[['all','All books'],['ot','Old Testament'],['nt','New Testament'],[String(book),BOOKS[book-1]],['here',label(chapter())]]
+  const bookOptions=(from,to)=>BOOKS.slice(from,to).map((name,i)=>`<option value="${from+i+1}">${esc(name)}</option>`).join('')
   modal('search','Search '+version,
-    `<form id="findForm"><input id="q" maxlength="200" required autocomplete="off" aria-label="Search ${version}" value="${esc(prefill||query)}" placeholder="Reference, words or &quot;exact phrase&quot;">
-    <div class="pair"><select id="scope" aria-label="Search in">${scopes.map(([id,name])=>'<option value="'+id+'">'+esc(name)+'</option>').join('')}</select><button type="submit" class="primary">Search ${version}</button></div></form><div id="results"></div>`,'q')
-  $('scope').value=local?'here':'all'
-  $('q').select()
-  $('findForm').onsubmit=e=>{
-    e.preventDefault();query=$('q').value.trim()
+    `<form id="findForm">
+      <input id="q" maxlength="200" required autocomplete="off" aria-label="Search ${version}" value="${esc(prefill||query)}" placeholder="Reference, words or &quot;exact phrase&quot;">
+      <label>Search in
+        <select id="scope">
+          <option value="all">All books</option>
+          <option value="ot">Old Testament</option>
+          <option value="nt">New Testament</option>
+          <option value="here">This chapter · ${esc(label(chapter()))}</option>
+          <optgroup label="Old Testament books">${bookOptions(0,39)}</optgroup>
+          <optgroup label="New Testament books">${bookOptions(39)}</optgroup>
+        </select>
+      </label>
+      <label hidden>Chapter<select id="searchChapter"></select></label>
+      <button type="submit" class="primary">Search ${version}</button>
+    </form><div id="results" role="region" aria-label="Search results"></div>`,'q')
+  const form=$('findForm'), input=$('q'), scope=$('scope'), chapterChoice=$('searchChapter'), results=$('results')
+  scope.value=local?'here':'all'
+  input.select()
+  const clearResults=()=>{
+    matches=[]
+    results.replaceChildren()
+  }
+  scope.onchange=()=>{
+    clearResults()
+    const chapters=COUNTS[Number(scope.value)-1]
+    chapterChoice.parentElement.hidden=!chapters
+    chapterChoice.innerHTML=chapters?'<option value="0">All chapters</option>'+
+      chapters.map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join(''):''
+  }
+  input.oninput=chapterChoice.onchange=clearResults
+  input.onkeydown=e=>{
+    const first=results.querySelector('.result')
+    if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
+  }
+  results.onkeydown=e=>{
+    if(!e.target.matches('.result') || !['ArrowDown','ArrowUp'].includes(e.key))return
+    e.preventDefault()
+    const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling
+    if(next?.matches('.result'))next.focus()
+    else if(e.key==='ArrowUp')input.focus()
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();query=input.value.trim()
     if(!query)return
-    const direct=reference(query,book)
+    const direct=reference(query,Number(scope.value)||book)
     if(direct)return go(direct)
-    scope=$('scope').value
-    if(scope==='here'){lastFind=query;close();chapterFind(1,true);return}
-    matches=Selah.search(bible,query,scope)
+    if(scope.value==='here'){
+      lastFind=query
+      if(local){close();chapterFind(1,true);return}
+      matches=Selah.search(bible,query,book,ch)
+    }else matches=Selah.search(bible,query,scope.value,Number(chapterChoice.value))
     searchPage(1)
   }
-  if(prefill)$('findForm').requestSubmit()
+  if(prefill)form.requestSubmit()
 }
 function searchPage(n){
+  const paging=$('results').contains(document.activeElement)
   const size=30,total=Math.max(1,Math.ceil(matches.length/size)),pattern=Selah.matcher(query)
   const pager='<div class="pair">'+(n>1?button('results','Previous',n-1):'')+
     '<span>'+matches.length.toLocaleString('en')+(matches.length===1?' verse · ':' verses · ')+n+' / '+total+'</span>'+(n<total?button('results','Next',n+1):'')+'</div>'
@@ -487,8 +527,9 @@ function searchPage(n){
     }
     return button('go','<b>'+label(id)+' · '+version+'</b>'+body+esc(text.slice(start)),id,'result')
   }).join('')
-  $('results').innerHTML=matches.length?pager+hits+(total>1?pager:''):'<p>No matching verses in this selection.</p>'
+  $('results').innerHTML=matches.length?pager+hits+(total>1?pager:''):'<p role="status">No matching verses in this selection.</p>'
   $('content').scrollTop=0
+  if(paging)$('results').querySelector('.result')?.focus()
 }
 
 function historyList(){

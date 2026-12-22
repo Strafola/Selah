@@ -75,13 +75,16 @@
       spans:txt=>!parts.length?[]:[...fold(txt).matchAll(new RegExp(parts.join('|'),'giu'))].map(m=>[m.index,m[0].length])
     }
   }
-  function search(data,query,scope='all') {
+  function search(data,query,scope='all',chapterNumber=0) {
     const matches=[], pattern=matcher(query)
     data.forEach((book,b)=>{
       if(scope==='ot'&&b>=39||scope==='nt'&&b<39||Number(scope)>0&&b+1!==Number(scope))return
-      book.forEach((chapter,c)=>chapter.forEach((text,v)=>{
-        if(pattern.test(text))matches.push({id:[b+1,c+1,v+1].join(':'),text})
-      }))
+      book.forEach((chapter,c)=>{
+        if(chapterNumber && c+1!==chapterNumber)return
+        chapter.forEach((text,v)=>{
+          if(pattern.test(text))matches.push({id:[b+1,c+1,v+1].join(':'),text})
+        })
+      })
     })
     return matches
   }

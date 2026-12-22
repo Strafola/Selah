@@ -527,3 +527,23 @@ button.paperNote:is(:hover,[aria-expanded=true]):not(:disabled){color:var(--pape
   #promisesPaper th{font-size:13px}
   #promisesPaper bdi{font-size:18px}
 }
+
+/* Keep the scope, chapter and search action aligned at any window size. */
+#findForm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 10px;align-items:end;padding:3px 1px}
+#findForm #q{grid-column:1/-1;margin:0;background:var(--panel)}
+#findForm label{display:grid;gap:5px;min-width:0;margin:0;color:var(--dim);font-size:14px}
+#findForm select,#findForm button{height:38px;margin:0;padding:0 11px;cursor:pointer;font-size:15px}
+#findForm select{appearance:auto;width:100%;min-width:0;border:1px solid var(--line);border-radius:0;
+  font-family:var(--sans);color:var(--fg);background:var(--panel)}
+#findForm :is(optgroup,option){color:var(--fg);background:var(--panel)}
+#findForm optgroup{font-weight:600}
+#findForm button{grid-column:3;justify-content:center;white-space:nowrap}
+#findForm :is(input,select,button):focus-visible,#results button:focus-visible{outline:2px solid var(--active);outline-offset:1px}
+#results .result{line-height:1.5}
+@media(max-width:540px){
+  #findForm{grid-template-columns:minmax(0,1fr) auto}
+  #findForm button{grid-column:1/-1}
+}
+@media(max-width:370px){
+  #findForm{grid-template-columns:minmax(0,1fr)}
+}
