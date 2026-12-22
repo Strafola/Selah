@@ -130,6 +130,9 @@ body:not(.on-break) header{padding-block:9px 13px}
 #timerLight{margin-left:auto;letter-spacing:0;font-weight:500}
 #reminders:not([data-mode=off]) #timerLight{color:var(--accent)}
 #breaks .check{margin:13px 0;font-size:14px;color:var(--muted);gap:7px}
+#chimeRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0}
+#breaks #chimeRow .check{margin:0;cursor:pointer}
+#breaks #previewChime{margin:0;color:var(--accent);font:600 14px var(--sans);padding:3px}
 #breaks input[type=checkbox]{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--accent)}
 #breaks .timerBtn,#breaks .startBtn{border:1px solid #5e6c8a;color:var(--accent);font-size:14px;padding:8px 9px;flex:1}
 #breaks .startBtn{display:block;width:100%;margin-top:12px;background:#2a334c}

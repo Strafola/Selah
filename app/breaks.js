@@ -491,9 +491,54 @@
   document.addEventListener('selah-read', () => timerAction('done'))
 
   // No game detection. Only an explicit opt-in can produce an OS notification.
-  let clock = get(timerKey)||{}, seconds = -1, timerMode = '', alerted = 0, away = false
+  let clock = get(timerKey)||{}, seconds = -1, timerMode = '', away = false
   let notify = get('selah.breaks.notify') === true
   if (!Number.isFinite(clock.due) && !Number.isFinite(clock.paused)) clock = {}
+  $('alert').parentElement.hidden = !(native || window.Notification)
+  $('alert').checked = notify
+
+  // Leave existing silent timers quiet. New timers show the choice before starting.
+  const chimeKey = 'selah.breaks.chime', chime = $('chime')
+  chime.checked = get(chimeKey) ?? !(clock.due || clock.paused)
+  $('chimeRow').hidden = !window.AudioContext
+  let audio
+  function closeAudio() {
+    audio?.close().catch(()=>{})
+    audio = null
+  }
+  async function sound(play) {
+    if (!window.AudioContext) return
+    try {
+      const requested = Date.now()
+      const context = audio ??= new AudioContext()
+      if (context.state !== 'running') await context.resume()
+      // A blocked browser can resume much later on an unrelated click.
+      if (!play || audio !== context || Date.now()-requested > 1500) return
+      const now = audio.currentTime
+      // A soft fifth, with rounded attacks and overlapping tails.
+      for (const [hz,delay,volume] of [[392,0,.055],[587.33,.2,.043]]) {
+        const tone = audio.createOscillator(), envelope = audio.createGain()
+        const start = now+delay
+        tone.frequency.value = hz
+        envelope.gain.setValueAtTime(0,start)
+        envelope.gain.linearRampToValueAtTime(volume,start+.025)
+        envelope.gain.exponentialRampToValueAtTime(.0001,start+1)
+        envelope.gain.linearRampToValueAtTime(0,start+1.02)
+        tone.connect(envelope).connect(audio.destination)
+        if (delay) tone.onended = () => {
+          if (seconds <= 0 && audio === context) closeAudio()
+        }
+        tone.start(start)
+        tone.stop(start+1.02)
+      }
+    } catch { /* The timer and visual reminder still work without audio. */ }
+  }
+  $('previewChime').onclick = () => sound(true)
+  chime.onchange = () => {
+    put(chimeKey,chime.checked)
+    if (!chime.checked) closeAudio()
+    else if (seconds > 0) sound(false)
+  }
   function displayTimer(value) {
     seconds = value
     const mode = value === -2 ? 'paused' : value === -1 ? 'off' : value ? 'running' : 'due'
@@ -506,24 +551,26 @@
     timerMode = mode
     $('reminders').dataset.mode = mode
     $('timerLight').textContent = ({off:'Off',running:'On',paused:'Paused',due:'Due'})[mode]
+    $('timerSetup').hidden = mode !== 'off'
+    if (mode === 'off') $('minutes').value = plan.interval
     const action = (cmd, name, css='timerBtn') => button(cmd,name,css)
     $('timerControls').innerHTML = mode === 'off'
-      ? '<label for="minutes">Every <input id="minutes" type="number" inputmode="numeric" min="1" max="240" step="1" value="'+plan.interval+'" required> min</label>'+
-        (native || window.Notification ? '<label class="check"><input id="alert" type="checkbox" '+(notify?'checked':'')+'> Show a desktop alert</label>' : '')+
-        action('start','Turn on reminders','startBtn')
+      ? action('start','Turn on reminders','startBtn')
       : '<div class="timerActions">'+(mode === 'due' ? action('snooze','Snooze 5 min') : mode === 'paused' ? action('resume','Resume') : action('pause','Pause'))+action('stop','Turn off')+'</div>'
     $('timerHelp').hidden = mode === 'off'
     $('timerHelp').textContent = mode === 'due' ? 'Read when you’re ready. Mark as read to restart the timer.' :
       mode === 'paused' ? 'Resume when you’re ready.' :
-      mode === 'running' ? 'Every '+plan.interval+' min. '+(notify && (native || window.Notification?.permission === 'granted') ? 'Desktop notifications on.' : 'Quiet mode. Reminders stay here.') :
+      mode === 'running' ? 'Every '+plan.interval+' min. '+(notify && (native || window.Notification?.permission === 'granted') ? 'Desktop alerts on.' : 'Desktop alerts off.') :
       ''
     title()
   }
   function tick() {
     const value = P.clock(clock,'status',Date.now())
+    const wasRunning = seconds > 0
     displayTimer(value)
-    if (value === 0 && alerted !== clock.due) {
-      alerted = clock.due
+    if (value === 0 && wasRunning && get('selah.breaks.alerted') !== clock.due) {
+      put('selah.breaks.alerted',clock.due)
+      if (chime.checked) sound(true)
       if (inStudy() && readingDone && !document.hasFocus()) paintPassage()
       if (!notify || document.hasFocus()) return
       if (native) window.chrome.webview.postMessage('remind')
@@ -542,6 +589,7 @@
       plan.interval = P.minutes(Number(field.value))
       notify = !!$('alert')?.checked
       put('selah.breaks.notify',notify)
+      put(chimeKey,chime.checked)
       storePlan()
       if (notify && !native && window.Notification?.permission === 'default') {
         try { Notification.requestPermission().then(()=>{ timerMode = ''; tick() }).catch(()=>{}) } catch {}
@@ -549,6 +597,9 @@
     }
     if (native && seconds === 0) window.chrome.webview.postMessage('cancel')
     clock = P.clock(clock,action,Date.now(),plan.interval)
+    // Start Web Audio during the user's gesture, before the window loses focus.
+    if (chime.checked && clock.due > Date.now()) sound(false)
+    else if (!clock.due) closeAudio()
     put(timerKey,clock)
     tick()
   }
@@ -556,14 +607,15 @@
     const action = event.target.closest('[data-break]')?.dataset.break
     if (action) timerAction(action)
   }
-  $('timerControls').onkeydown = e => {
-    if (e.target.id === 'minutes' && e.key === 'Enter') timerAction('start')
+  $('minutes').onkeydown = e => {
+    if (e.key === 'Enter') timerAction('start')
   }
   document.addEventListener('selah-progress', () => {
     if (seconds === -1) timerMode = ''
     if (inStudy()) paintPassage()
   })
   window.addEventListener('storage', e => {
+    if (e.key === chimeKey) chime.checked = get(chimeKey) === true
     if (e.key === timerKey) { clock = get(timerKey)||{}; tick() }
   })
   function returnToReader() {

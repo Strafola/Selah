@@ -34,7 +34,7 @@ const run=async (browser,edition)=>{
  await page.waitForSelector('#scripture sup')
  assert.equal(await page.inputValue('#breakVersion'),'AKJV')
  if(edition==='app/index.html'){
-   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf'],['search','fades']]){
+   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf'],['search','fades','reminders']]){
      await Promise.all(group.map(name=>require('./'+name+'.cjs')(page)))
    }
  }

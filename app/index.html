@@ -94,6 +94,14 @@
       <section id="reminders">
         <h2>Reading reminders <span id="timerLight"></span></h2>
         <div id="ticker" role="timer" aria-label="Time remaining"></div>
+        <div id="timerSetup">
+          <label for="minutes">Every <input id="minutes" type="number" inputmode="numeric" min="1" max="240" step="1" required> min</label>
+          <label class="check"><input id="alert" type="checkbox"> Show a desktop alert</label>
+        </div>
+        <div id="chimeRow">
+          <label class="check"><input id="chime" type="checkbox"> Play a soft chime</label>
+          <button id="previewChime" aria-label="Preview chime">Preview</button>
+        </div>
         <div id="timerControls"></div>
         <p id="timerHelp"></p>
       </section>

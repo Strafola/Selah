@@ -14,7 +14,7 @@
       ["save", "+ Save", "", "Keeps the whole passage in Saved. Choose Passages to see it again. To keep one verse, click Bookmark in Bible reader."],
       ["saved", "Saved", "", "Find passages, bookmarks, highlights and notes in one list. Choose a tab or type in the filter. Open takes you to the verse. If you remove something by mistake, click Undo."],
       ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. The [ and ] keys move to the next bit."],
-      ["reminders", "Reading reminders", "", "Pick a number of minutes and Selah will tell you when it’s time to read. It just changes the window’s title, so it won’t interrupt a game. Check the desktop alert box if you want a pop-up too. That one can show over other apps."],
+      ["reminders", "Reading reminders", "", "Choose how often to be reminded. Selah changes the window title when it’s time to read. You can also play a soft chime or show a desktop alert. Choose Preview to hear the chime."],
     ]],
     ['Find something', [
       ["goto", "Go to a verse", "Ctrl+G", "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
