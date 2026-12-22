@@ -350,12 +350,15 @@ document.addEventListener('selah-saved',e=>{
   if(body.classList.contains('on-break'))return
   if(e.detail==='note'){
     const symbol=page.querySelector('.chosen em')
-    if(symbol)symbol.textContent=(active().bookmark?'*':'')+(active().note?'⁺':'')
+    if(symbol)symbol.textContent=verseSymbols(active())
     $('saved').textContent=collection.temporary?'Unsaved':active().note?'Saved':''
-  }else if(e.detail==='highlight'){
-    // Repainting the chapter would scroll back to the selected verse.
+  }else if(e.detail==='highlight'||e.detail==='bookmark'){
+    // Keep the verse under the pointer, even if the selection is offscreen.
     for(const el of page.querySelectorAll('.line')){
-      const color=marks[chapter()+':'+el.dataset.id]?.highlight||''
+      const mark=marks[chapter()+':'+el.dataset.id]||{}
+      const color=mark.highlight||''
+      const symbol=el.querySelector('em'),text=verseSymbols(mark)
+      if(symbol.textContent!==text)symbol.textContent=text
       if(el.dataset.color!==color){
         el.dataset.color=color
         el.nextElementSibling.setAttribute('aria-pressed',String(!!color))
@@ -443,10 +446,13 @@ function choose(n,fromVoice=false){
 function phrase(str,id,n){
   return str?Selah.place.verse(str,id,chapter()+':'+n):'<span class="missing">No separate verse in '+esc(id)+'</span>'
 }
+function verseSymbols(mark){
+  return (mark.bookmark?'*':'')+(mark.note?'⁺':'')
+}
 function renderPage(reposition=true){
   hidePicker()
   lastHighlight=''
-  pointerVerse=false
+  if(reposition)pointerVerse=false
   readingControls()
   const [,,start,end]=readingRange()
   if(!playing && !busy && !body.classList.contains('on-break')){
@@ -463,7 +469,7 @@ function renderPage(reposition=true){
   else page.innerHTML=rows.slice(start-1,Math.max(end,v)).map(r=>{
     const mark=marks[chapter()+':'+r.n]||{}
     const col=(str,id)=>`<span class="phrase"><small>${esc(id)}</small>${phrase(str,id,r.n)}</span>`
-    const lineButton=button('select',`<span class="n"${version==='BSB'?'':' data-modern="'+chapter()+':'+r.n+'"'}>${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${mark.bookmark?'*':''}${mark.note?'⁺':''}</em>`,
+    const lineButton=button('select',`<span class="n"${version==='BSB'?'':' data-modern="'+chapter()+':'+r.n+'"'}>${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${verseSymbols(mark)}</em>`,
       r.n,'line'+(r.n===v?' chosen':''),`data-color="${mark.highlight||''}" aria-pressed="${r.n===v}"`)
     const name='Highlight '+label(chapter()+':'+r.n)
     const tool=button('color',penIcon,r.n,'versePen',`aria-label="${name}" aria-pressed="${!!mark.highlight}" title="${name}"`)
@@ -624,12 +630,17 @@ function showPen(){
 }
 showPen()
 page.addEventListener('pointermove',()=>{pointerVerse=true})
+page.addEventListener('wheel',()=>{pointerVerse=true},{passive:true})
 page.addEventListener('pointerleave',()=>{pointerVerse=false})
 page.addEventListener('focusin',()=>{pointerVerse=false})
 function highlightTarget(){
   const line=(pointerVerse&&page.querySelector('.verseRow:hover .line'))||
-    page.querySelector('.verseRow:focus-within .line')||page.querySelector('.chosen')
-  return line&&chapter()+':'+line.dataset.id
+    page.querySelector('.verseRow:focus-within .line')
+  if(line)return chapter()+':'+line.dataset.id
+  // The picker returns focus to its button, not to the verse it just colored.
+  if(!picker.hidden)return picker.dataset.ref
+  if(document.activeElement===colorBtn&&lastHighlight)return lastHighlight
+  return key()
 }
 function highlight(ref,color,toggle=false){
   if(!ref||!bible||busy||notice)return
@@ -928,7 +939,7 @@ function keyboard(e){
       e.preventDefault()
       if(e.repeat)return
       if(digit)paint(colors[+k-1]||'')
-      else {hidePicker();highlight(picker.dataset.ref,pen,true)}
+      else {toggleHighlight();hidePicker()}
       return
     }
     if(picker.contains(e.target)&&['ArrowLeft','ArrowRight'].includes(binding)){
@@ -962,7 +973,7 @@ function keyboard(e){
     e.preventDefault()
     if(e.repeat&&['Enter','Escape','y'].includes(binding))return
     if(e.target.matches('button'))e.target.blur()
-    pointerVerse=false
+    if(binding!=='Escape'&&binding!=='y')pointerVerse=false
     if(binding==='Escape'){body.classList.remove('zen');if(small.matches)toggleStudy(false);pickBook=book;pickCh=ch;books();focus('text')}
     if(binding==='h'||binding==='ArrowLeft')movePane(-1)
     if(binding==='l'||binding==='ArrowRight')movePane(1)
