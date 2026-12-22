@@ -21,6 +21,8 @@
   const show = text => { $('notice').textContent = text }
   function drawer(which = '') {
     $('breaks').dataset.drawer = which
+    $('mobileSections').textContent = which === 'mobileSections' ? 'Close' : 'Books'
+    $('mobileTimer').textContent = which === 'mobileTimer' ? 'Close' : 'Options'
     for (const id of ['mobileTimer','mobileSections']) {
       $(id).setAttribute('aria-expanded', String(which === id))
     }
@@ -28,6 +30,8 @@
   for (const id of ['mobileTimer','mobileSections']) {
     $(id).onclick = () => drawer($('breaks').dataset.drawer === id ? '' : id)
   }
+  const narrow = matchMedia('(max-width: 950px)')
+  narrow.addEventListener('change', () => drawer())
   const keptKey = 'selah.breaks.kept'
   const isRange = row => Array.isArray(row) && row.length === 4 && row.every(Number.isInteger) &&
     row[2] > 0 && row[3] >= row[2] && row[3] <= Selah.length(row[0],row[1])
@@ -42,7 +46,7 @@
     else kept.splice(index,1)
     put(keptKey,kept)
     for (const el of $('scripture').querySelectorAll('[data-saved-range]')) {
-      if (el.dataset.savedRange === range.join()) el.textContent = keptIndex(range) < 0 ? '+ Keep' : '✓ Kept'
+      if (el.dataset.savedRange === range.join()) el.textContent = keptIndex(range) < 0 ? '+ Save' : '✓ Saved'
     }
     $('keptCount').textContent = kept.length || ''
   }
@@ -62,7 +66,6 @@
     return words
   }
   function openPanel(name) {
-    drawer()
     $('learnHeading').textContent = name
     $('learnBody').replaceChildren()
     if (!$('learn').open) $('learn').showModal()
@@ -83,6 +86,43 @@
     passageText(bible,range,addText('div','',item))
     item.lastChild.className = 'passageBody'
     parent.append(item)
+  }
+  // Keep the guide's progress independent of these optional readings.
+  $('promises').onclick = $('seePromises').onclick = async () => {
+    openPanel('God’s promises')
+    const root = $('learnBody')
+    const chooseTopic = addText('select','',root)
+    chooseTopic.setAttribute('aria-label','Choose a topic')
+    const groups = [...new Set(SelahPromises.map(row => row.group))]
+    for (const group of groups) addText('option',group,chooseTopic)
+    const list = addText('div','',root)
+    try {
+      const bible = await Selah.module(edition)
+      const showTopic = () => {
+        list.replaceChildren()
+        if (chooseTopic.selectedIndex === 0) addText('p',SelahJourney[0].question,list)
+        let first = true
+        for (const {title, note, ref, group} of SelahPromises) {
+          if (group !== chooseTopic.value) continue
+          const item = addText('details','',list)
+          item.open = first
+          first = false
+          const summary = addText('summary', title, item)
+          addText('span',rangeLabel(ref)+' · '+edition,summary).className = 'reference'
+          addText('p',note,item)
+          const words = addText('div','',item)
+          words.className = 'passageBody'
+          passageText(bible,ref,words)
+          const save = addText('button','',item)
+          const label = () => { save.textContent = keptIndex(ref) < 0 ? '+ Save' : '✓ Saved' }
+          label()
+          save.onclick = () => { keepRange(ref); label() }
+        }
+        root.scrollTop = 0
+      }
+      chooseTopic.onchange = showTopic
+      showTopic()
+    } catch (err) { addText('p',err.message,list) }
   }
   $('pray').onclick = async () => {
     openPanel('Learn to pray')
@@ -106,8 +146,8 @@
     } catch (err) { addText('p',err.message) }
   }
   $('revisit').onclick = async () => {
-    openPanel('Read again')
-    if (!kept.length) return addText('p','Select “Keep” beside a passage to save it here. You can return to it for prayer or read it again in a different translation.')
+    openPanel('Saved passages')
+    if (!kept.length) return addText('p','Select “Save” beside a passage to save it here. You can return to it for prayer or read it again in a different translation.')
     try {
       const bible = await Selah.module(edition)
       for (const range of kept) {
@@ -120,6 +160,7 @@
   }
   $('lesson').innerHTML = SelahJourney.map((item,i) => '<option value="'+i+'">'+(i+1)+'. '+item.title+'</option>').join('')
   $('lesson').onchange = () => {
+    rememberScroll()
     plan.scene = Number($('lesson').value)
     drawer()
     storePlan()
@@ -135,57 +176,77 @@
   let scrollTimer
   $('reading').onscroll = () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(rememberScroll,180) }
   window.addEventListener('pagehide',rememberScroll)
-  $('applySpeed').onclick = () => {
-    if (!$('speed').reportValidity()) return
-    plan.speed = Number($('speed').value)
-    $('speedDetails').open = false
+  function setSpeed(speed) {
+    rememberScroll()
+    plan.speed = speed
     storePlan()
-    drawer()
     paintPassage()
   }
-  $('journeyBtn').onclick = () => {
-    plan.guided = true
-    storePlan()
+  $('speedDetails').onsubmit = e => {
+    e.preventDefault()
+    setSpeed(Number($('speed').value))
     drawer()
-    paintPassage()
+    show('Reading speed saved.')
+  }
+  $('portion').onchange = e => {
+    if (e.target.value === 'custom') {
+      $('speedDetails').hidden = false
+      $('speed').focus()
+      $('speed').select()
+    } else setSpeed(Number(e.target.value))
   }
   function progress() {
-    $('journeyCount').textContent = Math.min(SelahJourney.length,plan.scene+1) + '/' + SelahJourney.length
     const b = plan.book
     $('progress').textContent = temporary ? 'Storage unavailable · progress is temporary' :
       plan.guided ? 'Meet Jesus · '+(SelahJourney[plan.scene]?.title || 'Complete') :
       BOOKS[b-1] + ' · ' + (plan.positions[b]||0).toLocaleString('en')+' of '+P.total(b).toLocaleString('en')+' verses read'
     $('keptCount').textContent = kept.length || ''
   }
+  function syncModes() {
+    const pressed = !active() ? 'studyMode' : plan.guided ? 'journeyBtn' : 'shortMode'
+    for (const id of ['journeyBtn','shortMode','studyMode']) {
+      $(id).setAttribute('aria-pressed',String(id === pressed))
+    }
+  }
+  // Every heading controls only its own list. Navigating the menu never advances a reading.
+  let expanded = plan.guided ? -1 : P.groupOf(plan.book).id
   function paintGroups() {
     const group = P.groupOf(plan.book)
-    $('shortMode').textContent = plan.guided ? 'Short readings' : 'Meet Jesus'
+    syncModes()
     $('speed').value = plan.speed
-    $('journeyBtn').setAttribute('aria-pressed',String(plan.guided))
-    $('breakBooks').hidden = plan.guided
+    $('portion').value = [120,180,255].includes(plan.speed) ? String(plan.speed) : 'custom'
+    $('speedDetails').hidden = $('portion').value !== 'custom'
+    $('amount').hidden = plan.pace === 'chapter'
     $('guidePanel').hidden = !plan.guided
     $('lesson').value = plan.scene
+    $('studyName').textContent = $('lesson').selectedOptions[0]?.textContent || 'Choose a study'
     $('outline').replaceChildren()
     $('pace').closest('section').hidden = plan.guided
-    $('groups').innerHTML = P.groups.map(g =>
-      (g.id === 0 || g.id === 5 ? '<h2>'+(g.id ? 'New' : 'Old')+' Testament</h2>' : '')+
-      '<button data-group="'+g.id+'" aria-pressed="'+(!plan.guided && group === g)+'"><span>'+g.name+'</span><small>'+g.books.length+'</small></button>'
-    ).join('')
-    $('booksTitle').textContent = group.name
-    $('bookChoices').innerHTML = group.books.map(b => {
-      const next = P.passage(plan,b)
-      const status = !next ? 'Read' : next.offset ? next.c+':'+next.start : COUNTS[b-1].length+' ch'
-      return '<button data-book="'+b+'" aria-pressed="'+(b===plan.book)+'">'+BOOKS[b-1]+'<small>'+status+'</small></button>'
+    $('groups').innerHTML = P.groups.map(g => {
+      const selected = !plan.guided && group === g
+      const open = expanded === g.id
+      const books = g.books.map(b => {
+        const next = P.passage(plan,b)
+        const status = !next ? 'Read' : next.offset ? next.c+':'+next.start : ''
+        const here = selected && b === plan.book
+        return '<button data-book="'+b+'" aria-pressed="'+here+'">'+BOOKS[b-1]+'<small>'+status+'</small></button>'
+      }).join('')
+      return (g.id === 0 || g.id === 5 ? '<h3>'+(g.id ? 'New' : 'Old')+' Testament</h3>' : '')+
+        '<button data-group="'+g.id+'" aria-controls="list'+g.id+'" aria-expanded="'+open+'" class="'+(selected?'selected':'')+'">'+
+        '<span>'+g.name+'</span><small>'+g.books.length+'</small></button>'+
+        '<div class="bookList" id="list'+g.id+'"'+(open ? '' : ' hidden')+'>'+books+'</div>'
     }).join('')
     $('pace').value = plan.pace
     $('breakVersion').value = edition
-    $('crumb').textContent = plan.guided ? 'Meet Jesus  /  '+Math.min(12,plan.scene+1)+' of 12' : group.name
+    $('breakVersion').title = VERSIONS.find(v => v.id === edition).name
+    $('crumb').textContent = plan.guided ? 'Study '+Math.min(SelahJourney.length,plan.scene+1)+' of '+SelahJourney.length : group.name
+    $('drawerTitle').textContent = plan.guided ? 'Meet Jesus' : BOOKS[plan.book-1]
     progress()
   }
   function title() {
     const due = seconds === 0
     if (active()) document.title = (due ? 'Break ready' : current?.label || $('passageTitle').textContent)+' · Selah'
-    $('backToBreaks').textContent = due ? '● Break ready' : '← Breaks'
+    $('backToBreaks').textContent = due ? '● Break ready' : '← Back to reading'
   }
   function finishControls() {
     const next = P.reading(plan,data)
@@ -201,10 +262,11 @@
     readingDone = false
     undo = null
     show('')
+    if (!plan.guided && current && current.b !== plan.book) expanded = P.groupOf(plan.book).id
     paintGroups()
     $('interpretations').hidden = true
     $('reflect').hidden = true
-    $('reflect').open = false
+    $('seePromises').hidden = !plan.guided || plan.scene !== 0
     current = P.reading(plan)
     $('reading').scrollTop = 0
     $('estimate').textContent = ''
@@ -233,6 +295,7 @@
       $('passageTitle').textContent = current.title || label
       title()
       if (current.question) {
+        $('reflect').querySelector('h2').textContent = current.scene === 0 ? 'Jesus welcomes you' : 'For reflection'
         $('reflect').hidden = false
         $('reflect').querySelector('p').textContent = current.question
       }
@@ -257,7 +320,7 @@
         const chapter = addText('button', (plan.guided ? rangeLabel(range) : 'Full chapter')+' ↗',head)
         chapter.title = 'Open full chapter'
         chapter.onclick = () => openReader(rangeId(range))
-        const keep = addText('button',keptIndex(range) < 0 ? '+ Keep' : '✓ Kept',head)
+        const keep = addText('button',keptIndex(range) < 0 ? '+ Save' : '✓ Saved',head)
         keep.dataset.savedRange = range.join()
         keep.onclick = () => keepRange(range)
         textBlock.append(head)
@@ -294,50 +357,73 @@
   }
 
   function choose(b) {
+    rememberScroll()
     drawer()
     P.select(plan,b)
+    expanded = P.groupOf(b).id
     storePlan()
     paintPassage()
   }
   $('groups').onclick = event => {
+    const book = event.target.closest('[data-book]')
+    if (book) {
+      choose(+book.dataset.book)
+      $('passageTitle').focus({preventScroll:true})
+      return
+    }
     const choice = event.target.closest('[data-group]')
     if (!choice) return
-    const g = P.groups[+choice.dataset.group]
-    choose(plan.selected[g.id] ?? (g.id === 5 ? 41 : g.books[0]))
-  }
-  $('bookChoices').onclick = event => {
-    const choice = event.target.closest('[data-book]')
-    if (choice) choose(+choice.dataset.book)
+    const id = Number(choice.dataset.group)
+    expanded = expanded === id ? -1 : id
+    for (const heading of $('groups').querySelectorAll('[data-group]')) {
+      const open = Number(heading.dataset.group) === expanded
+      heading.setAttribute('aria-expanded',String(open))
+      $(heading.getAttribute('aria-controls')).hidden = !open
+    }
+    const list = $('list'+id)
+    if (expanded !== -1 && list.getBoundingClientRect().bottom > $('library').getBoundingClientRect().bottom) {
+      choice.scrollIntoView({block:'start'})
+    } else choice.scrollIntoView({block:'nearest'})
   }
   $('breakVersion').innerHTML = VERSIONS.map(m => '<option value="'+m.id+'" title="'+m.name+'">'+m.id+'</option>').join('')
   $('breakVersion').onchange = e => {
+    rememberScroll()
     edition = e.target.value
     put('selah-terminal.version',edition)
     paintPassage()
   }
   $('pace').onchange = e => {
+    rememberScroll()
     plan.pace = e.target.value
     storePlan()
-    drawer()
     paintPassage()
   }
   function openReader(id) {
-    drawer()
+    if (!active()) return
     rememberScroll()
+    drawer()
     Selah.reader.open(id,edition)
+    syncModes()
   }
-  $('shortMode').onclick = () => {
-    if (plan.guided) choose(plan.book)
-    else $('journeyBtn').click()
-  }
-  $('studyMode').onclick = () => openReader()
-  $('backToBreaks').onclick = () => {
-    Selah.reader.hide()
-    history.replaceState({},'',location.pathname+location.search)
-    const stored = get('selah-terminal.version')
-    if (VERSIONS.some(m => m.id === stored)) edition = stored
+  function openBreak(guided) {
+    drawer()
+    if (!active()) {
+      Selah.reader.hide()
+      try { history.replaceState({},'',location.pathname+location.search) } catch { /* Restricted local file URL. */ }
+      const stored = get('selah-terminal.version')
+      if (VERSIONS.some(m => m.id === stored)) edition = stored
+    } else if (plan.guided === guided) return
+    else rememberScroll()
+    plan.guided = guided
+    expanded = guided ? -1 : P.groupOf(plan.book).id
+    storePlan()
     paintPassage()
+    if (!guided) $('groups').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
   }
+  $('journeyBtn').onclick = () => openBreak(true)
+  $('shortMode').onclick = () => openBreak(false)
+  $('studyMode').onclick = () => openReader()
+  $('backToBreaks').onclick = () => openBreak(plan.guided)
   $('finishLine').onclick = e => {
     const cmd = e.target.closest('[data-break]')?.dataset.break
     if (busy) return
@@ -372,7 +458,12 @@
   $('aboutBreaks').onclick = () => $('breakInfo').showModal()
   $('infoClose').onclick = () => $('breakInfo').close()
   document.addEventListener('keydown', e => {
-    if (active() && e.key === 'Escape' && !$('breakInfo').open) drawer()
+    if (e.defaultPrevented || !active() || $('breakInfo').open || $('learn').open || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Escape') drawer()
+    if (e.key === 'b' && !e.target.matches('input,select,textarea')) {
+      e.preventDefault()
+      openReader()
+    }
   })
 
   // No game detection. Only an explicit opt-in can produce an OS notification.
@@ -386,7 +477,7 @@
     const when = value > 0 ? stamp(Math.floor(value/60))+':'+stamp(value%60) : ''
     $('ticker').textContent = when || ({paused:'Paused',due:'Break ready'})[mode] || ''
     $('timerInfo').textContent = value > 0 ? 'Next break in '+when : value === 0 ? 'Reading ready' : value === -2 ? 'Paused' : ''
-    $('mobileTimer').textContent = value === 0 ? 'Ready' : when || 'Settings'
+    $('mobileTimer').classList.toggle('ready',value === 0)
     if (timerMode === mode) return
     timerMode = mode
     $('reminders').dataset.mode = mode
@@ -394,13 +485,14 @@
     const action = (cmd, name, css='timerBtn') => button(cmd,name,css)
     $('timerControls').innerHTML = mode === 'off'
       ? '<label for="minutes">Every <input id="minutes" type="number" inputmode="numeric" min="1" max="240" step="1" value="'+plan.interval+'" required> min</label>'+
-        (native || window.Notification ? '<label class="check"><input id="alert" type="checkbox" '+(notify?'checked':'')+'> Desktop notification</label>' : '')+
-        action('start','Start timer','startBtn')
-      : '<div class="timerActions">'+(mode === 'due' ? action('snooze','Snooze 5 min') : mode === 'paused' ? action('resume','Resume') : action('pause','Pause'))+action('stop','Stop')+'</div>'
+        (native || window.Notification ? '<label class="check"><input id="alert" type="checkbox" '+(notify?'checked':'')+'> Show a desktop alert</label>' : '')+
+        action('start','Turn on reminders','startBtn')
+      : '<div class="timerActions">'+(mode === 'due' ? action('snooze','Snooze 5 min') : mode === 'paused' ? action('resume','Resume') : action('pause','Pause'))+action('stop','Turn off')+'</div>'
+    $('timerHelp').hidden = mode === 'off'
     $('timerHelp').textContent = mode === 'due' ? 'Read when you’re ready. Mark as read to restart the timer.' :
       mode === 'paused' ? 'Resume when you’re ready.' :
       mode === 'running' ? 'Every '+plan.interval+' min. '+(notify && (native || window.Notification?.permission === 'granted') ? 'Desktop notifications on.' : 'Quiet mode. Reminders stay here.') :
-      'Leave this off to read whenever you Alt-Tab back.'
+      ''
     title()
   }
   function tick() {
@@ -446,6 +538,7 @@
   window.addEventListener('storage', e => {
     if (e.key === planKey) {
       plan = P.restore(get(planKey))
+      expanded = plan.guided ? -1 : P.groupOf(plan.book).id
       if (seconds === -1) timerMode = ''
       paintPassage()
     }
@@ -464,6 +557,7 @@
   })
   drawer()
   textSize()
+  syncModes()
   if (active()) paintPassage()
   tick()
   setInterval(tick,1000)
