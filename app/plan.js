@@ -14,97 +14,76 @@
   const minutes = n => Number.isInteger(n) && n >= 1 && n <= 240 ? n : 30
   const total = b => COUNTS[b-1].reduce((sum, v) => sum + v, 0)
 
-  // Each book has its own cursor. A change in pace or edition cannot discard verses.
-  function restore(data) {
-    const plan = {book: 41, positions: {}, selected: {}, pace: 'chapter', paceVersion: 2, interval: 30, speed: 180, portion: 'usual',
-      guided: true, scene: 0}
-    if (!data || typeof data !== 'object') return plan
-    if (groupOf(data.book)) plan.book = data.book
-    plan.interval = minutes(data.interval)
-    if (Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600) plan.speed = data.speed
-    plan.portion = ['less','more','custom'].includes(data.portion) ? data.portion :
-      plan.speed === 180 ? 'usual' : 'custom'
-    // Earlier saves recorded the 1–2 minute default even if the reader
-    // never chose a pace. Keep custom settings and every new choice.
-    const oldDefault = data.paceVersion == null && data.pace === 'passage' &&
-      plan.speed === 180 && plan.portion === 'usual'
-    if (!oldDefault && ['quick','passage','long','chapter'].includes(data.pace)) plan.pace = data.pace
-    plan.guided = data.guided !== false
-    if (Number.isInteger(data.scene) && data.scene >= 0 && data.scene <= SelahJourney.length) plan.scene = data.scene
-    for (const group of groups) {
-      const book = data.selected?.[group.id]
-      if (group.books.includes(book)) plan.selected[group.id] = book
-      for (const b of group.books) {
-        const n = data.positions?.[b]
-        if (Number.isInteger(n) && n >= 0 && n <= total(b)) plan.positions[b] = n
+  const validScene = n => Number.isInteger(n) && n >= 0 && n <= SelahJourney.length
+  const record = item => !!item && typeof item === 'object' && !Array.isArray(item)
+  const inOrder = (a,b) => a-b
+  function chaptersFrom(data, strict = false) {
+    const result = {}
+    for (const [key,verses] of Object.entries(data)) {
+      const [b,c] = Selah.parse(key)
+      const count = Selah.length(b,c)
+      if (!count || key !== b+':'+c || !Array.isArray(verses) ||
+          !verses.every(v => Number.isInteger(v) && v > 0 && v <= count)) {
+        if (strict) throw Error('Invalid chapter progress')
+        continue
       }
+      if (verses.length) result[key] = [...new Set(verses)].sort(inOrder)
     }
-    plan.selected[groupOf(plan.book).id] = plan.book
-    return plan
+    return result
   }
-
-  function select(plan, b) {
-    const group = groupOf(b)
-    if (!group) return
-    plan.guided = false
-    plan.book = b
-    plan.selected[group.id] = b
-  }
-
-  // Use a whole verse boundary near the reader's chosen word budget.
-  // At the standard speed, use the precomputed boundaries unchanged.
-  function size(plan,b,c,start,stop,text) {
-    if (plan.pace === 'chapter') return stop
-    const quick = SelahQuick[b-1][c-1], standard = SelahSections[b-1][c-1]
-    const list = plan.pace === 'quick' ? quick : standard
-    if (!text || plan.speed === 180 && plan.pace !== 'long') {
-      return Math.min(stop, list.find(n => n >= start))
-    }
-    const target = plan.speed*({quick:0.45,passage:1.12,long:5})[plan.pace]
-    const ends = plan.pace === 'quick' && plan.speed < 180 ? null : quick
-    let words = 0, best = Infinity, choice = stop
-    for (let n=start; n<=stop; n++) {
-      words += text[n-1]?.trim().split(/\s+/).length || 0
-      if (ends && !ends.includes(n) && n !== stop) continue
-      const score = Math.abs(words-target) + (standard.includes(n) || n === stop ? 0 : target*0.16)
-        + (ends || /[.!?]$/.test(text[n-1]) ? 0 : 10)
-      if (score < best) { best = score; choice = n }
-    }
-    return choice
-  }
-  function passage(plan, b = plan.book, bible) {
-    const offset = plan.positions[b] || 0
+  function firstUnread(plan,b,c) {
     const counts = COUNTS[b-1]
-    let c = 1, resumeVerse = offset + 1
-    while (c <= counts.length && resumeVerse > counts[c-1]) { resumeVerse -= counts[c-1]; c++ }
-    if (c > counts.length) return null
-    // Show earlier verses for context without moving the saved cursor back.
-    const start = plan.pace === 'chapter' ? 1 : resumeVerse
-    const stop = counts[c-1], text = bible?.[b-1][c-1]
-    let end = size(plan,b,c,start,stop,text)
-    // Relative amounts move beyond the usual endpoint, even when two
-    // time estimates would round to the same section. Keep whole verses.
-    if (text && plan.pace !== 'chapter' && ['less','more'].includes(plan.portion)) {
-      const less = plan.portion === 'less'
-      const usual = end
-      const target = Math.max(1, Math.round((usual-start+1)*0.4))
-      const limit = less ? start : stop
-      let best = Infinity
-      for (let v = usual + (less ? -1 : 1); less ? v >= limit : v <= limit; v += less ? -1 : 1) {
-        const distance = Math.abs(v-usual)
-        const penalty = SelahQuick[b-1][c-1].includes(v) ? 0 : /[.!?]$/.test(text[v-1]) ? 1 : 2
-        const score = Math.abs(distance-target) + penalty
-        if (score < best) { end = v; best = score }
-        if (distance > target+2) break
-      }
+    if (!counts) return null
+    for (let i = c ?? 1; i <= (c ?? counts.length); i++) {
+      const key = b+':'+i
+      const read = plan.chapters[key] || []
+      if (read.length === counts[i-1]) continue
+      let n = 1
+      while (read[n-1] === n) n++
+      if (n <= counts[i-1]) return key+':'+n
     }
-    const id = [b,c,start].join(':')
-    const label = Selah.label(id) + (end === start ? '' : '–' + end)
-    return {b,c,start,end,id,label,offset,resumeVerse}
+    return null
   }
-
-  function reading(plan,bible) {
-    if (!plan.guided) return passage(plan,plan.book,bible)
+  // After the last chapter, finish the other books in the group before leaving it.
+  function resume(plan,b) {
+    const group = groupOf(b)
+    if (!group) return null
+    const books = group.books, start = books.indexOf(b)
+    const rest = [...groups.slice(group.id+1), ...groups.slice(0,group.id)]
+    for (const id of [...books.slice(start), ...books.slice(0,start), ...rest.flatMap(g => g.books)]) {
+      const ref = firstUnread(plan,id)
+      if (ref) return ref
+    }
+    return null
+  }
+  function mark(plan,ranges) {
+    if (!Array.isArray(ranges) || !ranges.length || !ranges.every(r =>
+      Array.isArray(r) && r.length === 4 && r.every(Number.isInteger) &&
+      r[2] >= 1 && r[2] <= r[3] && r[3] <= Selah.length(r[0],r[1]))) return false
+    // Record only the new verses. A study may overlap earlier chapters or itself.
+    const added = {}
+    for (const [b,c,start,end] of ranges) {
+      const key = b+':'+c
+      const read = new Set(plan.chapters[key])
+      for (let n=start; n<=end; n++) {
+        if (read.has(n)) continue
+        ;(added[key] ??= []).push(n)
+        read.add(n)
+      }
+      plan.chapters[key] = [...read].sort(inOrder)
+    }
+    return {added}
+  }
+  function undo(plan,change) {
+    for (const [key,verses] of Object.entries(change.added)) {
+      const added = new Set(verses)
+      const left = (plan.chapters[key] || []).filter(n => !added.has(n))
+      if (left.length) plan.chapters[key] = left
+      else delete plan.chapters[key]
+    }
+    if (change.scene !== undefined) plan.scene = change.scene
+  }
+  function reading(plan) {
     const entry = SelahJourney[plan.scene]
     if (!entry) return null
     const [b,c,start,end] = entry.ranges[0]
@@ -112,19 +91,73 @@
     return {...entry, id, b, c, start, end, scene: plan.scene,
       label: Selah.label(id) + (start === end ? '' : '–' + end)}
   }
-  function finish(plan, part, bible) {
-    const current = reading(plan,bible)
-    if (!part || !current || ["id","b","c","start","end","scene","offset","resumeVerse"].some(key => part[key] !== current[key])) return false
-    if (plan.guided && JSON.stringify(part.ranges) !== JSON.stringify(current.ranges)) return false
-    if (plan.guided) { plan.scene++; return true }
-    const {b,resumeVerse,end,offset} = current
-    plan.positions[b] = offset + end - resumeVerse + 1
-    if (plan.positions[b] === total(b)) {
-      const list = groupOf(b).books, i = list.indexOf(b)
-      const next = [...list.slice(i+1), ...list.slice(0,i)].find(n => passage(plan,n))
-      if (next) select(plan,next)
+  function finish(plan,part) {
+    const current = reading(plan)
+    if (!part || !current || ['id','b','c','start','end','scene'].some(k => part[k] !== current[k]) ||
+        JSON.stringify(part.ranges) !== JSON.stringify(current.ranges)) return false
+    const change = mark(plan,current.ranges)
+    if (!change) return false
+    change.scene = plan.scene++
+    return change
+  }
+
+  // The old cursor counts verses from the start of a book, including completed chapters.
+  function migrate(positions) {
+    const chapters = {}
+    for (let b=1; b<=COUNTS.length; b++) {
+      let left = positions?.[b]
+      if (!Number.isInteger(left) || left <= 0 || left > total(b)) continue
+      for (let c=1; left>0; c++) {
+        const length = Math.min(left,Selah.length(b,c))
+        chapters[b+':'+c] = Array.from({length},(_,i) => i+1)
+        left -= length
+      }
     }
-    return true
+    return chapters
+  }
+  function restore(data) {
+    if (!record(data)) data = {}
+    const legacy = !record(data.chapters)
+    return {
+      chapters: legacy ? migrate(data.positions) : chaptersFrom(data.chapters),
+      mode: (legacy ? data.guided === false : data.mode === 'reader') ? 'reader' : 'guide',
+      unit: (legacy ? ['quick','passage','long'].includes(data.pace) : data.unit === 'section') ? 'section' : 'chapter',
+      scene: validScene(data.scene) ? data.scene : 0,
+      interval: minutes(data.interval),
+      speed: Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600 ? data.speed : 180
+    }
+  }
+
+  // Section ends are inclusive. A direct reference always opens the section containing it.
+  function range(plan,b,c,v=1) {
+    const count = Selah.length(b,c)
+    if (plan.unit !== 'section') return [b,c,1,count]
+    const ends = SelahSections[b-1][c-1]
+    const i = ends.findIndex(n => n >= Math.min(v,count))
+    return [b,c,i ? ends[i-1]+1 : 1,ends[i]]
+  }
+
+  function backup(marks,plan) {
+    return {selah:2,marks,progress:{chapters:plan.chapters,scene:plan.scene}}
+  }
+  function mergeBackup(raw,marks,plan) {
+    if (!record(raw) || ![1,2].includes(raw.selah) || !record(raw.marks)) throw Error('Invalid study backup')
+    const entries = Selah.cleanMarks(raw.marks)
+    if (Object.keys(entries).length !== Object.keys(raw.marks).length) throw Error('Invalid study entry')
+    const combined = {...marks}
+    for (const [ref,item] of Object.entries(entries)) combined[ref] = {...item,...marks[ref]}
+    const merged = {...plan,chapters:{...plan.chapters}}
+    if (raw.selah === 2) {
+      const saved = raw.progress
+      if (!validScene(saved?.scene) || !record(saved.chapters)) throw Error('Invalid study progress')
+      const chapters = chaptersFrom(saved.chapters,true)
+      for (const [key,verses] of Object.entries(chapters)) {
+        const prior = plan.chapters[key] || []
+        merged.chapters[key] = [...new Set([...prior,...verses])].sort(inOrder)
+      }
+      merged.scene = Math.max(plan.scene,saved.scene)
+    }
+    return {marks:combined,plan:merged}
   }
 
   // Reminders never advance reading progress. Keep an absolute deadline when minimized.
@@ -141,5 +174,5 @@
       default: return state.paused ? -2 : left
     }
   }
-  globalThis.SelahPlan = {groups, groupOf, total, restore, select, passage, reading, finish, clock, minutes}
+  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, resume, range, mark, undo, reading, finish, backup, mergeBackup, clock, minutes}
 })()
