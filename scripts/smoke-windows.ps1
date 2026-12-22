@@ -67,8 +67,14 @@ $layout = {
         $pattern = $null
         if ($element.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
             $pattern.Invoke()
+        } elseif ($element.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$pattern)) {
+            # WebView2 exposes the Color button with aria-expanded as an expandable control.
+            $pattern.Expand()
+        } elseif ($element.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern, [ref]$pattern)) {
+            $pattern.Toggle()
         } else {
-            $element.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+            $supported = $element.GetSupportedPatterns().ProgrammaticName -join ', '
+            throw "Cannot activate $name ($($element.Current.LocalizedControlType)). Supported patterns: $supported"
         }
     }
     function Test-Row([string[]] $names) {
