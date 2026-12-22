@@ -21,7 +21,7 @@ internal sealed class ReaderWindow : Form
         appIcon = new Icon(iconStream);
         Icon = appIcon;
 
-        BackColor = Color.FromArgb(21, 27, 26);
+        BackColor = Color.FromArgb(21, 26, 39);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(420, 500);
         var work = Screen.FromPoint(Cursor.Position).WorkingArea;

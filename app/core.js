@@ -44,7 +44,7 @@
     return COUNTS[b-1]?.[c-1] ? b+':'+c : null
   }
   const fold = s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"')
-  const colors=['Yellow','Green','Blue','Purple','Pink','Orange']
+  const colors=['Yellow','Coral','Blue','Purple','Pink','Orange']
   function cleanMarks(m) {
     const result={}
     if(!m||typeof m!=='object'||Array.isArray(m))return result
@@ -52,7 +52,9 @@
       if(!valid(id)||id.split(':').length!==3||!row)continue
       const mark={}
       if(row.bookmark===true)mark.bookmark=true
-      if(colors.includes(row.highlight))mark.highlight=row.highlight
+      // The second swatch used to be green in saved study data and older backups.
+      const highlight=row.highlight==='Green'?'Coral':row.highlight
+      if(colors.includes(highlight))mark.highlight=highlight
       if(typeof row.note==='string'&&row.note.trim())mark.note=row.note.slice(0,12000)
       if(Object.keys(mark).length)result[id]=mark
     }

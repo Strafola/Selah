@@ -98,7 +98,7 @@ test('Imported marks keep supported fields only and reject malformed, unaddressa
   const { '19:23:1': longNote, ...others } = cleaned
   assert.equal(longNote.note.length,12000)
   assert.deepEqual(others, {
-    '1:1:1': {bookmark:true, note:'A thought', highlight:'Green'},
+    '1:1:1': {bookmark:true, note:'A thought', highlight:'Coral'},
     '45:14:23': {highlight:'Blue'}
   })
   assert.deepEqual(api.cleanMarks(cleaned), cleaned)
