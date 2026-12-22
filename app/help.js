@@ -1,5 +1,7 @@
 ;(() => {
   'use strict'
+  const reader = Selah.reader
+  const quickKeys = reader.quickKeys
   const groups = [
     ['Start here', [
       ["promises", "What Jesus promises", "", "Start here. Choose a question or read from the beginning. Click a Bible reference to read the passage, then return to your place."],
@@ -13,12 +15,12 @@
       ["read", "Mark as read", "", "Click this when you finish reading. Selah counts those verses as read, and a chapter gets a ✓ when you’ve read all of it. Clicked too soon? Undo shows up right away."],
       ["save", "+ Save", "", "Keeps the whole passage in Saved. Choose Passages to see it again. To keep one verse, click Bookmark in Bible reader."],
       ["saved", "Saved", "", "Find passages, bookmarks, highlights and notes in one list. Choose a tab or type in the filter. Open takes you to the verse. If you remove something by mistake, click Undo."],
-      ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. The [ and ] keys move to the next bit."],
+      ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. Use Page Up and Page Down to move between sections or chapters."],
       ["reminders", "Reading reminders", "", "Choose how often to be reminded. Selah changes the window title when it’s time to read. You can also play a soft chime or show a desktop alert. Choose Preview to hear the chime."],
     ]],
     ['Find something', [
-      ["goto", "Go to a verse", "Ctrl+G", "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
-      ["search", "Search", "/", "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
+      ["goto", "Go to a verse", quickKeys.goto, "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
+      ["search", "Search", quickKeys.search, "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
       ["shelf", "Bookshelf", "", "Find a book by name or choose In progress to see what you’ve started. Pick a book to open its first unread verse. A check means you’ve finished the book."],
       ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. A–Z puts the books in alphabetical order."],
       ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
@@ -28,10 +30,10 @@
       ["commentary", "Commentary", "r", "A Bible teacher from an earlier time explains the passage. It’s his opinion, not Scripture. Click his name to hear from someone else."],
       ["refs", "Cross-references", "1 to 6", "Other verses that connect to the one you picked. Click one to go there. To come back, open History."],
       ["compare", "Compare", "x", "Puts a second translation beside this one, verse by verse. Good for when a line in the King James makes no sense to you."],
-      ["note", "Verse note", "i", "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
-      ["bookmark", "Bookmark", "m", "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
+      ["note", "Verse note", quickKeys.note, "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
+      ["bookmark", "Bookmark", quickKeys.mark, "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
       ["bookmarks", "Bookmarks list", "M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
-      ["highlight", "Highlight", "c", "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
+      ["highlight", "Highlight", quickKeys.color, "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
     ]],
     ['Extras', [
       ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
@@ -43,7 +45,6 @@
   ]
   const $ = id => document.getElementById(id)
   const guide = () => document.body.classList.contains('on-break')
-  const reader = Selah.reader
   const topics = Object.fromEntries(groups.flatMap(([,items]) => items.map(([key,...data]) => [key,data])))
   const preference = 'selah.help.enabled'
   let enabled = true
@@ -272,9 +273,9 @@
     const keys = element('div','',content)
     keys.id = 'helpKeys'
     const header = element('h3','Bible reader shortcuts',keys)
-    const extra = [['Move between buttons','Tab / Shift+Tab'],['Switch panes','h / l'],['Move selection','j / k or ↑ / ↓'],['Select','Enter'],
-      ['First or last','gg / G'],['Previous or next reading','[ / ]'],['Next or previous match','n / N'],
-      ['Copy verse','yy'],['Close or cancel','Esc'],['Next reading',']'],['Previous reading','['],['Go to a verse',':'],['Commands','Ctrl+P']]
+    const extra = [['Menu',quickKeys.menu],['Move between buttons','Tab / Shift+Tab'],['Switch panes','← / → or h / l'],
+      ['Move selection','↑ / ↓ or j / k'],['Select','Enter'],['First or last','Home / End or gg / G'],
+      ['Next or previous match','n / N'],['Copy verse','yy'],['Close or cancel','Esc']]
     const rows = extra.concat(reader.commands.filter(c => c[2]).map(([,label,key])=>[label,key])).map(([name,key]) => {
       const row = element('div',name,keys)
       row.className = 'row'

@@ -130,7 +130,7 @@ function say(text){
 }
 function status(){
   $('message').classList.remove('feedback')
-  $('message').textContent=stored?(phone.matches?version+' · '+label(key()):pane==='text'?'j/k verses   h/l panes   : jump':pane==='books'?'j/k move   Enter chapters   a sort':'j/k move   Enter read'):'Storage unavailable'
+  $('message').textContent=stored?(phone.matches?version+' · '+label(key()):pane==='text'?'↑ ↓ Verses    ← → Panes':pane==='books'?'↑ ↓ Books    Enter Chapters':'↑ ↓ Chapters    Enter Read'):'Storage unavailable'
   $('position').textContent=`${version}  │  ${label(key())}  │  ${pane}  │  ${Math.min(100,Math.round(v/peak()*100))}%`
   $('state').textContent=busy?'LOADING':playing?'LISTEN':second?'COMPARE':'NORMAL'
   $('where').textContent=label(key())
@@ -642,13 +642,29 @@ function credits(){
     <h3>Cross-references</h3><p>Adapted from ${anchor('https://www.openbible.info/labs/cross-references/','OpenBible.info')} under ${anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}. Up to six links per verse, ranked by votes, using the start of each range and reciprocal links.</p>
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. ${anchor('https://github.com/codysechelski/bible-tui/blob/main/LICENSE','MIT license © 2026 Cody Sechelski')}. The full notice is also in About Selah. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. The Windows app reads aloud offline with Kokoro’s Heart voice. The browser edition uses an installed English voice.</p>`)
 }
+const quickKeys={
+  goto:'Alt+G',search:'Alt+S',prev:'PageUp',next:'PageDown',
+  mark:'Alt+B',color:'Alt+H',note:'Alt+N',menu:'Alt+M'
+}
+const quickActions=new Map(Object.entries(quickKeys).map(([action,key])=>[key,action]))
+for(const el of document.querySelectorAll('#commands button, header button[data-cmd]')){
+  const key=quickKeys[el.dataset.cmd]
+  if(!key)continue
+  el.setAttribute('aria-keyshortcuts',key)
+  const cap=el.querySelector('kbd')||(el.closest('#commands')&&document.createElement('kbd'))
+  if(!cap)continue
+  cap.setAttribute('aria-hidden','true')
+  cap.textContent=key==='PageUp'?'PgUp':key==='PageDown'?'PgDn':key
+  if(!cap.parentNode)el.prepend(cap)
+}
 const commands=[
   ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['shelf','Bookshelf',''],['read','Mark as read',''],['undo','Undo last reading',''],
-  ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
+  ['goto','Go to passage',quickKeys.goto],['global','Search Bible',quickKeys.search],['local','Find in chapter','Ctrl+F'],
+  ['prev','Previous reading',quickKeys.prev],['next','Next reading',quickKeys.next],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
   ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
-  ['verse','Select verse','v'],['mark','Toggle bookmark','m'],['saved','View bookmarks','M'],['color','Highlight','c'],['colors','View highlights','C'],
-  ['note','Edit verse note','i'],['notes','View notes','I'],['history','Reading history','H'],['share','Share passage','s'],['audio','Start or stop reading aloud','p'],
+  ['verse','Select verse','v'],['mark','Toggle bookmark',quickKeys.mark],['saved','View bookmarks','M'],['color','Highlight',quickKeys.color],['colors','View highlights','C'],
+  ['note','Edit verse note',quickKeys.note],['notes','View notes','I'],['history','Reading history','H'],['share','Share passage','s'],['audio','Start or stop reading aloud','p'],
   ['focus','Toggle focus','f'],['sort','Sort books','a'],['smaller','Smaller text','-'],['larger','Larger text','+'],['backup','Study backup',''],['credits','Sources and editions',''],['help','Help','?']
 ]
 
@@ -714,7 +730,7 @@ function move(d){
 }
 let prefix='',prefixTimer
 function keyboard(e){
-  if(body.classList.contains('on-break')||$('learn').open||$('breakInfo').open)return
+  if(e.isComposing||e.defaultPrevented||body.classList.contains('on-break')||$('learn').open||$('breakInfo').open)return
   const k=e.key
   if(dialog.open){
     if(popup==='color'&&/^[0-6]$/.test(k)){e.preventDefault();run('paint',colors[+k-1]||'');return}
@@ -742,6 +758,15 @@ function keyboard(e){
   }
   if(e.target.matches('select')&&k!=='b')return
   if(e.target.matches('textarea,input')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
+  if(e.altKey&&(e.ctrlKey||e.metaKey))return
+  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    const action=quickActions.get(e.altKey?'Alt+'+k.toUpperCase():k)
+    if(action){
+      e.preventDefault()
+      if(!e.repeat)run(action)
+      return
+    }
+  }
   if(e.ctrlKey||e.metaKey){
     const command={g:'goto',s:'global',f:'local',p:'menu'}[k.toLowerCase()]
     if(command){e.preventDefault();run(command)}
@@ -786,7 +811,7 @@ Selah.reader={
   },
   get version(){return version},
   get ready(){return opening},
-  run, modal, close, commands, paintShelf, toggleStudy, setKeyboardMode,
+  run, modal, close, commands, quickKeys, paintShelf, toggleStudy, setKeyboardMode,
   refresh:readingControls, updateTitle,
   hide(){close();stopAudio();body.classList.add('on-break')},
   directLink

@@ -168,10 +168,10 @@
 </div>
 <header>
   <button data-cmd="menu" id="brand" aria-label="Selah menu">Menu</button>
-  <button data-cmd="goto" class="jump"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
+  <button data-cmd="goto" class="jump"><span id="where">John 1:1</span><kbd class="hint"></kbd></button>
   <nav>
-    <button data-cmd="search"><kbd>/</kbd> Search</button>
-    <button data-cmd="history"><kbd>H</kbd> History</button>
+    <button data-cmd="search"><kbd></kbd> Search</button>
+    <button data-cmd="history"><kbd>Shift+H</kbd> History</button>
     <button data-cmd="study"><kbd>u</kbd> Study</button>
   </nav>
   <button data-cmd="versions" id="version">AKJV ▾</button>
@@ -232,7 +232,17 @@
     </div>
   </section>
 </main>
-<div id="commands"><button data-cmd="goto"><kbd>:</kbd> Go to</button><button data-cmd="search"><kbd>/</kbd> Find</button><button data-cmd="prev"><kbd>[</kbd> Prev</button><button data-cmd="next"><kbd>]</kbd> Next</button><button data-cmd="mark"><kbd>m</kbd> Bookmark</button><button data-cmd="color"><kbd>c</kbd> Highlight</button><button data-cmd="note"><kbd>i</kbd> Note</button><button data-cmd="menu"><kbd>^P</kbd> Commands</button><button id="shareSmall" data-cmd="share">Share</button></div>
+<div id="commands" role="group" aria-label="Bible reader shortcuts">
+  <button data-cmd="goto">Go to</button>
+  <button data-cmd="search">Search</button>
+  <button data-cmd="prev">Previous</button>
+  <button data-cmd="next">Next</button>
+  <button data-cmd="mark">Bookmark</button>
+  <button data-cmd="color">Highlight</button>
+  <button data-cmd="note">Note</button>
+  <button data-cmd="menu">Menu</button>
+  <button id="shareSmall" data-cmd="share">Share</button>
+</div>
 <footer><b id="state">NORMAL</b><span role="status" id="message"></span><span id="position"></span><button data-cmd="help">? help</button></footer>
 <dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
 <input type="file" hidden id="file" accept="application/json,.json">
