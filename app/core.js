@@ -68,12 +68,23 @@
     }))
   }
   function matcher(query) {
-    const terms=[...fold(query).matchAll(/"([^"]+)"|([^\s"]+)/g)].map(m=>(m[1]||m[2]).trim()).filter(Boolean)
     const escape=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-    const parts=terms.map(t=>'(?<![\\p{L}\\p{M}\\p{N}_])'+escape(t).replace(/\s+/g,'\\s+'))
+    const word='[\\p{L}\\p{M}\\p{N}_]'
+    const parts=[]
+    for(const [,quoted,plain] of fold(query).matchAll(/"([^"]+)"|([^\s"]+)/g)){
+      const term=(quoted||plain).trim()
+      if(!term)continue
+      // Unquoted words can be prefixes. Quoted phrases must end on a whole word.
+      const end=quoted && /[\p{L}\p{M}\p{N}_]$/u.test(term)?'(?!'+word+')':''
+      parts.push('(?<!'+word+')'+escape(term).replace(/\s+/g,'\\s+')+end)
+    }
     const tests=parts.map(p=>new RegExp(p,'iu'))
     return {
-      test:txt=>!!txt&&!!terms.length&&tests.every(test=>test.test(fold(txt))),
+      test:txt=>{
+        if(!txt||!tests.length)return false
+        const text=fold(txt)
+        return tests.every(test=>test.test(text))
+      },
       spans:txt=>!parts.length?[]:[...fold(txt).matchAll(new RegExp(parts.join('|'),'giu'))].map(m=>[m.index,m[0].length])
     }
   }

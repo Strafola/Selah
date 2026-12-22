@@ -43,7 +43,7 @@ const key=()=>[book,ch,v].join(':'), chapter=()=>book+':'+ch, active=()=>marks[k
 const numbers=()=>rows.length?rows.map(r=>r.n):Array.from({length:Selah.length(book,ch)},(_,i)=>i+1)
 function citation(n,edition=version){
   const text=edition===version?rows[n-1]?.text:rows[n-1]?.parallel
-  return label(chapter()+':'+n)+' ('+edition+')'+(text?'\n'+text:'')
+  return text?label(chapter()+':'+n)+' ('+edition+')\n'+text:''
 }
 const peak=()=>rows.length||Selah.length(book,ch)
 
@@ -56,9 +56,9 @@ function readingControls(){
   const [,,start,end]=readingRange()
   const section=plan.unit==='section'
   const reference=paperPassage||section?label(chapter()+':'+start)+(start===end?'':'–'+end):label(chapter())
-  // A link from the paper shows its exact verses until the reader chooses a unit.
+  // Keep the exact paper or saved passage until the reader chooses a unit.
   for(const choice of unitChoices)choice.checked=!paperPassage&&choice.value===plan.unit
-  Selah.promises.context(paperPassage,key())
+  Selah.promises.context(paperPassage?.saved?null:paperPassage,key())
   $('heading').textContent=reference+' · '+version+(second?' / '+second:'')
   for(const [cmd,name] of [['prev','Previous'],['next','Next']]){
     const control=document.querySelector('#text [data-cmd="'+cmd+'"]')
@@ -340,6 +340,8 @@ function toggleStudy(show){
 function change(prop,value){
   return collection.setMark(key(),prop,value)
 }
+// Keep the editor on the same verse while the reader writes.
+$('note').onfocus=stopAudio
 $('note').oninput=e=>{
   const s=e.target.value
   change('note',s.trim()?s:'')
@@ -514,10 +516,13 @@ function verseBox(){
   modal('verse',label(chapter()),'<div class="numbers">'+numbers().map(n=>button('select',n,n,n===v?'chosen':'')).join('')+'</div>')
   dialog.querySelector('.chosen')?.scrollIntoView({block:'nearest'})
 }
-function stepVerse(delta){
-  const ns=numbers(),i=ns.indexOf(v)
+function stepVerse(delta,from=v){
+  const ns=numbers(),i=ns.indexOf(from)
   if(ns[i+delta])choose(ns[i+delta])
-  else say(delta===1?'End of chapter · Page Down for next':'Start of chapter · Page Up for previous')
+  else {
+    if(from!==v)choose(from)
+    say(delta===1?'End of chapter · Page Down for next':'Start of chapter · Page Up for previous')
+  }
 }
 function chapterFind(delta=1,include=false){
   if(!lastFind||!rows.length)return searchBox(true)
@@ -561,12 +566,13 @@ function searchBox(local=false,prefill=''){
       chapters.map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join(''):''
   }
   input.oninput=chapterChoice.onchange=clearResults
+  const plainArrow=e=>!e.defaultPrevented&&!e.isComposing&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey
   input.onkeydown=e=>{
     const first=results.querySelector('.result')
-    if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
+    if(e.key==='ArrowDown'&&first&&plainArrow(e)){e.preventDefault();first.focus()}
   }
   results.onkeydown=e=>{
-    if(!e.target.matches('.result') || !['ArrowDown','ArrowUp'].includes(e.key))return
+    if(!e.target.matches('.result') || !['ArrowDown','ArrowUp'].includes(e.key) || !plainArrow(e))return
     e.preventDefault()
     const next=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling
     if(next?.matches('.result'))next.focus()
@@ -703,14 +709,18 @@ async function copyText(value,feedback='Copied'){
 function share(id){
   const n=Number(id)||v
   const note=marks[chapter()+':'+n]?.note
-  const base=citation(n)+(second&&rows[n-1]?.parallel?'\n\n'+citation(n,second):'')
+  const base=[citation(n),second&&citation(n,second)].filter(Boolean).join('\n\n')
+  if(!base)return say('No separate verse in '+version)
   modal('share','Share passage',`<textarea id="shareText" rows="7" readonly>${esc(base)}</textarea>
     ${note?'<label><input id="include" type="checkbox">Include my note</label>':''}
     <p>${singleKeys?'For a quick copy, point at a verse in Bible reader and tap y twice.':'Copy this passage with its reference.'}</p>${button('copyShare','Copy passage','','primary')}`)
   if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+note:'')
 }
 function copyVerse(n=v,edition=version){
-  if(!busy&&bible)copyText(citation(n,edition),'Copied '+label(chapter()+':'+n)+' · '+edition)
+  if(busy||!bible)return
+  const text=citation(n,edition)
+  if(!text)return say('No separate verse in '+edition)
+  copyText(text,'Copied '+label(chapter()+':'+n)+' · '+edition)
 }
 let firstY=null
 function quickCopy(time){
@@ -912,14 +922,15 @@ function movePane(dir){
   if(next==='text'&&pane==='chapters'&&(pickBook!==book||pickCh!==ch))go(pickBook+':'+pickCh)
   focus(next)
 }
-function move(d){
+function move(d,fromVerse){
+  if(fromVerse)focus('text')
   if(pane==='books'){
     pickBook=order[Math.max(0,Math.min(65,order.indexOf(pickBook)+d))]
     pickCh=1;books()
   }else if(pane==='chapters'){
     pickCh=Math.max(1,Math.min(COUNTS[pickBook-1].length,pickCh+d));chapters()
   }else if(Math.abs(d)>1)choose(d>0?numbers().at(-1):numbers()[0])
-  else stepVerse(d)
+  else stepVerse(d,fromVerse)
 }
 function shortcut(e){
   const k=e.key
@@ -989,7 +1000,7 @@ function keyboard(e){
     if(k.startsWith('Arrow') || k===' ' || k==='Tab')return
   }
   const verseAction=['mark','share','note','audio'].includes(action)
-  if(e.target===voiceVolume&&!digit&&!verseAction&&action!=='color'&&binding!=='y'){
+  if(e.target===voiceVolume&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown','Escape','Enter'].includes(binding)){
     if(binding==='Escape')e.target.blur()
     return
   }
@@ -1010,14 +1021,15 @@ function keyboard(e){
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Escape','n','Shift+N','Home','End'].includes(binding)){
     e.preventDefault()
     if(e.repeat&&['Enter','Escape'].includes(binding))return
+    const fromVerse=e.target.closest('.verseRow')?Number(e.target.dataset.id):undefined
     if(e.target.matches('button'))e.target.blur()
     if(binding!=='Escape')pointerVerse=false
     if(binding==='Escape'){body.classList.remove('zen');if(small.matches)toggleStudy(false);pickBook=book;pickCh=ch;books();focus('text')}
     if(binding==='ArrowLeft')movePane(-1)
     if(binding==='ArrowRight')movePane(1)
-    if(binding==='ArrowDown')move(1)
-    if(binding==='ArrowUp')move(-1)
-    if(binding==='Home'||binding==='End')move(binding==='Home'?-1000:1000)
+    if(binding==='ArrowDown')move(1,fromVerse)
+    if(binding==='ArrowUp')move(-1,fromVerse)
+    if(binding==='Home'||binding==='End')move(binding==='Home'?-1000:1000,fromVerse)
     if(binding==='n'||binding==='Shift+N')chapterFind(binding==='n'?1:-1)
     if(k==='Enter'){if(pane==='books')focus('chapters');else if(pane==='chapters')go(pickBook+':'+pickCh);else toggleStudy(true)}
   }
