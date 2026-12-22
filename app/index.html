@@ -22,21 +22,30 @@
 <script defer src="breaks.js"></script>
 </head>
 <body class="on-break">
+<div id="modeBar">
+  <div class="wordmark">
+    <svg aria-hidden="true" width="22" height="28" viewBox="0 0 22 28" fill="currentColor"><path d="M1 1h20v26l-10-6-10 6z"/><path stroke="#16251e" stroke-width="2.3" d="M11 5v13M6 10h10"/></svg>
+    Selah
+  </div>
+  <div id="modes" role="group" aria-label="Reading mode">
+    <button id="journeyBtn" aria-pressed="true">Meet Jesus</button>
+    <button id="shortMode" aria-pressed="false">Short readings</button>
+    <button id="studyMode" aria-pressed="false">Bible reader</button>
+  </div>
+  <button id="revisit"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h10v14l-5-3-5 3z"/></svg>Saved<span class="wide"> passages</span> <small id="keptCount"></small></button>
+  <button id="backToBreaks" title="Return to your last reading (b)">← Back to reading</button>
+</div>
 <div id="breaks">
-  <div class="mast">
-    <div class="wordmark"><span aria-hidden="true">✝</span> Selah</div>
-    <span class="tagline">Scripture breaks</span>
-    <button id="mobileSections">Sections</button>
-    <button id="mobileTimer">Settings</button>
-    <button id="shortMode">Short readings</button>
-    <button id="studyMode">Bible reader <span aria-hidden="true">↗</span></button>
+  <div id="drawerBar">
+    <button id="mobileSections" aria-controls="library">Books</button>
+    <span id="drawerTitle"></span>
+    <button id="mobileTimer" aria-controls="settings">Options</button>
   </div>
   <div class="breakGrid">
-    <aside id="library" aria-label="Bible sections">
-      <button id="journeyBtn">Meet Jesus <small id="journeyCount"></small></button>
-      <button id="revisit">Read again <small id="keptCount"></small></button>
+    <aside id="library" aria-label="Choose a book">
+      <h2 class="panelTitle">Choose a book</h2>
       <div id="groups"></div>
-      <button id="aboutBreaks">Sources &amp; method</button>
+      <button id="aboutBreaks">About Selah &amp; sources</button>
     </aside>
     <section id="reading" aria-label="Scripture break">
       <div id="readInner">
@@ -49,34 +58,49 @@
         <p id="readingCue"></p>
         <div id="scripture" tabindex="0" aria-label="Passage text"></div>
         <div id="interpretations" hidden></div>
-        <details id="reflect" hidden><summary>A question to consider</summary><p></p></details>
+        <section id="reflect" hidden><h2>For reflection</h2><p></p>
+          <button id="seePromises" hidden>Read God’s promises →</button>
+        </section>
         <div id="finishLine"></div>
         <div id="notice" role="status"></div>
       </div>
     </section>
     <aside id="settings" aria-label="Reminders and reading settings">
-      <section id="prayerPanel">
-        <h2>Before you read</h2>
-        <p>Come to know God more closely. Ask the Holy Spirit to help you understand what you read and remember it when you need it.</p>
-        <button id="pray">Learn to pray →</button>
-      </section>
       <section id="guidePanel">
         <h2><label for="lesson">Meet Jesus</label></h2>
-        <select id="lesson"></select>
-        <div id="outline"></div>
-        <p>Take your time. Your place is saved as you scroll.</p>
+        <div class="studyPicker">
+          <span id="studyName" aria-hidden="true"></span>
+          <select id="lesson" aria-label="Choose a study"></select>
+        </div>
+        <div id="outline" aria-label="Passages in this study"></div>
+        <button id="promises">God’s promises →</button>
+        <p>We’ll save your place as you read.</p>
       </section>
-      <section class="pace">
-        <h2><label for="pace">Time per break</label></h2>
-        <select id="pace"><option value="quick">About 30 seconds</option><option value="passage">1–2 minutes</option><option value="long">About 5 minutes</option><option value="chapter">Whole chapter</option></select>
-        <details id="speedDetails"><summary>Reading speed</summary><label>Words per minute<input id="speed" type="number" step="5" min="60" max="600" required></label><button id="applySpeed" class="timerBtn">Apply</button></details>
+      <section class="pace" hidden>
+        <h2><label for="pace">How long is your break?</label></h2>
+        <select id="pace"><option value="quick">30 seconds</option><option value="passage">1–2 minutes</option><option value="long">5 minutes</option><option value="chapter">Rest of the chapter</option></select>
+        <div id="amount">
+          <label for="portion">How much would you like to read?</label>
+          <select id="portion">
+            <option value="120">A little less</option>
+            <option value="180">Usual amount</option>
+            <option value="255">A little more</option>
+            <option value="custom">Set my own speed</option>
+          </select>
+          <form id="speedDetails" hidden>
+            <label for="speed">Words per minute</label>
+            <div><input id="speed" type="number" inputmode="numeric" min="60" max="600" required><button id="applySpeed" class="timerBtn">Save</button></div>
+          </form>
+          <p>Take your time. This only changes the length of the passage.</p>
+        </div>
       </section>
-      <section id="breakBooks">
-        <h2 id="booksTitle"></h2>
-        <div id="bookChoices"></div>
+      <section id="prayerPanel">
+        <h2>Before you read</h2>
+        <p>Ask the Holy Spirit to help you understand God’s Word and grow closer to Him.</p>
+        <button id="pray">Learn to pray →</button>
       </section>
       <section id="reminders">
-        <h2>Reminders <span id="timerLight"></span></h2>
+        <h2>Reading reminders <span id="timerLight"></span></h2>
         <div id="ticker" role="timer" aria-label="Time remaining"></div>
         <div id="timerControls"></div>
         <p id="timerHelp"></p>
@@ -92,13 +116,15 @@
     <button id="infoClose" aria-label="Close">×</button>
     <h2 id="infoHeading">About these readings</h2>
     <div class="infoBody">
+      <h3>Why Selah?</h3>
+      <p>The King James translators wanted ordinary people to understand Scripture. In <a href="https://sites.pitt.edu/~hunter3/KJVbible/Preface.html" target="_blank" rel="noopener noreferrer">their 1611 preface</a>, they invite readers to ask God for understanding. Take time to pray. Read a passage again or compare two translations in Bible reader.</p>
       <h3>Book groups</h3>
       <p>The ten sections follow <a href="https://explorethebible.lifeway.com/wp-content/uploads/2023/03/Explore_the_Bible_Kids_Summer23_Print_Extras.pdf#page=33" target="_blank" rel="noopener noreferrer">Lifeway’s Bible Bookshelf</a>, also described by <a href="https://www.cru.org/us/en/train-and-grow/spiritual-growth/transferable-concept-11-how-to-study-the-bible-effectively.html" target="_blank" rel="noopener noreferrer">Cru</a>. The Law includes Genesis. Acts is New Testament history, and Revelation is prophecy.</p>
       <h3>Where to pause</h3>
       <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). We combine or split sections for short breaks and stay inside one chapter. The introductions are by Selah. Times are estimates.</p>
       <h3>Your place</h3>
-      <p>Meet Jesus offers twelve extended studies. Read as much as you like, then come back where you paused. For shorter readings, choose a Bible section and set your time per break. Only “Mark as read” advances the passage in a book. Your reading position stays on this device. Selah does not track game activity.</p>
-      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. KJV is the default. Try BSB for contemporary English, or compare editions in the Bible reader. Use “Keep” to collect passages to pray over and revisit.</p>
+      <p>Meet Jesus offers twelve extended studies. Read as much as you like, then come back where you paused. For shorter readings, choose a group on the left, then pick a book and a length. Only “Mark as read” advances the passage in a book. Your reading position stays on this device. Selah does not track game activity.</p>
+      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. KJV is the default. Try BSB for contemporary English, or compare editions in the Bible reader. Use “Save” to collect passages to pray over and revisit.</p>
       <h3>Further reading on 1 Peter</h3><p>Compare the <a href="https://www.usccb.org/sites/default/files/flipbooks/catechism/167/" target="_blank" rel="noopener noreferrer">Catechism, paragraphs 632–635</a>, <a href="https://learn.ligonier.org/devotionals/spirits-prison" target="_blank" rel="noopener noreferrer">Ligonier’s study on the spirits in prison</a> and <a href="https://www.thegospelcoalition.org/themelios/article/the-hopelessness-of-the-unevangelized/" target="_blank" rel="noopener noreferrer">Themelios, sections 3.1.9–10</a>. Selah’s commentary and prayers are separate from the Bible text.</p>
       <h3>Windows controls</h3><p>Switch to Selah with Alt+Tab. Right-click its system tray icon to enable Ctrl+Alt+S for this session. Optional desktop reminders can appear over other apps. Closing the program stops notifications.</p>
       <p>Open Bible reader → Sources for edition and commentary credits.</p>
@@ -108,8 +134,7 @@
   </dialog>
 </div>
 <header>
-  <button id="backToBreaks" title="Scripture breaks (b)">← Breaks</button>
-  <button data-cmd="menu" id="brand" aria-label="Selah menu"><b>✝</b> Selah</button>
+  <button data-cmd="menu" id="brand" aria-label="Selah menu">Menu</button>
   <button data-cmd="goto" class="jump" title="Go to a reference (Ctrl+G)"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
   <nav>
     <button data-cmd="search"><kbd>/</kbd> Search</button>
