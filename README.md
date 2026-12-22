@@ -8,9 +8,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.11/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 10** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.10) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 11** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.11) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.11/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -26,9 +26,9 @@ Selah opens on **What Jesus promises**. Choose a question or read from the begin
 
 ## Studies and Bible reading
 
-**Importance of Jesus Christ** begins with John 1. Follow [twelve studies](docs/guide.md) through Jesus’ life, death and resurrection. Read one passage at a time or choose **Show the whole study**. Each study ends with a question for prayer.
+**Importance of Jesus Christ** follows [four short readings in Luke](docs/guide.md) from Jesus’ birth to His resurrection. Each passage comes first, followed by a brief note with a link to the scholar’s work. Both the Bible text and the notes are available offline.
 
-![The first study open to John 1 with a gold word marker and a Resume button](docs/meet-jesus.png)
+![Birth, Forgiveness, The cross and Resurrection above the first reading in Luke 2](docs/meet-jesus.png)
 
 **Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Press **Alt+S** to search Scripture or **Alt+G** to go to a reference. Turn on **Help → Keyboard mode** to see the [shortcut buttons](docs/reading.md#reading-and-comparing) below the text.
 

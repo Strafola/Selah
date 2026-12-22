@@ -10,7 +10,7 @@ npm run standalone
 
 The static reader is in `dist/` and the single-file edition is in `release/Selah-KJV.html`. To regenerate the reading divisions, run `npm run sections`. Check for drift with `node scripts/sections.mjs --check`.
 
-For optional end-to-end tests, install Playwright for development with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `node tests/browser.cjs`. Set `CHROMIUM_PATH` to use an existing browser executable. The tests open both the source and standalone editions, navigate all twelve studies, check reading progress, exercise the timer and verify that the app makes no HTTP requests in these flows.
+For optional end-to-end tests, install Playwright for development with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `node tests/browser.cjs`. Set `CHROMIUM_PATH` to use an existing browser executable. The tests open both the source and standalone editions, check the four readings in Luke and their commentary sources, check reading progress, exercise the timer and verify that the app makes no HTTP requests in these flows.
 
 For Windows, install the .NET 10 SDK version in `global.json`. The first restore needs NuGet access. The first Windows build also needs access to Hugging Face for the two voice files. Run the following from the project root.
 

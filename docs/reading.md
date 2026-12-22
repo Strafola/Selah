@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.11/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -16,11 +16,13 @@ Point to a **(?)**, Tab to it, or tap it to see a numbered note. Move away, pres
 
 ## Importance of Jesus Christ
 
-The first study opens with John 1. Choose one of the twelve numbers at the top. Point to a number or Tab to it to see the title. Each number fills in as you read, including verses you read in Bible reader. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
+Choose **Birth**, **Forgiveness**, **The cross** or **Resurrection**. The [four-part guide](guide.md) follows Luke’s Gospel in order. Read both passages together or clear **Show both passages** to read one at a time. On a smaller screen, look under **Options**. Selah remembers your choice.
 
-Choose **Mark as read** after each passage. Stop for now or continue to the next passage. The last step is a question for reflection. Choose **Show the whole study** to see all its passages and the question together. Selah remembers your choice.
+The Bible text comes from your selected translation. The commentary underneath each passage summarizes a scholar’s work. Select the author’s name to read the source online. **See also** opens a related passage in Bible reader. Press **b** to return.
 
-If you finish study 12 with gaps, the guide takes you back to the first unfinished study. Once you’ve read all twelve, **Read Mark** opens Mark 1 in Bible reader. **Read again** returns to the first study and keeps your progress.
+Choose **Mark as read** to record the verses on screen. **Undo** keeps verses you had already read. The numbered circles also fill as you mark those verses in Bible reader. Missing a passage at the end? Selah brings you back to the first unfinished part. The guide closes with 1 Corinthians 15:3–4. **Read Mark** opens Mark 1 and **Read again** keeps your progress.
+
+**God’s promises** and **Learn to pray** are available throughout. You can use either without changing your place.
 
 ## Read a chapter or a section
 
@@ -151,7 +153,7 @@ Open **Study → Backup → Save study file** before moving to another device or
 
 - Older green highlights appear in coral, including those restored from a backup.
 - The file includes saved passages, notes, bookmarks, highlights, verses read in each chapter and your place in Importance of Jesus Christ. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
-- Older study files still work. They add only what they contain and leave your other entries alone.
+- Older study files still work. Selah uses the verses you’ve read to find your first unfinished passage in Luke. A number from the older guide no longer points to a different study.
 - Your gold word marker, scroll position, history and reminder settings stay on the device.
 
 The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links or updating WebView2 can contact external services.
