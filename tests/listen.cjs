@@ -138,7 +138,7 @@ module.exports = async source => {
     assert.equal(await page.textContent('#voice'),'Listen')
     assert.equal(await page.evaluate(()=>spoken.length),0)
 
-    await page.selectOption('#readingUnit','section')
+    await page.click('#readingUnit [value=section]')
     const last=page.locator('#page .line').last()
     const end=await last.getAttribute('data-id')
     assert.ok(+end<36)

@@ -14,7 +14,7 @@
       ["read", "Mark as read", "", "Click this when you finish reading. Selah counts those verses as read, and a chapter gets a ✓ when you’ve read all of it. Clicked too soon? Undo shows up right away."],
       ["save", "+ Save", "", "Keeps the whole passage in Saved. Choose Passages to see it again. To keep one verse, click Bookmark in Bible reader."],
       ["saved", "Saved", "", "Find passages, bookmarks, highlights and notes in one list. Choose a tab or type in the filter. Open takes you to the verse. If you remove something by mistake, click Undo."],
-      ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. Use Page Up and Page Down to move between sections or chapters."],
+      ["unit", "Whole chapter or one section", "", "Choose Whole Chapter or One section. The light side shows your choice. A link from What Jesus promises shows just the cited verses until you choose a side. Use Page Up and Page Down to move between readings."],
       ["reminders", "Reading reminders", "", "Choose how often to be reminded. Selah changes the window title when it’s time to read. You can also play a soft chime or show a desktop alert. Choose Preview to hear the chime."],
     ]],
     ['Find something', [
@@ -208,7 +208,7 @@
     if (key==='reminders') return $('readerReminders').click()
     if (outsideReader()) $('studyMode').click()
     await reader.ready
-    if (key==='unit') return $('readingUnit').focus()
+    if (key==='unit') return ($('readingUnit').querySelector(':checked') || $('readingUnit').querySelector('input')).focus()
     if (key==='study'||key==='refs') {
       reader.toggleStudy(true)
       if (key==='refs') $('refs').querySelector('button')?.focus()

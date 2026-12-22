@@ -44,6 +44,7 @@ const citation=()=>label(key())+' ('+version+')'+(line()?'\n'+line():'')
 const peak=()=>rows.length||Selah.length(book,ch)
 
 // A citation can cross a section boundary. Keep it separate from the saved reading unit.
+const unitChoices=$('readingUnit').querySelectorAll('input')
 let paperPassage=null
 const readingRange=()=>paperPassage?.range||P.range(plan,book,ch,v)
 let lastRead=null
@@ -51,7 +52,8 @@ function readingControls(){
   const [,,start,end]=readingRange()
   const section=plan.unit==='section'
   const reference=paperPassage||section?label(chapter()+':'+start)+(start===end?'':'–'+end):label(chapter())
-  $('readingUnit').value=paperPassage?'passage':plan.unit
+  // A link from the paper shows its exact verses until the reader chooses a unit.
+  for(const choice of unitChoices)choice.checked=!paperPassage&&choice.value===plan.unit
   Selah.promises.context(paperPassage,key())
   $('heading').textContent=reference+' · '+version+(second?' / '+second:'')
   for(const [cmd,name] of [['prev','Previous'],['next','Next']]){
@@ -91,7 +93,6 @@ $('readingUnit').onchange=e=>{
   paperPassage=null
   plan.unit=e.target.value
   progress.save()
-  e.target.blur()
   renderPage()
 }
 $('saveRange').onclick=()=>{
@@ -771,12 +772,17 @@ function keyboard(e){
     return
   }
   if(e.target.matches('select')&&k!=='b')return
+  if(e.target.name==='readingUnit'){
+    if(k==='Enter'){e.preventDefault();e.target.click();return}
+    if(k==='Escape'){e.target.blur();return}
+    if(k.startsWith('Arrow') || k===' ' || k==='Tab')return
+  }
   if(e.target===voiceVolume && k==='p' && !e.ctrlKey && !e.metaKey && !e.altKey){
     e.preventDefault()
     if(!e.repeat)audio()
     return
   }
-  if(e.target.matches('textarea,input')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
+  if(e.target.matches('textarea,input:not([name=readingUnit])')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
   if(e.altKey&&(e.ctrlKey||e.metaKey))return
   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
     const action=quickActions.get(e.altKey?'Alt+'+k.toUpperCase():k)

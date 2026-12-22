@@ -17,7 +17,7 @@ module.exports = async source => {
     assert.ok(await page.isVisible('#placeBar'))
   }
   const checkFit=async()=>{
-    for(const width of [420,700,1000,1366]){
+    for(const width of [320,420,700,1000,1121,1366]){
       await page.setViewportSize({width,height:720})
       const issues=await page.evaluate(()=>{
         const problems=[]
@@ -27,6 +27,10 @@ module.exports = async source => {
           const bounds=el.getBoundingClientRect()
           if(el.scrollWidth>el.clientWidth+1 || bounds.left < -1 || bounds.right>innerWidth+1)problems.push(selector)
         }
+        const unit=document.getElementById('readingUnit').getBoundingClientRect()
+        const dot=document.querySelector('#readingUnit+.helpDot').getBoundingClientRect()
+        if(dot.left<=unit.right || Math.abs(unit.top+unit.height/2-dot.top-dot.height/2)>.5)
+          problems.push('Reading switch and help button are misaligned')
         const prev=document.querySelector('#text [data-cmd=prev]').getBoundingClientRect()
         const name=document.getElementById('heading').getBoundingClientRect()
         if(prev.left<name.right-1)problems.push('chapter title overlaps Previous')
@@ -64,7 +68,7 @@ module.exports = async source => {
     }
     await key('Shift+Tab')
     assert.ok(await buttons.at(-2).evaluate(el=>el===document.activeElement))
-    await page.focus('#readingUnit')
+    await page.focus('#readingUnit input:checked')
     await key('Tab')
     assert.ok(await page.isVisible('#readingStrip .helpDot:focus'))
     await key('Tab')
@@ -121,7 +125,7 @@ module.exports = async source => {
     await legacy.click('#openHelp')
     assert.ok(await legacy.isChecked('#keyboardMode'))
     await legacy.uncheck('#keyboardMode')
-    await legacy.waitForSelector('body:not(.keyboardMode)')
+    await legacy.waitForFunction(()=>!document.body.classList.contains('keyboardMode') && localStorage.getItem('selah-terminal.keyboard')==='false')
     await legacy.keyboard.press('Escape')
     await legacy.reload()
     await legacy.waitForSelector('#page .line')

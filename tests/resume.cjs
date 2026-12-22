@@ -17,7 +17,7 @@ module.exports = async source => {
     assert.equal(await page.textContent('#where'),'John 1:1')
     await page.click('#clearWord')
     await page.evaluate(()=>Selah.reader.open('43:3:1'))
-    await page.selectOption('#readingUnit','section')
+    await page.click('#readingUnit [value=section]')
     const mark = page.locator('#markRead')
     await mark.dblclick()
     const readerUndo = await page.isVisible('#undoRead')

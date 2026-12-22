@@ -165,13 +165,14 @@
     <div id="columns" hidden></div>
     <div id="page" class="scroll" aria-label="Bible reading pane"></div>
     <div id="readingStrip" role="group" aria-label="Reading progress">
-      <select id="readingUnit" aria-label="How much to show">
-        <option value="passage" disabled hidden>Passage</option>
-        <option value="chapter">Whole chapter</option>
-        <option value="section">One section</option>
-      </select>
-      <button id="saveRange">+ Save</button>
-      <span id="readProgress" tabindex="-1" role="status"></span>
+      <div class="unitChoice">
+        <div id="readingUnit" role="radiogroup" aria-label="How much to show">
+          <label><input type="radio" name="readingUnit" value="chapter"><span>Whole Chapter</span></label>
+          <label><input type="radio" name="readingUnit" value="section"><span>One section</span></label>
+        </div>
+      </div>
+      <div class="saveChoice"><button id="saveRange">+ Save</button></div>
+      <div class="verseCount"><span id="readProgress" tabindex="-1" role="status"></span></div>
       <div id="readActions">
         <button id="undoRead" hidden>Undo</button>
         <button id="markRead" class="primary">Mark as read</button>
