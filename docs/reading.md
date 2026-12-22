@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe) · [Importance of Jesus Christ](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -139,7 +139,9 @@ The Study pane shows the most specific matching passage or a labeled chapter ove
 
 In Bible reader, select a verse and choose **Listen** or press **p**. Selah follows the spoken verse until the end of your chapter, section or linked passage. Press **p** again or choose **Stop** to stop. Starting playback does not mark verses as read.
 
-The Windows app includes **Heart**, Kokoro’s American English female voice. It creates speech on your computer. The first verse may take a few seconds to start. Proper names, older spellings and words with more than one pronunciation can sound different from what you expect. Follow along with the text. The browser edition uses an installed English voice and skips cloud voices. If the Windows app cannot load its speech engine, it also tries an installed voice. Heart uses the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+Use the slider beside **Listen** to change the reading volume. Press the arrow keys for small changes, **Home** to mute or **End** for full volume. Selah remembers the level when you reopen it. The reminder chime has its own setting.
+
+The Windows app includes **Heart**, Kokoro’s American English female voice. Selah loads Heart when it opens. When you settle on a verse, it prepares the first part on your computer without playing it. If you press **Listen** immediately after switching verses, there can still be a short wait. Proper names, older spellings and words with more than one pronunciation can sound different from what you expect. Follow along with the text. The browser edition uses an installed English voice and skips cloud voices. Installed voices may apply volume changes at the next verse. If the Windows app cannot load its speech engine, it also tries an installed voice. Heart uses the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
 
 ## Notes and privacy
 

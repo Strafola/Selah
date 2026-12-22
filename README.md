@@ -8,9 +8,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 9** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.9) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.9/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 10** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.10) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.10/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -38,7 +38,9 @@ Selah opens on **What Jesus promises**. Choose a question or read from the begin
 
 ## Listen or set a reminder
 
-In **Bible reader**, select a verse and choose **Listen** or press **p**. The Windows app includes Heart, a female voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). It reads on your computer with no account, voice download or internet connection. The browser edition uses a local English voice if one is installed.
+In **Bible reader**, select a verse and choose **Listen** or press **p**. The slider beside **Listen** changes the reading volume and remembers your setting. The Windows app loads the voice when Selah opens and prepares the selected verse in the background.
+
+Selah includes Heart, a female voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). It reads on your computer with no account, voice download or internet connection. The browser edition uses a local English voice if one is installed.
 
 Open **Reminders** to choose a reading interval. Select **Preview** to hear the gentle two-note chime. You can turn sound and desktop alerts on or off separately.
 
