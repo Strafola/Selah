@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace Selah;
 
 // Kokoro 1.0, CPU only. No network voice, microphone, user notes or audio files.
-// Keep one session for the window. The first Listen creates it off the UI thread.
+// Keep one session for the window. VoiceBuffer starts it off the UI thread.
 internal sealed class Voice : IDisposable
 {
     private readonly InferenceSession model;
@@ -99,7 +99,10 @@ internal sealed class Voice : IDisposable
                 NamedOnnxValue.CreateFromTensor("style", new DenseTensor<float>(style, [1, 256])),
                 NamedOnnxValue.CreateFromTensor("speed", new DenseTensor<float>(new float[] { 0.96f }, [1]))
             };
-            using var result = model.Run(inputs);
+            // Abandon obsolete preparation promptly when the selection changes.
+            using var options = new RunOptions();
+            using var registration = cancel.Register(() => options.Terminate = true);
+            using var result = model.Run(inputs, model.OutputNames, options);
             cancel.ThrowIfCancellationRequested();
             var samples = ((DenseTensor<float>)result.First().AsTensor<float>()).Buffer.Span;
             // Smooth the ends of each 24 kHz mono clip to avoid clicks.

@@ -13,9 +13,8 @@ internal sealed class ReaderWindow : Form
     private readonly WebView2 view;
     private readonly Icon appIcon;
     private Tray? tray;
-    private readonly Lazy<Voice> voice = new(() => new Voice());
-    private readonly SemaphoreSlim voiceGate = new(1, 1);
-    private CancellationTokenSource? speaking;
+    private readonly VoiceBuffer voice = new();
+    private int? speaking;
 
     internal ReaderWindow()
     {
@@ -87,7 +86,18 @@ internal sealed class ReaderWindow : Form
                 if (args.WebMessageAsJson.StartsWith("\"voice", StringComparison.Ordinal))
                 {
                     string message = args.TryGetWebMessageAsString();
-                    if (message == "voice-stop") speaking?.Cancel();
+                    const string prepare = "voice-prepare:";
+                    if (message == "voice-stop")
+                    {
+                        speaking = null;
+                        voice.Stop();
+                    }
+                    else if (message == "voice-prepare-stop" && speaking == null) voice.Stop();
+                    else if (message.StartsWith(prepare, StringComparison.Ordinal) && speaking == null)
+                    {
+                        string text = message[prepare.Length..];
+                        if (text.Length is > 0 and <= 2048) _ = voice.GetAsync(text);
+                    }
                     else if (message.StartsWith("voice:", StringComparison.Ordinal)) ReadVerse(message);
                     return;
                 }
@@ -120,32 +130,10 @@ internal sealed class ReaderWindow : Form
         var parts = message.Split(':', 3);
         if (parts.Length != 3 || !int.TryParse(parts[1], out int id) || id < 1 ||
             parts[2].Length is < 1 or > 2048) return;
-        speaking?.Cancel();
-        using var request = new CancellationTokenSource();
-        speaking = request;
-        var cancel = request.Token;
-        string samples = "";
-        try
-        {
-            await voiceGate.WaitAsync(cancel);
-            try
-            {
-                samples = await Task.Run(() =>
-                    Convert.ToBase64String(voice.Value.Render(parts[2], cancel)), cancel);
-            }
-            finally { voiceGate.Release(); }
-        }
-        catch (OperationCanceledException) { return; }
-        catch (Exception ex)
-        {
-            // On a PC without the native runtime, ask for an installed offline
-            // voice. Never switch voices halfway through a passage.
-            if (!voice.IsValueCreated) samples = "unavailable";
-            Debug.WriteLine(ex.Message);
-        }
-        finally { if (speaking == request) speaking = null; }
-
-        if (cancel.IsCancellationRequested || IsDisposed || Disposing) return;
+        speaking = id;
+        string samples = await voice.GetAsync(parts[2]);
+        if (speaking != id || IsDisposed || Disposing) return;
+        speaking = null;
         try
         {
             var core = view.CoreWebView2;
@@ -220,9 +208,8 @@ internal sealed class ReaderWindow : Form
     {
         if (disposing)
         {
-            speaking?.Cancel();
-            // Allow an in-flight native call to finish during process shutdown.
-            if (voice.IsValueCreated && voiceGate.CurrentCount == 1) voice.Value.Dispose();
+            speaking = null;
+            voice.Dispose();
             tray?.Dispose();
             tray = null;
         }

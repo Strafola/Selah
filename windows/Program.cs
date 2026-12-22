@@ -11,8 +11,12 @@ internal static class Program
             // Exercise the actual embedded weights and native runtime, without a speaker.
             try
             {
-                using var voice = new Voice();
-                byte[] pcm = voice.Render("The LORD is my shepherd; I shall not want.", default);
+                using var voice = new VoiceBuffer();
+                const string text = "The LORD is my shepherd; I shall not want.";
+                var prepared = voice.GetAsync(text);
+                if (voice.GetAsync(text) != prepared) throw new Exception("Duplicate speech request.");
+                byte[] pcm = Convert.FromBase64String(prepared.GetAwaiter().GetResult());
+                if (voice.GetAsync(text) != prepared) throw new Exception("Lost prepared audio.");
                 var samples = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, short>(pcm);
                 int peak = 0;
                 foreach (short sample in samples) peak = Math.Max(peak, Math.Abs((int)sample));
