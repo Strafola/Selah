@@ -193,6 +193,27 @@ test('Speed adjusts the word budget and longer settings reach farther in a long 
   assert.equal(end('chapter', 60), 176)
 })
 
+test('Less and more always change the range when another whole verse fits', () => {
+  assert.equal(P.restore({speed:120}).portion,'custom')
+  assert.equal(P.restore({portion:'invalid'}).portion,'usual')
+  for (const pace of ['quick','passage','long']) {
+    for (let b=1; b<=66; b++) {
+      const plan = P.restore({guided:false, book:b, pace})
+      plan.positions[b] = 0
+      for (const verses of kjv[b-1]) {
+        const {start,end} = P.passage(plan,b,kjv)
+        const less = P.passage({...plan,portion:'less'},b,kjv)
+        const more = P.passage({...plan,portion:'more'},b,kjv)
+        assert.equal(less.start,start)
+        assert.equal(more.start,start)
+        assert.ok(less.end >= start && (end === start ? less.end === start : less.end < end))
+        assert.ok(more.end <= verses.length && (end === verses.length ? more.end === end : more.end > end))
+        plan.positions[b] += verses.length
+      }
+    }
+  }
+})
+
 test('A stale or invalid reading never advances the cursor', () => {
   function reject(plan, part) {
     const before = structuredClone(plan)
