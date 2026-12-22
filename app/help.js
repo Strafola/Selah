@@ -32,6 +32,7 @@
       ["highlight", "Highlight", "c", "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
     ]],
     ['Extras', [
+      ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
       ["listen", "Listen", "p", "Your computer reads out loud, starting from the verse you picked. It’s a computer voice, so some names will sound odd. Click again to stop."],
       ["share", "Share", "s", "Gets the verse ready to paste into a message, with the reference on it. Your note stays out unless you check the box."],
       ["focus", "Focus", "f", "Hides the lists and side panels so it’s just you and the text. Press Esc to bring everything back."],

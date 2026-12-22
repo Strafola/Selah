@@ -370,7 +370,7 @@ function renderPage(reposition=true){
   else page.innerHTML=rows.slice(start-1,Math.max(end,v)).map(r=>{
     const mark=marks[chapter()+':'+r.n]||{}
     const col=(str,id)=>`<span class="phrase"><small>${esc(id)}</small>${phrase(str,id,r.n)}</span>`
-    return button('select',`<span class="n">${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${mark.bookmark?'*':''}${mark.note?'⁺':''}</em>`,
+    return button('select',`<span class="n"${version==='BSB'?'':' data-modern="'+chapter()+':'+r.n+'"'}>${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${mark.bookmark?'*':''}${mark.note?'⁺':''}</em>`,
       r.n,'line'+(r.n===v?' chosen':''),`data-color="${mark.highlight||''}" aria-pressed="${r.n===v}"`)
   }).join('')
   const chosen=page.querySelector('.chosen')

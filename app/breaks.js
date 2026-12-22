@@ -46,6 +46,12 @@
       const sup = document.createElement('sup')
       sup.textContent = n
       sup.dataset.number = n
+      if (edition !== 'BSB') {
+        sup.dataset.modern = [b,c,n].join(':')
+        sup.tabIndex = 0
+        sup.setAttribute('role','button')
+        sup.setAttribute('aria-label','Verse '+n+'. Hold Space for modern English.')
+      }
       const span = document.createElement('span')
       if (value) {
         span.innerHTML = place.verse(value,edition,[b,c,n].join(':'))

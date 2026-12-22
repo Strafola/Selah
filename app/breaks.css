@@ -4,7 +4,7 @@
   --edge:clamp(16px,2.2vw,40px);--sans:'Segoe UI',Arial,sans-serif;
 }
 body.on-break{padding:0;background:#161b1b}
-body.on-break > :not(#breaks,#modeBar,#helpTip,#dialog),body:not(.on-break) #breaks > :not(dialog),body.on-break #readerReminders{display:none!important}
+body.on-break > :not(#breaks,#modeBar,#helpTip,#modernVerse,#dialog),body:not(.on-break) #breaks > :not(dialog),body.on-break #readerReminders{display:none!important}
 body:not(.on-break) #breaks{display:contents}
 .utilities{display:flex;justify-self:end;align-items:center;gap:clamp(4px,1vw,20px)}
 #modeBar{

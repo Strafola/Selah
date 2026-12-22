@@ -81,6 +81,7 @@ Bible reader starts with a simple layout. Open **Help → Keyboard mode** to sho
 | Search all books, a Testament or the current book | / or Ctrl+S |
 | Find in the current chapter and repeat | Ctrl+F, then n / N |
 | Open the verse number grid | v |
+| See the selected verse in modern English | Hold e |
 | Open or hide Study | u |
 | Read commentary and switch authors | r or **Read more** |
 | Follow a cross-reference | 1 through 6 |
@@ -93,6 +94,8 @@ Bible reader starts with a simple layout. Open **Help → Keyboard mode** to sho
 | Focus on the text | f |
 | Increase or decrease text size | + / − |
 | Commands and help | Click Menu, Ctrl+P or ? |
+
+In either view, hold a verse number to see the Berean Standard Bible (BSB) wording. Let go to hide it. In Meet Jesus, you can also Tab to the number and hold Space. This leaves your gold word where it was. If you’re already reading the BSB, nothing changes.
 
 Use quotes around a phrase like `"living water"`. Unquoted terms may appear in any order within one verse. Searches use the primary translation. Compare aligns verse numbers and marks gaps where the selected edition has no separate verse. On narrow screens the two translations are stacked per verse.
 
