@@ -57,6 +57,7 @@ module.exports = async source => {
   }
   try {
     await page.goto(source.url())
+    await page.click('#journeyBtn')
     await page.waitForSelector('#scripture sup')
     await page.check('#wholeStudy')
     await page.waitForSelector('#scripture [data-verse="58:1:14"]')
@@ -72,7 +73,7 @@ module.exports = async source => {
     const box = await checkTip('translation')
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#helpTip')).opacity)>.98)
     assert.notDeepEqual(await dot('translation').evaluate(colors),before)
-    assert.match(await tip.innerText(),/lighteth/)
+    assert.match(await tip.innerText(),/AKJV/)
     assert.equal(await tip.locator('kbd:visible,button').count(),0)
     assert.ok(await tip.evaluate(el=>{
       const css=getComputedStyle(el)
@@ -112,6 +113,7 @@ module.exports = async source => {
     }
     await page.click('#openHelp')
     await help.waitFor()
+    assert.match(await help.locator('[data-topic=guide]').innerText(),/Importance of Jesus Christ/)
     const other = ['reader','size','search','history','bookmark','bookmarks','highlight','listen','share','focus','backup']
     for (const name of new Set([...guide,...reader,...other])) {
       const entry=help.locator('.helpEntry[data-topic="'+name+'"]')

@@ -27,6 +27,7 @@ module.exports = async source => {
       page.on('pageerror',err=>errors.push(err.message))
       page.on('request',req=>{if (/^https?:/.test(req.url())) errors.push(req.url())})
       await page.goto(source.url().split('#')[0])
+      await page.click('#journeyBtn')
       await page.waitForSelector('#scripture sup')
       assert.equal(await page.locator('#modeBar #revisit').count(),1)
     }
@@ -52,11 +53,11 @@ module.exports = async source => {
     await a.fill('#note','Bread of life')
     await b.click('#mark')
     await a.click('#colorBtn')
-    await a.click('[data-cmd=paint][data-id=Green]')
-    await a.waitForFunction(()=>document.getElementById('colorBtn').textContent==='Green')
+    await a.click('[data-cmd=paint][data-id=Coral]')
+    await a.waitForFunction(()=>document.getElementById('colorBtn').textContent==='Coral')
     const before=await marks(), kept=await passages()
     assert.deepEqual(before,{
-      '43:6:22':{bookmark:true,note:'Bread of life',highlight:'Green'},
+      '43:6:22':{bookmark:true,note:'Bread of life',highlight:'Coral'},
       '41:5:2':{bookmark:true,note:'A note in Mark'}
     })
     await openSaved()

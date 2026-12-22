@@ -33,7 +33,7 @@ const hash=()=>location.hash.slice(1).replaceAll('-',':')
 let [book,ch,v=1]=parse([hash(),read('location',''),'43:1:1'].find(valid))
 let pane='text',pickBook=book,pickCh=ch,order=[],popup='',popupIndex=-1
 const lookup=(items,id)=>items.find(m=>m.id===id)
-let version=lookup(VERSIONS,read('version','KJV'))?.id||'KJV'
+let version=lookup(VERSIONS,read('version','AKJV'))?.id||'AKJV'
 let author=lookup(AUTHORS,read('author',''))?.id||AUTHORS[0].id
 let second='',bible=null,parallel=null,commentary=null,commentError='',rows=[],requestNumber=0,commentRequest=0
 let query='',lastFind='',matches=[],busy=false,notice='',playing=false
@@ -589,7 +589,7 @@ function audio(){
 }
 
 function backup(){
-  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in Meet Jesus. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
+  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in the twelve studies. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
 }
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
@@ -607,7 +607,7 @@ $('file').onchange=async e=>{
 }
 function credits(){
   modal('credits','Sources and editions',`<h3>Bible texts</h3>
-    <p>${anchor('https://github.com/otseng/UniqueBible_Bibles','otseng / UniqueBible_Bibles')} · ${VERSIONS.length} English translations. The reader uses the 66 books shared by these modules. Blank verse numbers are kept in place. Translations can divide a passage differently.</p>
+    <p>${VERSIONS.length} English editions. AKJV, ASV and ERV come from ${anchor("https://openbible.com/textfiles/","OpenBible.com")}. The other nine come from ${anchor("https://github.com/otseng/UniqueBible_Bibles","UniqueBible")}. Blank verse numbers are kept in place. Translations can divide a passage differently.</p>
     ${VERSIONS.map(m=>row('setVersion',esc(m.name),m.id,m.id)).join('')}
     <h3>Commentaries</h3><p>${anchor('https://github.com/darrelwright/UniqueBible_Commentaries','darrelwright / UniqueBible_Commentaries')}. Historical commentary is shown separately from Scripture. The modules contain occasional gaps.</p>
     ${AUTHORS.map(m=>row('readAuthor',esc(m.name),m.id==='burkitt'?'New Testament':'Both Testaments',m.id)).join('')}
@@ -615,7 +615,7 @@ function credits(){
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. Listen uses your browser’s speech synthesis.</p>`)
 }
 const commands=[
-  ['breaks','Meet Jesus','b'],['promises','What Jesus promises',''],['read','Mark as read',''],['undo','Undo last reading',''],
+  ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['read','Mark as read',''],['undo','Undo last reading',''],
   ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
   ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
@@ -634,7 +634,7 @@ function resize(delta){
 }
 function openNote(){close();toggleStudy(true);$('note').focus()}
 const handlers={
-  breaks:()=>$('journeyBtn').click(),promises:Selah.promises.open,
+  breaks:()=>$('journeyBtn').click(),promises:()=>$('homeBtn').click(),backToPage:()=>Selah.returnToPage(),
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
   close,menu,help,credits,share,audio,backup,shelf,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
   go,book:id=>{go(P.firstUnread(plan,+id)||id+':1:1');focus('chapters')},
@@ -721,7 +721,7 @@ function keyboard(e){
   }
   if(e.altKey)return
   if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
-  const shortcuts={b:'breaks',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
+  const shortcuts={b:'backToPage',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
   if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
   if(k==='Tab')return
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){

@@ -34,6 +34,7 @@ module.exports = async source => {
   page.on('pageerror',err=>issues.push(err.message))
   try{
     await page.goto(source.url())
+    await page.click('#journeyBtn')
     await page.waitForSelector('#scripture sup')
     await key('Tab')
     await page.focus('#finishLine [data-break=read]')

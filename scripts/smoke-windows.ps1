@@ -39,7 +39,7 @@ try {
     $timeout = [Diagnostics.Stopwatch]::StartNew()
     # A passage title comes from JavaScript running inside the embedded WebView.
     # The initial WinForms title and the HTML loading title must not pass.
-    $passage = '\d+:\d+(?:[–-]\d+)?\s+·\s+Selah$'
+    $passage = '^(?:What Jesus promises|.+\d+:\d+(?:[–-]\d+)?)\s+·\s+Selah$'
     do {
         Start-Sleep -Milliseconds 250
         $first.Refresh()

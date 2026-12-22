@@ -27,26 +27,32 @@ const run=async (browser,edition)=>{
  }
  const url=pathToFileURL(path.resolve(edition)).href
  await page.goto(url)
+ await page.waitForSelector('#promiseHome #promisesPaper')
+ assert.ok(await page.isHidden('#studyPath'))
+ assert.equal(await page.getAttribute('#homeBtn','aria-pressed'),'true')
+ await click('#journeyBtn')
  await page.waitForSelector('#scripture sup')
+ assert.equal(await page.inputValue('#breakVersion'),'AKJV')
  if(edition==='app/index.html'){
-   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf']]){
+   for(const group of [['help','resume','lists','path'],['saved','simple','modern','shelf'],['search','fades']]){
      await Promise.all(group.map(name=>require('./'+name+'.cjs')(page)))
    }
  }
  await require('./promises.cjs')(page)
+ await require('./editions.cjs')(page)
  await page.check('#wholeStudy')
  await page.waitForSelector('#scripture [data-verse="58:1:14"]')
  assert.equal(await count('.part'),4)
  assert.match(await page.title(),/John 1:1–18/)
  assert.equal(await count('#scripture sup'),72)
- assert.deepEqual(await page.locator('#modes button').allTextContents(),['Meet Jesus','Bible reader'])
+ assert.deepEqual(await page.locator('#modes button').allTextContents(),['What Jesus promises','Importance of Jesus Christ','Bible reader'])
  assert.equal(await count('#modes [aria-pressed=true]'),1)
  assert.match(await text('#reflect'),/comes to Him .*John 6:37/)
  await click('#promises')
  await page.waitForSelector('#learnBody details[open]')
  assert.match(await text('#learnBody'), /in no wise cast out/)
  assert.match(await text('#learnBody'), /I stand at the door, and knock/)
- assert.match(await text('#learnBody'), /ye shall seek me, and find me/)
+ assert.match(await text('#learnBody'), /you shall seek me, and find me/)
  assert.equal(await count('#learnBody option'),6)
  const themes=await page.locator('#learnBody option').allTextContents()
  let total=0
@@ -299,7 +305,7 @@ const run=async (browser,edition)=>{
  assert.equal(await text('#mark'),'Bookmark')
  await click('#mark')
  await click('#colorBtn')
- await click('[data-cmd="paint"][data-id="Green"]')
+ await click('[data-cmd="paint"][data-id="Coral"]')
  await onlyMark('#page',value)
  const markedLine='#page .line[data-id="45"]'
  const secondWord=page.locator(markedLine+' [data-word]').nth(1)
@@ -319,7 +325,7 @@ const run=async (browser,edition)=>{
  assert.equal(await count('#page [data-edition="KJV"] '+currentWord),0)
  await other.click()
  assert.equal(await count('#page '+currentWord),0)
- assert.equal(await page.locator(markedLine).getAttribute('data-color'),'Green')
+ assert.equal(await page.locator(markedLine).getAttribute('data-color'),'Coral')
  assert.equal(await text('#mark'),'Bookmarked')
  await click('#compare')
  await secondWord.click()
@@ -346,7 +352,7 @@ const run=async (browser,edition)=>{
  assert.equal(await count('#page .line'),45)
  assert.deepEqual(await chapters(),{'41:1':[1,2,3,4,5,6,7,8]})
  assert.deepEqual(await saved('selah.breaks.v1'),old)
- assert.equal((await saved('selah-terminal.marks'))['41:1:45'].highlight,'Green')
+ assert.equal((await saved('selah-terminal.marks'))['41:1:45'].highlight,'Coral')
  await click('#markRead')
  await page.reload()
  await page.waitForSelector('#page .line')

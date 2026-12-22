@@ -5,6 +5,8 @@
   const P = SelahPlan, shared = Selah.progress, plan = shared.plan, timerKey = 'selah.timer.v1'
   const native = !!window.chrome?.webview
   const active = () => document.body.classList.contains('on-break')
+  const onPaper = () => document.body.classList.contains('showPaper')
+  const inStudy = () => active() && !onPaper()
   const button = (action, title, className = '') => '<button class="'+className+'" data-break="'+action+'">'+title+'</button>'
   const get = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
   let temporary = false
@@ -13,7 +15,8 @@
     catch { temporary = true }
     if (temporary) $('progress').textContent = 'Storage unavailable · progress is temporary'
   }
-  let edition = VERSIONS.some(v => v.id === get('selah-terminal.version')) ? get('selah-terminal.version') : 'KJV'
+  let edition = VERSIONS.some(v => v.id === get('selah-terminal.version')) ? get('selah-terminal.version') : 'AKJV'
+  let studyLast = get('selah.studyLast') === true
   let font = Math.max(17, Math.min(32, Number(get('selah.breaks.font')) || 22))
   let current, undo, requestNumber = 0, busy, readingDone = false
   const storePlan = shared.save
@@ -189,7 +192,7 @@
   }
   const scrollKey = part => 'selah.breaks.place.'+part.scene+(part.whole?'':'.'+part.step)
   function rememberScroll() {
-    if (!current || readingDone || busy || !active()) return
+    if (!current || readingDone || busy || !inStudy()) return
     const reader = $('reading')
     const extent = reader.scrollHeight-reader.clientHeight
     if (extent > 0) put(scrollKey(current), {id:current.id, end:current.end, ratio:reader.scrollTop/extent})
@@ -199,7 +202,7 @@
   window.addEventListener('pagehide',rememberScroll)
   function progress() {
     $('progress').textContent = temporary || shared.temporary ? 'Storage unavailable · progress is temporary' :
-      'Meet Jesus · '+(SelahJourney[plan.scene]?.title || 'Complete')
+      'Importance of Jesus Christ · '+(SelahJourney[plan.scene]?.title || 'Complete')
   }
   function syncModes() {
     const before = active() ? $('timerInfo') : $('position')
@@ -209,7 +212,8 @@
       plan.mode = mode
       storePlan()
     }
-    $('journeyBtn').setAttribute('aria-pressed',String(active()))
+    $('homeBtn').setAttribute('aria-pressed',String(onPaper()))
+    $('journeyBtn').setAttribute('aria-pressed',String(inStudy()))
     $('studyMode').setAttribute('aria-pressed',String(!active()))
     progress()
   }
@@ -224,7 +228,7 @@
   }
   function title() {
     const due = seconds === 0
-    if (active()) document.title = (due ? 'Break ready' : current?.label || $('passageTitle').textContent)+' · Selah'
+    if (active()) document.title = (due ? 'Break ready' : onPaper() ? 'What Jesus promises' : current?.label || $('passageTitle').textContent)+' · Selah'
     else Selah.reader.updateTitle()
     $('readerReminders').textContent = due ? '● Reading ready' : 'Reminders'
   }
@@ -295,7 +299,7 @@
     $('scripture').replaceChildren()
     if (!current) {
       busy = false
-      $('passageTitle').textContent = 'Meet Jesus complete'
+      $('passageTitle').textContent = 'Importance of Jesus Christ complete'
       $('readingCue').textContent = 'Continue with the Gospel of Mark, or choose a study to read again.'
       $('finishLine').innerHTML = button('again','Read again','secondary')+button('mark','Read Mark →','positive')
       $('breakVersion').hidden = true
@@ -351,7 +355,7 @@
       const position = get(scrollKey(current))
       // Restore later reading first. A marker below it still takes priority.
       document.fonts.ready.then(() => {
-        if (serial !== requestNumber || !active()) return
+        if (serial !== requestNumber || !inStudy()) return
         const reader = $('reading')
         if (position?.id === current.id && position.end === current.end && position.ratio > 0 && position.ratio <= 1) {
           reader.scrollTop = position.ratio*(reader.scrollHeight-reader.clientHeight)
@@ -360,7 +364,7 @@
         if (gold && gold.getBoundingClientRect().bottom > reader.getBoundingClientRect().bottom) place.reveal(reader,gold.parentElement)
       })
       if (count || current.reflection) finishControls()
-      else show('Select KJV to read these verse numbers.')
+      else show('Select AKJV to read these verse numbers.')
     } catch (error) {
       if (serial === requestNumber) {
         show(error.message)
@@ -385,24 +389,40 @@
     if (!active()) return
     rememberScroll()
     drawer()
+    if (onPaper()) {
+      Selah.promises.leave()
+      document.body.classList.remove('showPaper')
+    }
     Selah.reader.open(id,version,citation)
     syncModes()
   }
-  $('journeyBtn').onclick = () => {
-    if (active()) return
+  function openPage(study) {
+    if (onPaper()) Selah.promises.leave()
+    if (inStudy()) rememberScroll()
+    if (!active()) edition = Selah.reader.version
     drawer()
     Selah.reader.hide()
     try { history.replaceState({},'',location.pathname+location.search) } catch { /* Restricted local file URL. */ }
-    edition = Selah.reader.version
-    paintPassage()
+    studyLast = study
+    put('selah.studyLast',study)
+    document.body.classList.toggle('showPaper',!study)
+    if (study) paintPassage()
+    else {
+      syncModes()
+      Selah.promises.open()
+      title()
+    }
   }
-  $('studyMode').onclick = () => openReader(place.marked($('scripture')) ? place.saved.ref : undefined)
+  $('homeBtn').onclick = () => { if (!onPaper()) openPage(false) }
+  $('journeyBtn').onclick = () => { if (!inStudy()) openPage(true) }
+  Selah.returnToPage = () => openPage(studyLast)
+  $('studyMode').onclick = () => openReader(inStudy() && place.marked($('scripture')) ? place.saved.ref : undefined)
   $('resumeWord').onclick = () => {
     if (!place.saved) return
     const {ref,version} = place.saved
     drawer()
     if (active()) {
-      if (!place.reveal($('reading'),$('scripture'),true)) openReader(ref,version)
+      if (onPaper() || !place.reveal($('reading'),$('scripture'),true)) openReader(ref,version)
     } else if (!place.reveal($('page'),$('page'),true) || !$('page').clientHeight) {
       Selah.reader.open(ref,version)
     }
@@ -449,7 +469,7 @@
       drawPath()
       finishControls()
       progress()
-      show(temporary || shared.temporary ? 'Progress is temporary on this device.' : 'Progress saved in both Meet Jesus and Bible reader.')
+      show(temporary || shared.temporary ? 'Progress is temporary on this device.' : 'Progress saved in both Importance of Jesus Christ and Bible reader.')
     } else if (cmd === 'undo' && undo) {
       shared.undo(undo)
       paintPassage()
@@ -504,7 +524,7 @@
     displayTimer(value)
     if (value === 0 && alerted !== clock.due) {
       alerted = clock.due
-      if (active() && readingDone && !document.hasFocus()) paintPassage()
+      if (inStudy() && readingDone && !document.hasFocus()) paintPassage()
       if (!notify || document.hasFocus()) return
       if (native) window.chrome.webview.postMessage('remind')
       else if (window.Notification?.permission === 'granted') {
@@ -541,13 +561,13 @@
   }
   document.addEventListener('selah-progress', () => {
     if (seconds === -1) timerMode = ''
-    if (active()) paintPassage()
+    if (inStudy()) paintPassage()
   })
   window.addEventListener('storage', e => {
     if (e.key === timerKey) { clock = get(timerKey)||{}; tick() }
   })
   function returnToReader() {
-    if (away && readingDone && active() && !$('breakInfo').open && !$('learn').open) paintPassage()
+    if (away && readingDone && inStudy() && !$('breakInfo').open && !$('learn').open) paintPassage()
     away = false
     tick()
   }
@@ -563,7 +583,7 @@
     if (shared.start) Selah.reader.open(shared.start)
     else Selah.reader.open()
   }
-  if (active()) paintPassage()
+  if (active()) openPage(studyLast)
   else {
     syncModes()
     Selah.reader.refresh()

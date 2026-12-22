@@ -3,19 +3,19 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const dialog = $('dialog'), theme = $('paperTheme'), bar = $('paperContext')
+  const home = $('promiseHome'), scroll = $('paperScroll'), jump = $('paperJump')
   const paper = document.createElement('article')
   paper.id = 'promisesPaper'
   const tip = document.createElement('aside')
   tip.id = 'paperTip'
   tip.setAttribute('role','tooltip')
-  tip.hidden = true
   const notes = new Map()
   const books = [...BOOKS,'Psalm'].join('|')
   const references = new RegExp('Gospel of John|\\b(?:'+books+') \\d+(?::\\d+(?:–\\d+)?)?','g')
-  let origin, dismiss, savedTop = 0, savedFocus
+  let origin, dismiss, savedFocus
   try { theme.value = localStorage.getItem('selah.paper.theme') || 'system' } catch {}
   const applyTheme = () => {
-    dialog.dataset.paperTheme = tip.dataset.paperTheme = theme.value
+    home.dataset.paperTheme = tip.dataset.paperTheme = theme.value
   }
   applyTheme()
   theme.onchange = () => {
@@ -65,10 +65,7 @@
         e.preventDefault()
         const marker = tip.contains(link) ? origin : null
         const fromPaper = paper.contains(marker || link)
-        if (fromPaper) {
-          savedTop = $('content').scrollTop
-          savedFocus = marker || link
-        }
+        if (fromPaper) savedFocus = marker || link
         const note = marker?.dataset.note
         hideNote()
         Selah.openCitation({range:[b,c,start,end],note})
@@ -126,12 +123,50 @@
   }
   render()
 
+  scroll.append(paper)
+  const headings = [...paper.querySelectorAll('h1,h2')]
+  const links = headings.map((heading,i)=>{
+    const name = i ? heading.textContent : 'Introduction'
+    const button = add($('paperLinks'),'button',name)
+    button.onclick = () => visit(i)
+    add(jump,'option',name).value = i
+    heading.tabIndex = -1
+    return button
+  })
+  // The final questions and Notes can share the same scroll position.
+  let bottomHeading
+  function visit(i) {
+    savedFocus = null
+    scroll.scrollTop = i ? headings[i].offsetTop-24 : 0
+    bottomHeading = i
+    track()
+    headings[i].focus({preventScroll:true})
+  }
+  function track() {
+    if (home.hidden || !scroll.clientHeight) return
+    const bottom = scroll.scrollTop+scroll.clientHeight >= scroll.scrollHeight-2
+    if (!bottom) bottomHeading = undefined
+    const index = bottom ? (bottomHeading ?? headings.length-1) : headings.findLastIndex(el=>el.offsetTop<=scroll.scrollTop+56)
+    const active = Math.max(0,index)
+    jump.value = active
+    links.forEach((link,i)=>{
+      if (i===active) link.setAttribute('aria-current','location')
+      else link.removeAttribute('aria-current')
+    })
+  }
+  jump.onchange = () => visit(Number(jump.value))
+  scroll.onscroll = track
+  window.addEventListener('resize',track)
   function open() {
     hideNote()
-    Selah.reader.modal('promises','What Jesus promises','','paperTheme')
-    $('content').append(paper)
-    $('content').scrollTop = savedTop
-    if (savedFocus?.isConnected) savedFocus.focus({preventScroll:true})
+    scroll.scrollTop = savedTop
+    track()
+    if (savedFocus) savedFocus.focus({preventScroll:true})
+  }
+  let savedTop = 0
+  function leave() {
+    savedTop = scroll.scrollTop
+    hideNote()
   }
 
   // Only show paper notes beside directly related verses. They stay separate
@@ -162,8 +197,8 @@
     origin.removeAttribute('aria-describedby')
     origin.setAttribute('aria-expanded','false')
     origin = null
-    tip.hidden = true
-    tip.remove()
+    tip.inert = true
+    tip.classList.remove('visible')
   }
   function showNote(button) {
     clearTimeout(dismiss)
@@ -175,9 +210,13 @@
     add(tip,'sup',n)
     inline(tip,notes.get(n))
     ;(button.closest('dialog') || document.body).append(tip)
-    tip.hidden = false
+    tip.inert = false
     button.setAttribute('aria-describedby',tip.id)
     button.setAttribute('aria-expanded','true')
+    placeNote(button)
+    tip.classList.add('visible')
+  }
+  function placeNote(button) {
     const r = button.getBoundingClientRect(), gap = 8
     // Leave the verse visible when there’s room above its note button.
     tip.style.maxHeight = ''
@@ -235,10 +274,8 @@
     if (origin.matches(':focus-visible,:hover') && e.target.contains(origin)) {
       const rect = origin.getBoundingClientRect()
       if (rect.bottom<0 || rect.top>innerHeight) return hideNote()
-      const button=origin
-      hideNote()
-      showNote(button)
+      placeNote(origin)
     } else hideNote()
   },true)
-  Selah.promises = {open,context}
+  Selah.promises = {open,leave,context}
 })()

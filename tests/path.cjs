@@ -7,6 +7,7 @@ module.exports = async source => {
   const plan = ()=>page.evaluate(()=>Selah.progress.plan)
   try {
     await page.goto(source.url())
+    await page.click('#journeyBtn')
     await page.waitForSelector('#scripture sup')
     assert.equal(await page.locator('.part').count(),1)
     assert.equal(await page.locator('.stone').count(),12)
@@ -59,7 +60,7 @@ module.exports = async source => {
     await stone(11).click()
     await click('read')
     await click('continue')
-    assert.equal(await page.textContent('#passageTitle'),'Meet Jesus complete')
+    assert.equal(await page.textContent('#passageTitle'),'Importance of Jesus Christ complete')
     await click('again')
     assert.equal((await plan()).scene,0)
     assert.equal(await page.locator('.stone span').count(),12)

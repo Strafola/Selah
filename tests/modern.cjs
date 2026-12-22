@@ -44,6 +44,7 @@ module.exports = async source => {
   }
   try{
     await page.goto(source.url().split('#')[0])
+    await page.click('#journeyBtn')
     await page.waitForSelector(guideNumber)
     await page.evaluate(()=>document.fonts.ready)
     const modern=/The Word became flesh and made His dwelling among us/
@@ -67,7 +68,7 @@ module.exports = async source => {
     await page.waitForSelector('#scripture [data-edition=BSB]')
     assert.match(await guideVerse.innerText(),modern)
     await hold('#reading',guideNumber,null)
-    await page.selectOption('#breakVersion','KJV')
+    await page.selectOption('#breakVersion','AKJV')
     await page.waitForSelector('#scripture [aria-current=location]')
     await page.click('#studyMode')
     await page.waitForSelector('#page [aria-current=location]')

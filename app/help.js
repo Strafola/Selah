@@ -2,10 +2,11 @@
   'use strict'
   const groups = [
     ['Start here', [
-      ["guide", "Meet Jesus", "", "Twelve studies about who Jesus is, starting in John 1. Each one puts a few Bible passages together and ends with a question to think about. Go in order or pick any study from the list."],
-      ["reader", "Bible reader", "b", "The whole Bible, all 66 books. Look up verses, compare translations and write notes here. Press b to go back and forth between this and Meet Jesus."],
-      ["translation", "Translation", "t", "Same Bible, different English. KJV is the old one, with words like “lighteth” and “cometh”. If that slows you down, try BSB. It’s in the English people speak today."],
-      ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. Meet Jesus and Bible reader each remember their own size."],
+      ["promises", "What Jesus promises", "", "Start here. Choose a question or read from the beginning. Click a Bible reference to read the passage, then return to your place."],
+      ["guide", "Importance of Jesus Christ", "", "Twelve studies about who Jesus is, starting in John 1. Each one puts a few Bible passages together and ends with a question to think about. Go in order or pick any study from the list."],
+      ["reader", "Bible reader", "b", "The whole Bible, all 66 books. Look up verses, compare translations and write notes here. Press b to switch between Bible reader and the page you came from."],
+      ["translation", "Translation", "t", "Selah starts with the American King James Version (AKJV). It updates words and spelling from the KJV. You can change translations at any time."],
+      ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. The studies and Bible reader each remember their own size."],
     ]],
     ['Keep your place', [
       ["word", "The gold word", "", "Click the last word you read and it turns gold. You can close Selah and come back next week. Click Resume at the bottom and you’ll land on that same word."],
@@ -50,9 +51,8 @@
   const tip = document.createElement('div')
   tip.id = 'helpTip'
   tip.role = 'tooltip'
-  tip.hidden = true
   document.body.append(tip)
-  let owner, delay, leave, fade
+  let owner, delay, leave
   function hide() {
     clearTimeout(delay)
     clearTimeout(leave)
@@ -60,7 +60,6 @@
     owner.removeAttribute('aria-describedby')
     owner = null
     tip.classList.remove('visible')
-    fade = setTimeout(() => { tip.hidden = true },150)
   }
   function place() {
     if (!owner) return
@@ -94,7 +93,6 @@
   function show(el,key) {
     hide()
     if ((!enabled && !el.dataset.tip) || !el.isConnected) return
-    clearTimeout(fade)
     owner = el
     el.setAttribute('aria-describedby',tip.id)
     const dialog = el.closest('dialog')
@@ -102,10 +100,9 @@
     tip.replaceChildren()
     if (el.dataset.tip) element('strong',el.dataset.tip,tip)
     else explain(tip,key,!dialog && (!guide() || key==='reader'))
-    tip.hidden = false
     tip.style.maxHeight = ''
     place()
-    tip.classList.add('visible')
+    if (owner) tip.classList.add('visible')
   }
   function dot(el,key,location='afterend',wrap=false) {
     if (!el) return
@@ -146,7 +143,7 @@
   dot(document.querySelector('label[for=note]'),'note')
   decorateGuide()
   const actions = {
-    guide:['Open Meet Jesus'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
+    promises:['Open What Jesus promises'],guide:['Open Importance of Jesus Christ'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
     saved:['Open Saved'],unit:['Choose how much to read'],reminders:['Set reminders'],
     goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open the shelf','shelf'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
@@ -158,7 +155,7 @@
     global:'search',local:'search',shelf:'shelf',history:'history',sort:'books',study:'study',authors:'commentary',comment:'commentary',
     compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',audio:'listen',
     share:'share',focus:'focus',backup:'backup',read:'read',breaks:'guide'}
-  const ids = {journeyBtn:'guide',studyMode:'reader',fontUp:'size',fontDown:'size',resumeWord:'word',
+  const ids = {homeBtn:'promises',journeyBtn:'guide',studyMode:'reader',fontUp:'size',fontDown:'size',resumeWord:'word',
     markRead:'read',readerReminders:'reminders'}
   function feature(el) {
     if (!el) return
@@ -221,6 +218,7 @@
 
   async function activate(key) {
     reader.close()
+    if (key==='promises') return $('homeBtn').click()
     if (key==='guide') return $('journeyBtn').click()
     if (key==='saved') return $('revisit').click()
     if (key==='reminders') return $('readerReminders').click()

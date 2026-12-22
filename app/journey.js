@@ -1,4 +1,4 @@
-// Meet Jesus. Original devotional introductions and prompts are separate from
+// Importance of Jesus Christ. Original devotional introductions and prompts are separate from
 // Scripture. The references are [book, chapter, first verse, last verse].
 // The reader shows every range in full, independent of the short-break setting.
 globalThis.SelahJourney = [

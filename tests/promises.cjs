@@ -9,7 +9,7 @@ module.exports = async source => {
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
   page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
-  const paper=page.locator('#dialog[open][data-kind=promises] #promisesPaper')
+  const paper=page.locator('#promiseHome #promisesPaper')
   const ref=name=>paper.getByText(name,{exact:true})
   const note=n=>paper.locator('button.paperNote[data-note="'+n+'"]').first()
   const tip=page.locator('#paperTip[role=tooltip]')
@@ -36,7 +36,7 @@ module.exports = async source => {
     })
     assert.equal(colors[1]>colors[0],light)
     assert.ok((Math.max(...colors)+.05)/(Math.min(...colors)+.05)>=4.5)
-    assert.ok(await page.locator('#content').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    assert.ok(await page.locator('#paperScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
   async function read(name){
     await paper.waitFor({state:'hidden'})
@@ -49,8 +49,6 @@ module.exports = async source => {
   }
   try{
     await page.goto(source.url().split('#')[0])
-    await page.waitForSelector('#scripture sup')
-    await page.click('#guidePromises')
     await paper.waitFor()
     assert.equal(await page.inputValue('#paperTheme'),'system')
     assert.equal(await paper.locator('h1').textContent(),'What Jesus promises those who believe')
@@ -66,6 +64,16 @@ module.exports = async source => {
     }
     for(let i=1;i<=16;i++)assert.ok(await note(i).isVisible(),'Note '+i)
     await checkTheme(true)
+    const questions=page.locator('#paperLinks button')
+    assert.equal(await questions.count(),await paper.locator('h1,h2').count())
+    await questions.filter({hasText:'Can I lose it?'}).click()
+    assert.ok(await page.locator('#paperScroll').evaluate(el=>el.scrollTop>100))
+    for (const label of ['Where do Christians disagree?', 'Notes', 'Where do Christians disagree?']) {
+      await questions.filter({hasText:label}).click()
+      assert.equal(await page.textContent('#paperLinks [aria-current]'), label)
+    }
+    await questions.first().click()
+    assert.equal(await page.locator('#paperScroll').evaluate(el=>el.scrollTop),0)
     await page.emulateMedia({colorScheme:'dark'})
     await checkTheme(false)
     for(const width of [420,1000]){
@@ -91,7 +99,7 @@ module.exports = async source => {
 
     await ref('John 3:16').click()
     await read('John 3:16')
-    await page.waitForSelector('#page .chosen [data-edition=KJV]')
+    await page.waitForSelector('#page .chosen [data-edition=AKJV]')
     assert.equal(await page.inputValue('#readingUnit'),'passage')
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('selah.progress.v2')).unit),'chapter')
     await back()
