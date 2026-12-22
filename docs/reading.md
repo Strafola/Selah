@@ -1,45 +1,51 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.3/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.4/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
 
-## Pick up where you left off
+## Choose where to start
 
-Choose **Meet Jesus**, **Read by book**, or **Bible reader** at the top of the window. The highlighted button shows where you are. **Back to reading** returns you to the study or short passage you left. Press **b** to move between that reading and the full Bible. The shortcut stays out of the way while you type a note.
+Use **Meet Jesus** and **Bible reader** at the top of the window, or press **b** to switch. The shortcut stays out of the way while you type a note.
 
-**Meet Jesus** opens with John 1. Use the study list to change lessons or choose a reference to jump to it. The guide remembers how far you scrolled. Select **God’s promises** for more passages by topic. Choose a title to open the passage, then **+ Save** if you want to pray over it later.
+**Meet Jesus** opens with John 1. Choose a study from the list, then select a reference to jump to that passage. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
+
+When you finish a study, choose **Mark as read** and then **Next**. At the end of the guide, **Read Mark** opens Mark 1 in Bible reader. You can revisit any study.
+
+## Read a chapter or a section
+
+In **Bible reader**, choose a book on the left or select the reference at the top and enter a passage such as `Mark 1:9`. On smaller screens, use the reference at the top to browse books and chapters.
+
+- **Whole chapter** is the default. A chapter opens at its first unread verse. An exact reference takes you straight to the verse you chose.
+- **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use `[` and `]` to move back and forward. Switch back to **Whole chapter** to see the surrounding text. Selah remembers your choice.
+
+![One section of Mark 1 with reading controls below the text](bible-reader.png)
+
+## Keep track of what you read
+
+Choose **Mark as read** to record the section, chapter or study you finished. Both views share the same record. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
+
+**Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next unread** takes you to the first gap in the book. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
+
+When you upgrade on the same device and profile, Selah converts your old book positions once and keeps the original save. If you’d read the first eight verses of Mark, Bible reader picks up at Mark 1:9. A previous timed reading choice becomes **One section**.
 
 ## Mark your place
 
-Click or tap the last word you read. It turns gold. Selah remembers that exact word, even if it appears more than once in the verse. You can close the app without finishing the chapter.
+Click the last word you read. It turns gold. Choose **Resume** at the bottom to return to that exact word, even if it occurs several times in the verse. If it’s outside the current passage, Selah opens it in the right translation in Bible reader.
 
-- Click a different word to move the marker. Click the gold word again or choose **×** next to **Resume** to remove it.
-- Choose **Resume** at the bottom to return to the word. If it’s outside your current passage or in a different translation, Selah opens the right chapter and translation in **Bible reader**.
-- You have one word marker across all three modes. It stays on this device. Your saved passages, verse colors, notes and bookmarks are separate.
+Click another word to move the marker. Click the gold word again or choose **×** next to **Resume** to clear it. Marking a reading as read clears a word marker in that passage. **Undo** restores it.
 
-## Read one chapter at a time
-
-Choose **Read by book** and open a group on the left. For example, choose **Gospels** and then **Mark**. Each book remembers where you stopped. **One chapter** is the default. If you previously finished the first eight verses of Mark 1, Selah shows all 45 verses and takes you to verse 9. A word you marked in the chapter takes priority.
-
-For a shorter reading, choose **30 seconds**, **1–2 minutes** or **5 minutes** under **Reading length**. These times are estimates. Select **A little more** or **A little less** to adjust the length, or **Set my own speed** to choose 60 to 600 words per minute. You can read at your own pace.
-
-When upgrading from Preview 2, the former standard 1–2 minute setting changes to one chapter. If you prefer 1–2 minutes, select it again and Selah will remember your choice.
-
-Choose **Mark as read** when you finish. This advances to the next reading and clears a word marker in the passage you finished. **Undo** restores both. After the last verse of a book, Selah moves to the next unfinished book in that group. Completing a study in Meet Jesus leaves your book positions alone.
-
-**+ Save** adds a passage to **Saved passages**. You can read it again in a different translation or remove it from your list. Bible reader has separate bookmarks, notes and highlights for individual verses.
+**+ Save** adds the full passage to **Saved passages**. Choose **Bookmark** in Bible reader to keep an individual verse in **Marks**. Your word marker, saved passages, verse colors, notes and bookmarks are separate.
 
 ## Open the browser edition
 
 Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/main.zip) and open `app/index.html` in a current desktop browser. On Windows, `Start-Selah.cmd` opens the same page. The browser must support gzip decompression. The standalone HTML build also works on its own.
 
-## Between games
+## Optional reminders
 
-- **Alt+Tab** works by default. The app does not inspect processes, detect queues, inject overlays, suspend games or assume that it knows when a match ends.
-- **Ctrl+Alt+S** is optional on Windows. Right-click Selah’s system tray icon to enable it for this session. It toggles between Selah and the previous window by restoring or minimizing Selah. If another application owns the shortcut, use Alt+Tab.
-- **Reminders** are off at first. Pick 1–240 minutes and select **Turn on reminders**. Quiet mode updates the window title and in-app indicator. Enable desktop notifications separately for a silent system notification. Notifications can appear over other apps, so leave them off while gaming if you prefer. Selah never opens a window on a timer.
-- **Pause**, **Resume**, **Turn off**, or **Snooze 5 min** to fit your day. Missing a reminder never marks a reading complete or queues more alerts. Marking a reading complete restarts the interval if the timer is running. The timer needs an open app or tab to notify you. Background throttling or system settings may delay or suppress alerts. If the timer elapsed while Selah was closed, the reading is ready on reopening.
+In **Meet Jesus**, use **Reading reminders** in the side panel. In **Bible reader**, choose **Reminders** at the top. Pick 1–240 minutes and select **Turn on reminders**. Desktop alerts are a separate choice. Both start off.
 
-On narrower windows, use **Books** to choose a book and **Options** for the guide, prayer, reminders and pace. Press the same control again to return.
+Choose **Pause**, **Resume**, **Turn off** or **Snooze 5 min** as needed. **Mark as read** restarts a running interval in either view. Paused reminders stay paused. Missing a reminder never marks a passage complete.
+
+Leave Selah open to receive reminders. A background tab or system settings may delay alerts. On Windows, switch to Selah with **Alt+Tab**. You can also enable **Ctrl+Alt+S** from the system tray icon for the current session.
 
 ## How the books are grouped
 
@@ -53,17 +59,17 @@ Selah follows the ten groups in [Lifeway’s Explore the Bible bookshelf, page 3
 | Major Prophets | Isaiah through Daniel | General Letters | Hebrews through Jude |
 | Minor Prophets | Hosea through Malachi | Prophecy | Revelation |
 
-Short readings use [OpenBible.info’s section data](https://www.openbible.info/labs/bible-section-sankeys/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our generator balances where editors of 20 translations placed headings, punctuation and passage length. Standard and brief readings each cover all 31,102 KJV verses once. The app keeps each break within one chapter. Long sentences or a change of pace may split a thought. Open the chapter to read around it.
+Short readings use [OpenBible.info’s section data](https://www.openbible.info/labs/bible-section-sankeys/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our generator balances where editors of 20 translations placed headings, punctuation and passage length. The sections cover all 31,102 KJV verses. Each stays inside one chapter. A section break may split a thought, so open the whole chapter to read around it.
 
 ## Reading and comparing
 
 | Task | Control |
 | --- | --- |
-| Switch between Bible reader and your last reading | b |
+| Switch between Bible reader and Meet Jesus | b |
 | Jump to a reference such as `Ps 23` or `1 John 4:8` | `:` or Ctrl+G |
 | Move between books, chapters and verses | h / l or Tab, then j / k and Enter |
 | First or last item | gg / G |
-| Previous or next chapter | [ / ] |
+| Previous or next chapter or section | `[` / `]` |
 | Open the version list | t or the version button in the upper right |
 | Compare with a second version | x or **Compare** |
 | Change the primary translation while comparing | **Swap** |
@@ -92,9 +98,13 @@ The Study pane shows the most specific matching passage or a labeled chapter ove
 
 Notes, colors and bookmarks belong to a reference across versions. The Windows and local browser editions include the same Bible texts. The reader uses browser storage for study entries, preferences and history. There is no account sync or analytics service in the app. **Listen** uses the browser's speech engine, prefers an installed English voice and depends on the voices available on your device. Some systems use a network-based voice.
 
-Before switching browsers, moving a local HTML file or clearing browser data, open **Study**, then **Backup** and **Save study file**. In the other copy choose **Merge a study file**. It accepts earlier Selah study backups and keeps current values if both files have the same field. A backup includes all your verse notes, highlights and marks. Keep that JSON private unless you want to share those entries.
+Open **Study → Backup → Save study file** before moving to another device or clearing browser data. In the other copy, choose **Merge a study file**. Keep the JSON file private.
 
-The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. A study backup only contains notes, bookmarks and highlights. Break progress, the word marker, saved passages and timer preferences remain local. Reading needs no login or network. Opening reference links, updating WebView2 or choosing a network speech voice can contact external services.
+- The file includes notes, bookmarks, highlights, verses read in each chapter and your place in Meet Jesus. Import combines the verses, keeps the later study and preserves your existing note or color when two values conflict.
+- Older study files still work. They add study entries and leave reading progress alone.
+- Your gold word marker, saved passages, scroll position, history and reminder settings stay on the device.
+
+The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links, updating WebView2 or choosing a network speech voice can contact external services.
 
 ## About the texts
 
