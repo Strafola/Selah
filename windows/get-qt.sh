@@ -6,11 +6,19 @@ temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 fetch() {
   file="$temp/$3"
-  url="https://download.qt.io/online/qtsdkrepository/$1/desktop/qt6_683/qt6_683/qt.qt6.683.$2/$3"
-  curl --proto '=https' --proto-redir '=https' --fail --location --retry 4 --output "$file" "$url"
-  printf '%s  %s\n' "$5" "$file" | sha256sum --check
-  mkdir -p "$QT/$4"
-  python3 -m py7zr x "$file" "$QT/$4"
+  archive="online/qtsdkrepository/$1/desktop/qt6_683/qt6_683/qt.qt6.683.$2/$3"
+  for server in https://download.qt.io https://ftp.fau.de/qtproject https://mirror.accum.se/mirror/qt.io/qtproject; do
+    echo "Fetching $3 from $server"
+    if curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error \
+      --connect-timeout 12 --max-time 90 --speed-time 15 --speed-limit 16384 \
+      --output "$file" "$server/$archive" && printf '%s  %s\n' "$5" "$file" | sha256sum --check; then
+      mkdir -p "$QT/$4"
+      python3 -m py7zr x "$file" "$QT/$4"
+      return
+    fi
+  done
+  echo "Unable to download a verified copy of $3" >&2
+  exit 1
 }
 fetch linux_x64 linux_gcc_64 6.8.3-0-202503201345qtbase-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z gcc_64 \
   d8fe882cae71284a7ca906b70b42840376882fe96f22fce1ba5a7a70ceeec799

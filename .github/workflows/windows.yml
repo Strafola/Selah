@@ -21,11 +21,14 @@ jobs:
           persist-credentials: false
       - name: Prepare Qt and the cross compiler
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y g++-mingw-w64-x86-64-posix ninja-build libgl-dev libegl-dev libxkbcommon-dev libvulkan-dev libfontconfig1-dev fonts-dejavu-core zip
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=20 update -q
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=20 install -y --no-install-recommends g++-mingw-w64-x86-64-posix ninja-build libgl-dev libegl-dev libxkbcommon-dev libvulkan-dev libfontconfig1-dev fonts-dejavu-core zip
           python3 -m venv build-tools
           . build-tools/bin/activate
           pip install py7zr==1.1.4
+      - name: Download verified Qt archives
+        run: |
+          . build-tools/bin/activate
           sh windows/get-qt.sh
       - name: Check reading, search, study backups and the interface
         run: |
@@ -61,7 +64,7 @@ jobs:
         run: ./windows/smoke.ps1
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Selah v2.0 for Windows'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0' && startsWith(github.event.head_commit.message, 'Release Selah v2.0 for Windows')
     needs: windows
     runs-on: ubuntu-24.04
     permissions:
