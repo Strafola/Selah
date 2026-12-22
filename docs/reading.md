@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.20/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -61,7 +61,7 @@ Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. On any ta
 
 ## Highlight a verse
 
-In **Bible reader**, point at a verse and **press c** or **click the pen** beside it. The whole verse turns yellow the first time. Repeat the same action to remove the highlight. Your gold word and reading position stay put.
+In **Bible reader**, point at a verse and **press c** or **click the pen** beside it. The first highlight is yellow. If a verse is already highlighted, **c** removes the highlight, whatever its color. Your gold word and reading position stay put.
 
 ![Psalm 23:2 highlighted in Bible reader](highlight-verse.png)
 

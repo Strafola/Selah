@@ -4,9 +4,9 @@ Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Wi
 
 > **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).** All code used or adapted from bible-tui is credited to Cody Sechelski © 2026 under the [MIT license](app/bible-tui-LICENSE.txt). [Full credits](#credits-and-licenses)
 
-## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe)
+## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.20/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 19** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.19) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 20** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.20) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.20/Selah.exe.sha256)
 
 Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
 
@@ -50,7 +50,7 @@ Here, **3 / 16** beside Mark means you’ve finished three chapters. Select Mark
 
 | Action | How |
 | --- | --- |
-| [Highlight a verse](docs/reading.md#highlight-a-verse) | Point at a verse and press **c** or click the pen beside it. Repeat to remove the highlight. Press **1–6** to pick a color. |
+| [Highlight a verse](docs/reading.md#highlight-a-verse) | Point at a verse and press **c** or click the pen beside it. On a highlighted verse, **c** removes the highlight. Press **1–6** to pick a color. |
 | Change translations | Select **AKJV** (American King James Version) at the top right. Choose **Compare** to see two versions side by side. |
 | Listen offline | Select a verse, then choose **Listen**. Adjust the volume with the slider. |
 | Set a reading reminder | Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open. |

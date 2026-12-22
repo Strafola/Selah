@@ -31,7 +31,7 @@
       ["note", "Verse note", quickKeys.note, "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
       ["bookmark", "Bookmark", quickKeys.mark, "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
       ["bookmarks", "Bookmarks list", "Shift+M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
-      ["highlight", "Highlight", quickKeys.color, "Point at a verse and press c or click the pen beside it. Repeat to remove the highlight. Press 1–6 to pick a color, or 0 to clear it. Click the colored dot beside Highlight to change the color. Selah remembers it."],
+      ["highlight", "Highlight", quickKeys.color, "Point at a verse and press c. If it’s already highlighted, c removes the highlight. Clicking the pen does the same. Press 1–6 to pick a color, or 0 to clear it. Click the colored dot beside Highlight to change the color. Selah remembers it."],
     ]],
     ['Extras', [
       ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
