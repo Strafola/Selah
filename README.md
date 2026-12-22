@@ -4,9 +4,9 @@ Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Wi
 
 > **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).** All code used or adapted from bible-tui is credited to Cody Sechelski © 2026 under the [MIT license](app/bible-tui-LICENSE.txt). [Full credits](#credits-and-licenses)
 
-## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.15/Selah.exe)
+## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.16/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 15** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.15) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.15/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 16** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.16) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.16/Selah.exe.sha256)
 
 Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
 
