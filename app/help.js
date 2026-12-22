@@ -4,11 +4,10 @@
   const quickKeys = reader.quickKeys
   const groups = [
     ['Start here', [
-      ["promises", "What Jesus promises", "", "Start here. Choose a question or read from the beginning. Click a Bible reference to read the passage, then return to your place."],
-      ["guide", "Importance of Jesus Christ", "", "Follow four readings in Luke, from Jesus’ birth to His resurrection. Each passage has a short note with a link to its source. Clear Show both passages to take them one at a time."],
+      ["promises", "What Jesus promises", "", "Start here. Choose a question or read from the beginning. Click a Bible reference to read the passage, then press b to return. Learn to pray and God’s promises open more passages."],
       ["reader", "Bible reader", "b", "The whole Bible, all 66 books. Look up verses, compare translations and write notes here. Press b to switch between Bible reader and the page you came from."],
       ["translation", "Translation", "t", "Selah starts with the American King James Version (AKJV). It updates words and spelling from the KJV. You can change translations at any time."],
-      ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. The studies and Bible reader each remember their own size."],
+      ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. Bible reader remembers your text size."],
     ]],
     ['Keep your place', [
       ["word", "The gold word", "", "Click the last word you read and it turns gold. You can close Selah and come back next week. Click Resume at the bottom and you’ll land on that same word."],
@@ -44,7 +43,7 @@
     ]],
   ]
   const $ = id => document.getElementById(id)
-  const guide = () => document.body.classList.contains('on-break')
+  const outsideReader = () => document.body.classList.contains('on-break')
   const topics = Object.fromEntries(groups.flatMap(([,items]) => items.map(([key,...data]) => [key,data])))
   const preference = 'selah.help.enabled'
   let enabled = true
@@ -100,19 +99,13 @@
     ;(dialog || document.body).append(tip)
     tip.replaceChildren()
     if (el.dataset.tip) element('strong',el.dataset.tip,tip)
-    else explain(tip,key,!dialog && (!guide() || key==='reader'))
+    else explain(tip,key,!dialog && (!outsideReader() || key==='reader'))
     tip.style.maxHeight = ''
     place()
     if (owner) tip.classList.add('visible')
   }
-  function dot(el,key,location='afterend',wrap=false) {
+  function dot(el,key,location='afterend') {
     if (!el) return
-    if (wrap) {
-      const pair = document.createElement('div')
-      pair.className = 'helpPair'
-      el.replaceWith(pair)
-      pair.append(el)
-    }
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'helpDot'
@@ -122,15 +115,6 @@
     b.setAttribute('aria-label','Help for '+topics[key][0])
     el.insertAdjacentElement(location,b)
   }
-  function decorateGuide() {
-    const save = document.querySelector('#scripture [data-saved-range]')
-    if (save && !save.closest('.helpPair')) dot(save,'save','afterend',true)
-    dot(document.querySelector('#finishLine [data-break="read"]'),'read','afterend',true)
-  }
-  dot(document.querySelector('#guidePanel h2'),'guide','beforeend')
-  dot($('breakVersion'),'translation','afterend',true)
-  dot($('timerLight'),'reminders','beforebegin')
-  dot($('wordHint'),'word')
   dot($('revisit'),'saved')
   dot(document.querySelector('.jump'),'goto')
   dot(document.querySelector('#books .caption button'),'books')
@@ -142,9 +126,8 @@
   dot($('author'),'commentary','beforebegin')
   dot($('refsHeading'),'refs','beforeend')
   dot(document.querySelector('label[for=note]'),'note')
-  decorateGuide()
   const actions = {
-    promises:['Open What Jesus promises'],guide:['Open Importance of Jesus Christ'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
+    promises:['Open What Jesus promises'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
     saved:['Open Saved'],unit:['Choose how much to read'],reminders:['Set reminders'],
     goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open Bookshelf'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
@@ -155,8 +138,8 @@
   const commands = {versions:'translation',larger:'size',smaller:'size',goto:'goto',search:'search',
     global:'search',local:'search',shelf:'shelf',history:'history',sort:'books',study:'study',authors:'commentary',comment:'commentary',
     compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',audio:'listen',
-    share:'share',focus:'focus',backup:'backup',read:'read',breaks:'guide'}
-  const ids = {homeBtn:'promises',journeyBtn:'guide',studyMode:'reader',shelf:'shelf',fontUp:'size',fontDown:'size',resumeWord:'word',
+    share:'share',focus:'focus',backup:'backup',read:'read'}
+  const ids = {homeBtn:'promises',studyMode:'reader',shelf:'shelf',resumeWord:'word',
     markRead:'read',readerReminders:'reminders'}
   function feature(el) {
     if (!el) return
@@ -221,10 +204,9 @@
     reader.close()
     if (key==='promises') return $('homeBtn').click()
     if (key==='shelf') return $('shelf').click()
-    if (key==='guide') return $('journeyBtn').click()
     if (key==='saved') return $('revisit').click()
     if (key==='reminders') return $('readerReminders').click()
-    if (guide()) $('studyMode').click()
+    if (outsideReader()) $('studyMode').click()
     await reader.ready
     if (key==='unit') return $('readingUnit').focus()
     if (key==='study'||key==='refs') {
@@ -295,5 +277,5 @@
       content.scrollTop = 0
     }
   }
-  Selah.help = {open,decorateGuide}
+  Selah.help = {open}
 })()

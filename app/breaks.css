@@ -5,13 +5,10 @@
 }
 body.on-break{padding:0;background:#151a27}
 body.on-break > :not(#breaks,#bookshelf,#promiseHome,#modeBar,#helpTip,#paperTip,#modernVerse,#dialog),
-body:not(.showShelf) #bookshelf,body:not(.showPaper) #promiseHome,body:not(.on-break) #breaks > :not(dialog),
-body:is(.showPaper,.showShelf) #breaks > :not(dialog),body.on-break:not(.showPaper,.showShelf) #readerReminders{display:none!important}
-body:is(.showPaper,.showShelf) #breaks{display:contents}
-body:not(.on-break) #breaks{display:contents}
+body:not(.showShelf) #bookshelf,body:not(.showPaper) #promiseHome{display:none!important}
 .utilities{display:flex;justify-self:end;align-items:center;gap:clamp(4px,1vw,20px)}
 #modeBar{
-  flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:10px;
   padding:12px var(--edge);background:#141927;border-bottom:1px solid var(--rule);color:var(--ink);
   font:500 15px/1.4 var(--sans)
 }
@@ -21,126 +18,38 @@ body:not(.on-break) header{padding-block:9px 13px}
 .wordmark{font:600 27px/1 Georgia,serif;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}
 .wordmark svg,#revisit svg{color:var(--accent)}
 #modes{display:flex;align-items:stretch;padding:3px;gap:3px;border:1px solid var(--line);background:#101420;border-radius:7px}
-#modes button{padding:8px clamp(14px,1.8vw,32px);border-radius:4px;text-align:center;font-weight:600;white-space:nowrap;color:#cfd5e7}
+#modes button{padding:8px clamp(10px,1.35vw,24px);border-radius:4px;text-align:center;font-weight:600;white-space:nowrap;color:#cfd5e7}
 #modes button:hover,#modeBar .utilities button:hover{color:#fff;background:var(--hover)}
 #modes button[aria-pressed=true]{color:var(--dark);background:var(--accent)}
 #modeBar button:focus-visible{outline:2px solid #f7dda6;outline-offset:2px}
 #openHelp,#readerReminders,#revisit{color:var(--accent);justify-self:end;padding:7px 5px;font-size:14px;font-weight:600}
 #revisit svg{margin-right:8px;vertical-align:-3px}
 #keptCount:not(:empty){margin-left:5px;color:var(--ink)}
-#breaks{display:flex;flex-direction:column;flex:1;min-height:0;font:15px/1.55 var(--sans);color:var(--ink);background:#151a27;scrollbar-color:var(--line) transparent}
-#breaks :is(button,input,select,summary,a):focus-visible,#scripture:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* Prayer, promises, reminders and About share the same dialog styles. */
+#breaks{display:contents;font:15px/1.55 var(--sans);scrollbar-color:var(--line) transparent}
+#breaks :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #breaks button:not(:disabled):hover{color:var(--ink);background:var(--hover)}
-#breaks .breakFoot,.readHead,.overline,#finishLine,.timerActions,.doneLine{
-  display:flex;align-items:center;justify-content:space-between;gap:12px
-}
-#drawerBar{display:none}
-#studyPath{
-  display:grid;flex:none;grid-template-columns:repeat(4,minmax(0,215px));justify-content:center;
-  margin:0;gap:clamp(4px,1.6vw,28px);padding:0 12px;border-bottom:1px solid var(--rule)
-}
-#studyPath .stone{
-  display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 4px;
-  font:500 15px/1.3 var(--sans);color:var(--muted);border-bottom:2px solid transparent
-}
-.stepNum{
-  display:grid;place-items:center;position:relative;flex:none;width:30px;height:30px;
-  border-radius:50%;border:1px solid #697695;font:600 14px/1 var(--sans);
-  background:linear-gradient(to top,#495580 var(--filled,0%),transparent var(--filled,0%))
-}
-.stepNum .check{
-  display:grid;place-items:center;position:absolute;inset:-1px;border-radius:50%;font-size:16px;
-  background:var(--active);color:var(--dark)
-}
-#studyPath .stone[aria-current=step]{border-color:var(--accent);color:var(--ink);font-weight:600}
-.stone[aria-current=step] .stepNum{color:var(--accent);border:2px solid var(--accent)}
-#breaks #studyPath .stone:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
-@media(max-width:650px){
-  #studyPath{padding-inline:5px;gap:2px}
-  #studyPath .stone{flex-direction:column;gap:5px;font-size:13px;padding:8px 0}
-  .stepNum{width:26px;height:26px;font-size:13px}
-}
-@media(max-width:400px){
-  #studyPath{grid-template-columns:.75fr 1.1fr .95fr 1.2fr}
-  #studyPath .stone{font-size:12px}
-}
-.breakGrid{
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,23vw,310px);
-  flex:1;min-height:0;max-width:1190px;align-self:center;width:100%
-}
-#breaks aside,#reading{overflow:auto;overscroll-behavior:contain}
-#breaks aside{padding:26px clamp(15px,1.6vw,30px);min-height:0}
-#breaks h2{color:#e8eaf4;font:600 16px/1.35 var(--sans)}
-.overline{color:var(--muted);font:600 12px/1.55 var(--sans);letter-spacing:1.15px;text-transform:uppercase}
-#aboutBreaks{border-top:1px solid var(--rule);width:100%;padding:16px 0;color:var(--muted);font-size:14px}
-#reading{background:var(--bg)}
-#readInner{max-width:860px;padding:clamp(22px,2.2vw,34px) clamp(24px,3.9vw,74px) 48px;margin:0 auto}
-.readHead{align-items:flex-start}
-.overline{color:var(--accent);margin-bottom:12px;letter-spacing:1.45px}
-#estimate{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
-#breaks h1{font:normal clamp(32px,3.25vw,49px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-1.2px;text-wrap:balance}
 #breaks select,#breaks input:not([type=checkbox]){
   font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:8px 9px;
   min-width:0;cursor:pointer
 }
 #breaks select{width:100%;font-size:14px}
-#breaks select#breakVersion{width:auto;max-width:110px;flex-shrink:0;margin-top:4px;color:var(--accent);padding:6px 9px;font-weight:600}
-#readingCue{color:#c1c9df;font:normal 16px/1.52 'Segoe UI',Arial,sans-serif;margin:14px 0 0;max-width:68ch}
-#scripture{
-  margin-top:22px;border-top:1px solid var(--rule);padding-top:12px;
-  font:normal var(--script-size)/1.63 Georgia,'Times New Roman',serif;color:var(--fg);overflow-wrap:anywhere
-}
 .passageBody sup{color:var(--amber);font:500 .56em/0 var(--sans);margin:0 .38em 0 .22em;vertical-align:.58em}
 .passageBody sup:first-child{margin-left:0}
-#scripture:empty{display:none}
-#scripture .omission{color:var(--muted);font-size:80%;font-style:italic}
+#learnBody .omission{color:var(--muted);font-size:80%;font-style:italic}
 #breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 var(--sans)}
 #breaks summary:hover{color:var(--ink)}
-#scripture .studyNote{
-  margin:22px 0 0;border-left:2px solid var(--line);padding-left:16px;
-  font:normal max(15px,calc(var(--script-size) - 6px))/1.55 var(--sans);color:#d1d7e6
-}
-.studyNote strong{font:600 14px/1.4 var(--sans);color:var(--amber)}
-.studyNote p{margin:4px 0 9px}
-.studyNote>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px;font:14px/1.5 var(--sans)}
-.studyNote .source{color:var(--muted);text-decoration-color:var(--line)}
-.studyNote .source:hover{color:var(--ink)}
-.studyNote button{color:var(--accent)}
-#finishLine{padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);flex-wrap:wrap}
-#finishLine>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-#finishLine [data-break=stop]{color:var(--accent);padding:8px 0}
-#finishLine:empty{display:none}
-#breaks button.positive,#breaks .secondary,#breaks .timerBtn,#breaks .startBtn{
+#breaks .timerBtn,#breaks .startBtn{
   font-size:14px;border-radius:4px;font-weight:550;text-align:center;line-height:1.5
 }
-#breaks button.positive{padding:11px 16px;background:var(--accent);color:var(--dark)}
-#breaks button.positive span{margin-left:6px}
-#breaks button.positive:hover{background:#d6dcfa;color:var(--dark)}
-#breaks .secondary{padding:10px 0;color:var(--muted)}
-.doneLine{color:var(--accent);gap:16px}
-.doneLine button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-#notice:not(:empty){color:var(--muted);font-size:13px;margin:16px 0}
-#settings{border-left:1px solid var(--rule)}
-#settings section{padding:18px 0;border-top:1px solid var(--rule)}
-#settings #guidePanel{padding-top:4px;border:none}
-#settings h2{margin-bottom:12px}
+#learnNotice:not(:empty){color:var(--muted);font-size:13px;margin:16px 0}
 #breaks input[type=number]{width:75px;font-size:14px;padding:6px 7px;text-align:center}
 #reminders label{display:flex;align-items:center;gap:10px}
 #learn p{font:normal 15px/1.5 var(--sans);color:#cbd0e2}
 #learnBody button{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
-#outline{margin:0;display:flex;flex-direction:column;align-items:stretch}
-#outline button{font:14px/1.5 var(--sans);padding:6px 8px;color:#d6dcfa;border-radius:3px}
-#outline button[aria-current=step]{color:var(--accent);background:#2a334c;box-shadow:inset 2px 0 var(--accent)}
-.wholeChoice{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
-.wholeChoice input{flex:none}
-#prayerPanel button{display:block;color:var(--accent);font-size:15px;padding:5px 0}
-#settings #prayerPanel h2{margin-bottom:5px}
-#learn:has(#reminders){width:min(400px,94vw)}
-#learn #reminders{padding:12px 0}
-#learn #reminders h2{display:none}
-#reminders h2{display:flex;align-items:center;justify-content:space-between}
-#timerLight{margin-left:auto;letter-spacing:0;font-weight:500}
-#reminders:not([data-mode=off]) #timerLight{color:var(--accent)}
+#learn:has(#reminders:not([hidden])){width:min(400px,94vw)}
+#learn #reminders{padding:12px 0;overflow:auto}
 #breaks .check{margin:13px 0;font-size:14px;color:var(--muted);gap:7px}
 #chimeRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0}
 #breaks #chimeRow .check{margin:0;cursor:pointer}
@@ -148,12 +57,9 @@ body:not(.on-break) header{padding-block:9px 13px}
 #breaks input[type=checkbox]{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--accent)}
 #breaks .timerBtn,#breaks .startBtn{border:1px solid #5e6c8a;color:var(--accent);font-size:14px;padding:8px 9px;flex:1}
 #breaks .startBtn{display:block;width:100%;margin-top:12px;background:#2a334c}
-.timerActions{gap:8px}
+.timerActions{display:flex;gap:8px}
 #ticker:not(:empty){font-size:25px;color:var(--accent);margin-bottom:8px}
 #timerHelp{font:normal 14px/1.48 'Segoe UI',Arial,sans-serif;margin-top:11px;color:var(--muted)}
-#breaks .breakFoot{padding:6px var(--edge);border-top:1px solid var(--rule);font-size:13px;color:var(--muted);min-height:40px}
-#timerInfo{margin-left:auto;color:var(--accent)}
-#breaks .sizing button{padding:3px 8px;color:#cbd0e2;font-weight:500;font-size:14px}
 #breakInfo{background:var(--bg);border-color:var(--rule);padding:25px 28px}
 #infoClose{font-size:24px;position:absolute;right:18px;top:12px}
 #breakInfo h2{font:normal 28px/1.2 Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:8px}
@@ -161,56 +67,27 @@ body:not(.on-break) header{padding-block:9px 13px}
 #breakInfo h3{color:var(--accent);font-weight:650;margin:12px 0 4px}
 #breakInfo p{font:normal 16px/1.55 'Segoe UI',Arial,sans-serif;color:#cbd0e2}
 #breakInfo a{color:var(--accent)}
-.rangeHead,.learnHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.rangeHead{font:500 14px/1.5 var(--sans);color:var(--accent);margin:0 0 13px}
-.rangeHead button{padding:5px 0}
-.part+.part{margin-top:28px;padding-top:15px;border-top:1px solid var(--rule)}
-.part{scroll-margin:20px}
+.learnHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #learn{padding:22px 26px;width:min(680px,94vw);background:var(--bg);border-color:var(--rule)}
 #learn h2{font:normal 30px/1.25 Georgia,serif;text-transform:none;letter-spacing:-.5px;color:var(--ink)}
 #learnClose{font-size:24px;padding:0 6px}
 #learnBody{overflow:auto;padding-right:12px}
 #learnBody p{font-size:16px;line-height:1.55;margin:10px 0}
-#learnBody .passageBody{font:normal max(18px,calc(var(--script-size) - 2px))/1.6 Georgia,serif;color:var(--ink)}
+#learnBody .passageBody{font:normal 20px/1.6 Georgia,serif;color:var(--ink)}
 #learnBody h3{color:var(--amber);margin:19px 0 10px;font-weight:500}
 #learnBody blockquote{font:italic 20px/1.55 Georgia,serif;margin:0 0 24px;padding-left:18px;border-left:2px solid var(--accent)}
 #learnBody details{border-top:1px solid var(--rule);padding:12px 0}
 #breaks summary.verseHeading{font-size:14px;color:var(--accent)}
 #learnBody details .passageBody{margin-top:12px}
-#breaks .part .passageBody sup{white-space:nowrap}
-#breaks .part .passageBody sup::after{content:"\2060"}
 #learnBody select{margin:16px 0;position:sticky;top:0;font-size:16px}
 #learnBody summary:has(.reference){font:600 17px/1.5 var(--sans);color:var(--ink)}
 .reference{display:block;margin:5px 0 0 18px;font:14px/1.4 var(--sans);color:var(--accent)}
 #legalText{white-space:pre-wrap;font:12px/1.5 var(--sans);overflow-wrap:anywhere;user-select:text}
-#progress{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sizing{flex-shrink:0}
-#timerInfo{white-space:nowrap}
 @media(max-height:780px){
-  #breaks aside{padding-block:18px}
-  #settings section{padding-block:16px}
   #modeBar{padding-block:8px}
-  #readInner{padding-top:26px}
 }
 @media(max-width:1120px){
-  #readInner{padding-inline:26px}
-  .breakGrid{grid-template-columns:minmax(0,1fr) 245px}
-  #breaks aside{padding-inline:14px}
   body:not(.on-break) header{gap:10px}
-}
-@media(max-width:950px){
-  #breaks .breakGrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-  #drawerBar{display:flex;padding:7px var(--edge);align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule)}
-  #drawerBar button{border:1px solid var(--line);border-radius:4px;padding:5px 13px;font-size:14px;color:var(--accent)}
-  #drawerTitle{color:var(--muted);font-size:14px}
-  #breaks aside,#reading{grid-area:1/1}
-  #breaks aside{display:none}
-  #breaks[data-drawer=mobileTimer] #settings{display:block;border:0;margin:0 auto;width:100%;padding:16px max(20px,calc(50% - 230px))}
-  #breaks[data-drawer=mobileTimer] #reading{visibility:hidden}
-  #drawerBar button[aria-expanded=true]{background:#313b58;color:var(--accent)}
-  #mobileTimer.ready::before{content:'● ';color:var(--amber)}
-  #readInner{max-width:720px}
-  #aboutBreaks{margin-top:22px}
 }
 @media(max-width:910px){
   body:not(.on-break) #modeBar{margin-inline:-8px}
@@ -224,12 +101,6 @@ body:not(.on-break) header{padding-block:9px 13px}
   #openHelp,#readerReminders,#revisit{padding:4px}
 }
 @media(max-width:570px){
-  #readInner{padding:23px 18px}
-  #breaks .breakFoot{padding-inline:10px;gap:6px}
-  #breaks h1{font-size:29px}
-  #breaks .positive,#breaks .secondary{font-size:13px}
-  #breaks .overline{font-size:11px}
-  #breaks select#breakVersion{font-size:13px;padding:5px}
   #learn,#breakInfo{padding:16px}
   #brand{display:none}
   #learn h2{font-size:25px}
@@ -241,7 +112,6 @@ body:not(.on-break) header{padding-block:9px 13px}
 @media(max-width:385px){
   #modeBar{padding-inline:8px}
   #modes button{padding-inline:2px;font-size:13px}
-  .readHead{gap:6px}
   #revisit span{display:none}
 }
 
@@ -259,7 +129,6 @@ body:not(.on-break) header{padding-block:9px 13px}
 #resumeWord,#clearWord{color:#f3cd80;border-radius:3px;padding:3px 6px;line-height:1.35}
 #resumeWord{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;min-width:0}
 #clearWord{font:20px/1 var(--sans);padding-inline:7px}
-#timerInfo{margin-left:0}
 #placeBar:has(#resumeWord:not([hidden]))::before{
   content:'';width:8px;height:12px;background:#f3cd80;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);flex:none;
 }
@@ -267,11 +136,8 @@ body:not(.on-break) header{padding-block:9px 13px}
   footer #position{display:none}
   #message{flex:1}
   #placeBar{font-size:13px;flex-shrink:0;max-width:60%}
-  #progress{flex:1}
 }
 @media(max-width:640px){
-  #breaks .breakFoot{flex-wrap:wrap;row-gap:2px}
-  #breaks #placeBar{order:-1;width:100%;max-width:100%;justify-content:center}
   footer{flex-wrap:wrap;row-gap:0}
   footer #state{display:none}
   footer #message{order:1;flex-basis:100%;text-align:center;font-size:12px}
@@ -279,12 +145,9 @@ body:not(.on-break) header{padding-block:9px 13px}
 }
 
 /* Help markers sit beside controls, without becoming part of their click targets. */
-.helpPair{display:inline-flex;align-items:center;gap:6px;flex:none}
-.helpPair:has(#breakVersion[hidden]),#wordHint[hidden]+.helpDot,body:not(.on-break) #wordHint+.helpDot{display:none}
-#guidePanel h2,#reminders h2{display:flex;align-items:center;gap:6px}
 #modeBar .utilities{gap:6px}
 #modeBar #revisit{padding-right:0}
-#modeBar .utilities,#breaks .helpPair{white-space:nowrap}
+#modeBar .utilities{white-space:nowrap}
 @media(max-width:900px){
   #revisit .wide{display:none}
 }
@@ -292,7 +155,6 @@ body:not(.on-break) header{padding-block:9px 13px}
   #modeBar .utilities{gap:3px}
   #modeBar .utilities button:not(.helpDot){padding-inline:2px}
   .wordmark svg{display:none}
-  #breaks h1{overflow-wrap:anywhere}
 }
 
 /* The paper is a reading page, with its own index and appearance. */
@@ -310,43 +172,48 @@ body:not(.on-break) header{padding-block:9px 13px}
 }
 #paperLinks button[aria-current]{font-weight:600}
 #paperLinks button:focus-visible{outline-offset:-2px}
+#paperTools{display:grid;gap:2px;margin-top:18px;padding-top:12px;border-top:1px solid var(--rule)}
+#paperTools button{color:var(--link);font:500 14px/1.4 var(--sans);padding:7px 14px}
+#paperTools button:hover{background:var(--wash);color:var(--link)}
+#paperTools button:focus-visible{outline-offset:-2px}
 #paperIndex label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  margin-top:20px;padding:18px 14px 0;border-top:1px solid var(--rule);font:14px var(--sans)}
+  margin-top:12px;padding:16px 14px 0;border-top:1px solid var(--rule);font:14px var(--sans)}
 #paperIndex select{font:14px var(--sans);border:1px solid var(--rule);background:var(--paper);color:var(--print);
   height:36px;padding:0 8px;border-radius:4px;min-width:0;cursor:pointer}
 #paperTheme{width:clamp(88px,10vw,108px)}
 #paperJump{display:none}
 #promisesPaper{max-width:80ch}
-#modeBar{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
-#modes button{padding-inline:clamp(10px,1.35vw,24px)}
 @media(max-width:1080px){
   #modeBar{padding-inline:14px;gap:8px;font-size:14px}
   #modes button{padding-inline:10px}
   #modeBar .utilities{gap:4px}
   .wordmark{font-size:23px;gap:6px}
 }
-@media(max-width:1060px){
+@media(max-width:900px){
   #modeBar{grid-template-columns:1fr auto;padding-block:7px}
   #modes{grid-column:1/-1;grid-row:2}
   #modes button{flex:1;padding-inline:4px}
 }
 @media(max-width:780px){
   #promiseHome{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;padding-inline:0}
-  #paperIndex{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  #paperIndex{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;
     border:0;border-bottom:1px solid var(--rule);padding:9px 16px;overflow:visible}
   #paperLinks{display:none}
-  #paperJump{display:block;flex:1}
+  #paperJump{display:block;width:100%}
+  #paperTools{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;gap:0;margin:0;padding:0;border:none}
+  #paperTools button{padding:5px 6px;text-align:center}
+  #aboutBreaks span{display:none}
   #paperIndex label{padding:0;margin:0;border:0;font-size:0;gap:0}
 }
 @media(max-width:645px){
   #modes button{white-space:normal;line-height:1.2;text-wrap:balance;flex:1 1 0;padding:6px 4px;font-size:13px}
-  #modes button:nth-child(2){flex-grow:1.26}
+  #modes button:first-child{flex-grow:1.45}
   #modes button:last-child{flex-grow:.75}
   #paperScroll{scrollbar-gutter:auto}
   #promisesPaper :is(h1,h2){text-wrap:pretty}
-  #breaks .breakFoot #progress{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(max-width:460px){
-  #modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #paperIndex{padding:8px}
+  #paperTools button{font-size:13px;padding-inline:2px}
   #modes button{min-height:34px}
 }

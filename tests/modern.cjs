@@ -8,7 +8,7 @@ module.exports = async source => {
   page.on('pageerror',err=>errors.push(err.message))
   page.on('request',req=>{ if(/^https?:/.test(req.url()))errors.push(req.url()) })
   const panel=page.locator('#modernVerse')
-  const guideNumber='#scripture sup[data-number="14"]'
+  const prayerNumber='#learnBody > .passageBody sup[data-modern="40:6:9"]'
   const readerNumber='#page .line[data-id="14"] .n'
   const ref='[data-verse="42:2:14"]'
   const snapshot=area=>page.locator(area).evaluate(el=>{
@@ -44,33 +44,26 @@ module.exports = async source => {
   }
   try{
     await page.goto(source.url().split('#')[0])
-    await page.click('#journeyBtn')
-    await page.waitForSelector(guideNumber)
+    await page.click('#pray')
+    await page.waitForSelector(prayerNumber)
     await page.evaluate(()=>document.fonts.ready)
-    const modern=/peace to men on whom His favor rests/
-    const guideVerse=page.locator('#scripture '+ref)
-    const original=await guideVerse.innerText()
-    assert.doesNotMatch(original,modern)
-    await guideVerse.locator('[data-word]').nth(2).click()
-    assert.ok((await snapshot('#reading')).scroll>0)
-    assert.ok((await snapshot('#reading')).word)
-    await hold('#reading',guideNumber,modern)
-    await page.focus(guideNumber)
+    await hold('#learnBody',prayerNumber,/Our Father/)
+    await page.focus(prayerNumber)
     for (const key of ['Space','Enter']) {
       await page.keyboard.down(key)
       await panel.waitFor({state:'visible'})
-      assert.match(await panel.innerText(),modern)
+      assert.match(await panel.innerText(),/Our Father/)
       await page.keyboard.up(key)
       await panel.waitFor({state:'hidden'})
     }
-    assert.equal(await guideVerse.innerText(),original)
-    await page.selectOption('#breakVersion','BSB')
-    await page.waitForSelector('#scripture [data-edition=BSB]')
-    assert.match(await guideVerse.innerText(),modern)
-    await hold('#reading',guideNumber,null)
-    await page.selectOption('#breakVersion','AKJV')
-    await page.waitForSelector('#scripture [aria-current=location]')
+    await page.click('#learnClose')
     await page.click('#studyMode')
+    await page.evaluate(()=>Selah.reader.open('42:2:14'))
+    const modern=/peace to men on whom His favor rests/
+    const verse=page.locator('#page '+ref)
+    const original=await verse.innerText()
+    assert.doesNotMatch(original,modern)
+    await verse.locator('[data-word]').nth(2).click()
     await page.waitForSelector('#page [aria-current=location]')
     assert.equal(await page.textContent('#where'),'Luke 2:14')
     assert.ok((await snapshot('#page')).word)

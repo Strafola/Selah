@@ -18,7 +18,7 @@ module.exports = async source => {
   async function checkRows() {
     const conflicts = await page.evaluate(() => {
       const problems = []
-      for (const selector of ['#modeBar','#modes','.utilities','header','nav','.bar','#readingStrip','#legal','.rangeHead','.breakFoot','#commands','footer']) {
+      for (const selector of ['#modeBar','#modes','.utilities','header','nav','.bar','#readingStrip','#legal','#paperTools','#commands','footer']) {
         const bar = document.querySelector(selector)
         if (!bar?.offsetWidth) continue
         if (bar.scrollWidth > bar.clientWidth+1) problems.push(selector+' overflow')
@@ -56,24 +56,20 @@ module.exports = async source => {
     return box
   }
   try {
-    await page.goto(source.url())
-    await page.click('#journeyBtn')
-    await page.waitForSelector('#scripture sup')
-    await page.check('#wholeStudy')
-    await page.waitForSelector('#scripture [data-verse="42:2:20"]')
+    await page.goto(source.url().split('#')[0])
+    await page.waitForSelector('#promisesPaper')
     await page.evaluate(()=>document.fonts.ready)
-    const guide = ['guide','translation','save','read','reminders','word','saved']
+    const home = ['promises','shelf','translation','reminders','word','saved']
     const reader = ['goto','books','compare','unit','save','read','study','commentary','refs','note']
-    for (const name of guide) assert.ok(await dot(name).isVisible(),name)
-    assert.equal(await page.locator('#scripture .rangeHead .helpDot[data-help=save]').count(),1)
-    assert.equal(await page.locator('.helpDot[title],#breakVersion[title],[data-break=read][title]').count(),0)
+    assert.ok(await dot('saved').isVisible())
+    assert.equal(await page.locator('.helpDot[title],#readerReminders[title]').count(),0)
     const colors = el => [getComputedStyle(el).color,getComputedStyle(el).backgroundColor]
     assert.equal(await page.locator('#modeBar #openHelp').count(),1)
-    const before = await dot('translation').evaluate(colors)
-    const box = await checkTip('translation')
+    const before = await dot('saved').evaluate(colors)
+    const box = await checkTip('saved')
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#helpTip')).opacity)>.98)
-    assert.notDeepEqual(await dot('translation').evaluate(colors),before)
-    assert.match(await tip.innerText(),/AKJV/)
+    assert.notDeepEqual(await dot('saved').evaluate(colors),before)
+    assert.match(await tip.innerText(),/passages, bookmarks, highlights and notes/)
     assert.equal(await tip.locator('kbd:visible,button').count(),0)
     assert.ok(await tip.evaluate(el=>{
       const css=getComputedStyle(el)
@@ -86,14 +82,14 @@ module.exports = async source => {
     await page.waitForTimeout(300)
     assert.ok(await tip.isVisible())
     await away()
-    await dot('translation').tap()
+    await dot('saved').tap()
     await tip.waitFor({state:'visible'})
     await page.touchscreen.tap(1,1)
     await hidden()
-    await page.locator('#breakVersion').focus()
+    await page.locator('#revisit').focus()
     await key('Tab')
     await tip.waitFor({state:'visible'})
-    assert.ok(await dot('translation').evaluate(el=>document.activeElement===el && getComputedStyle(el).outlineStyle!=='none'))
+    assert.ok(await dot('saved').evaluate(el=>document.activeElement===el && getComputedStyle(el).outlineStyle!=='none'))
     await key('Escape')
     await hidden()
     await key('Shift+Tab')
@@ -102,28 +98,29 @@ module.exports = async source => {
     await key('Tab')
     await hidden()
 
-    await page.selectOption('#breakVersion','BSB')
-    await page.waitForSelector('#scripture [data-edition="BSB"]')
-    for (const name of ['read','save']) { await checkTip(name); await away() }
+    await page.hover('#readerReminders')
+    await tip.waitFor({state:'visible'})
+    assert.match(await tip.innerText(),/chime/)
+    await away()
     for (const width of [420,700,1000,1366]) {
       await page.setViewportSize({width,height:820})
       await checkRows()
-      await checkTip('translation')
+      await checkTip('saved')
       await away()
     }
     await page.click('#openHelp')
     await help.waitFor()
-    const guideHelp=await help.locator('[data-topic=guide]').innerText()
-    assert.match(guideHelp,/Importance of Jesus Christ/)
-    assert.match(guideHelp,/four.*Luke/i)
-    assert.match(guideHelp,/source/i)
+    assert.equal(await help.locator('[data-topic=guide],[data-help-action=guide]').count(),0)
+    const paperHelp=await help.locator('[data-topic=promises]').innerText()
+    assert.match(paperHelp,/What Jesus promises/)
+    assert.match(paperHelp,/Bible reference/)
     const other = ['reader','size','search','history','bookmark','bookmarks','highlight','listen','share','focus','backup']
-    for (const name of new Set([...guide,...reader,...other])) {
+    for (const name of new Set([...home,...reader,...other])) {
       const entry=help.locator('.helpEntry[data-topic="'+name+'"]')
       assert.equal(await entry.count(),1,name)
       assert.ok((await entry.innerText()).length>40,name)
     }
-    for (const topic of ['reader','translation','goto','search','history','compare','note','backup']) {
+    for (const topic of ['promises','reminders','reader','translation','goto','search','history','compare','note','backup']) {
       assert.ok(await help.locator('[data-help-action="'+topic+'"]').isVisible(),topic+' action')
     }
     for (const topic of ['save','saved','bookmark']) {
@@ -141,7 +138,7 @@ module.exports = async source => {
     await page.uncheck('#showHelp')
     await key('Escape')
     await page.reload()
-    await page.waitForSelector('#scripture sup')
+    await page.waitForSelector('#promisesPaper')
     assert.equal(await page.locator('.helpDot:visible').count(),0)
     await page.hover('#studyMode')
     await page.waitForTimeout(660)
@@ -165,6 +162,7 @@ module.exports = async source => {
       await checkTip('unit')
       await away()
     }
+    for (const name of ['read','save']) { await checkTip(name); await away() }
     await checkTip('compare')
     assert.equal(await tip.locator('kbd').innerText(),'x')
     await away()

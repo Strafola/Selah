@@ -631,7 +631,7 @@ function audio(){
 }
 
 function backup(){
-  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in the four readings from Luke. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
+  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights and verses read. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
 }
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
@@ -672,7 +672,7 @@ for(const el of document.querySelectorAll('#commands button, header button[data-
   if(!cap.parentNode)el.prepend(cap)
 }
 const commands=[
-  ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['shelf','Bookshelf',''],['read','Mark as read',''],['undo','Undo last reading',''],
+  ['promises','What Jesus promises',''],['shelf','Bookshelf',''],['read','Mark as read',''],['undo','Undo last reading',''],
   ['goto','Go to passage',quickKeys.goto],['global','Search Bible',quickKeys.search],['local','Find in chapter','Ctrl+F'],
   ['prev','Previous reading',quickKeys.prev],['next','Next reading',quickKeys.next],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
@@ -692,7 +692,7 @@ function resize(delta){
 }
 function openNote(){close();toggleStudy(true);$('note').focus()}
 const handlers={
-  breaks:()=>$('journeyBtn').click(),promises:()=>$('homeBtn').click(),backToPage:()=>Selah.returnToPage(),
+  promises:()=>$('homeBtn').click(),backToPage:()=>Selah.returnToPage(),
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
   close,menu,help,credits,share,audio,backup,shelf:()=>$('shelf').click(),openBook:id=>Selah.openBook(id),goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
   go,book:id=>{go(P.firstUnread(plan,+id)||id+':1:1');focus('chapters')},

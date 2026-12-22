@@ -420,7 +420,6 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 .savedItem p{margin:5px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .savedItem button{margin-right:8px;border:1px solid var(--line)}
 #savedFeedback{font-size:14px}
-.rangeHead button.helpDot{padding:0}
 
 /* Both layouts share one reading pane and the same keyboard commands. */
 body:not(.keyboardMode) :is(#commands,header kbd,header .hint,#legal kbd,#state,#position,footer>button,footer #message:not(.feedback)){display:none}

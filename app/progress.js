@@ -1,4 +1,4 @@
-// Both views use one live plan. The previous save remains available to older releases.
+// Bible reader and Bookshelf share one live plan. Keep the original book offsets for older releases.
 ;(() => {
   'use strict'
   const P = SelahPlan, key = 'selah.progress.v2'
@@ -15,7 +15,7 @@
   }
   let start
   if (!current) {
-    // The previous reader kept its own flag even when the last guide view was a book.
+    // The previous reader kept its own flag even when a book was selected.
     if (get('selah.fullReader') === true) plan.mode = 'reader'
     else if (legacy?.guided === false) {
       const b = P.groupOf(legacy.book) ? legacy.book : 41
@@ -24,9 +24,8 @@
       try { localStorage.setItem('selah-terminal.location',JSON.stringify(start)) } catch {}
     }
   }
-  // Write the new guide position once, even if an existing reader opens
-  // directly in another tab and doesn't mark a passage on this visit.
-  if (!current || (current.chapters && !current.guide)) save()
+  // Read verses already include every passage marked in earlier studies.
+  if (!current || current.mode === 'guide' || current.scene !== undefined) save()
   function complete(change,area) {
     if (Selah.place.marked(area)) {
       change.word = Selah.place.saved

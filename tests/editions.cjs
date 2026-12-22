@@ -33,9 +33,13 @@ module.exports = async source => {
     await page.click('#compare')
     await page.click('#dialog [data-cmd=pair][data-id=AKJV]')
     await page.waitForSelector('#page.parallel .chosen [data-edition=AKJV]')
-    await page.click('#journeyBtn')
-    await page.waitForSelector('#scripture [data-edition=ERV]')
-    assert.equal(await page.inputValue('#breakVersion'),'ERV')
+    await page.click('#homeBtn')
+    await page.click('#promises')
+    await page.waitForSelector('#learnBody details[open] [data-edition=ERV]')
+    assert.equal(await page.locator('#learnBody [data-edition=AKJV]').count(),0)
+    await page.click('#learnClose')
+    await page.click('#pray')
+    await page.waitForSelector('#learnBody [data-verse="40:6:9"][data-edition=ERV]')
     assert.deepEqual(errors,[])
   }finally{await page.context().close()}
 }

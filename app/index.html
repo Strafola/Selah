@@ -16,7 +16,7 @@
 <script defer src="modules.js"></script>
 <script defer src="introductions.js"></script>
 <script defer src="sections.js"></script>
-<script defer src="journey.js"></script>
+<script defer src="references.js"></script>
 <script defer src="plan.js"></script>
 <script defer src="progress.js"></script>
 <script defer src="place.js"></script>
@@ -37,7 +37,6 @@
   </div>
   <div id="modes" role="group" aria-label="Reading mode">
     <button id="homeBtn" aria-pressed="true">What Jesus promises</button>
-    <button id="journeyBtn" aria-pressed="false">Importance of Jesus Christ</button>
     <button id="studyMode" aria-pressed="false">Bible reader</button>
     <button id="shelf" aria-pressed="false" aria-controls="bookshelf">Bookshelf</button>
   </div>
@@ -69,69 +68,33 @@
   <aside id="paperIndex" aria-label="On this page">
     <div id="paperLinks"></div>
     <select id="paperJump" aria-label="Go to a question"></select>
+    <div id="paperTools">
+      <button id="pray" aria-haspopup="dialog">Learn to pray</button>
+      <button id="promises" aria-haspopup="dialog">God’s promises</button>
+      <button id="aboutBreaks" aria-haspopup="dialog">About Selah<span> &amp; sources</span></button>
+    </div>
     <label>Appearance <select id="paperTheme" aria-label="Page appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   </aside>
   <div id="paperScroll" tabindex="0" aria-label="What Jesus promises those who believe"></div>
 </section>
 <div id="breaks">
-  <div id="drawerBar">
-    <span id="drawerTitle">Importance of Jesus Christ</span>
-    <button id="mobileTimer" aria-controls="settings">Options</button>
-  </div>
-  <nav id="studyPath" aria-label="Four readings from the Gospel of Luke"></nav>
-  <div class="breakGrid">
-    <section id="reading" aria-label="Scripture break">
-      <div id="readInner">
-        <div class="overline"><span id="crumb"></span><span id="estimate"></span></div>
-        <div class="readHead">
-          <h1 id="passageTitle" tabindex="-1"></h1>
-          <select aria-label="Bible translation" id="breakVersion"></select>
-        </div>
-
-        <p id="readingCue"></p>
-        <div id="scripture" tabindex="0" aria-label="Passage text"></div>
-        <div id="finishLine"></div>
-        <div id="notice" role="status"></div>
-      </div>
-    </section>
-    <aside id="settings" aria-label="Reminders and reading settings">
-      <section id="guidePanel">
-        <h2>In this part</h2>
-        <div id="outline" aria-label="Passages in this part"></div>
-        <label class="wholeChoice"><input id="wholeStudy" type="checkbox"> Show both passages</label>
-      </section>
-      <section id="prayerPanel">
-        <h2>Prayer and promises</h2>
-        <button id="pray">Learn to pray →</button>
-        <button id="promises">God’s promises →</button>
-      </section>
-      <section id="reminders">
-        <h2>Reading reminders <span id="timerLight"></span></h2>
-        <div id="ticker" role="timer" aria-label="Time remaining"></div>
-        <div id="timerSetup">
-          <label for="minutes">Every <input id="minutes" type="number" inputmode="numeric" min="1" max="240" step="1" required> min</label>
-          <label class="check"><input id="alert" type="checkbox"> Show a desktop alert</label>
-        </div>
-        <div id="chimeRow">
-          <label class="check"><input id="chime" type="checkbox"> Play a soft chime</label>
-          <button id="previewChime" aria-label="Preview chime">Preview</button>
-        </div>
-        <div id="timerControls"></div>
-        <p id="timerHelp"></p>
-      </section>
-      <button id="aboutBreaks">About Selah &amp; sources</button>
-    </aside>
-  </div>
-  <div class="breakFoot"><span id="progress"></span>
-    <span id="placeBar" role="status">
-      <span id="wordHint">Click a word to save your place</span>
-      <button id="resumeWord" hidden></button>
-      <button id="clearWord" aria-label="Clear saved word" title="Clear saved word" hidden>×</button>
-    </span>
-    <span id="timerInfo" role="status"></span><span class="sizing"><button id="fontDown" aria-label="Decrease passage text size">A−</button><button id="fontUp" aria-label="Increase passage text size">A+</button></span></div>
   <dialog id="learn" aria-labelledby="learnHeading">
     <div class="learnHead"><h2 id="learnHeading">Learn to pray</h2><button id="learnClose" aria-label="Close">×</button></div>
     <div id="learnBody"></div>
+    <section id="reminders" hidden>
+      <div id="ticker" role="timer" aria-label="Time remaining"></div>
+      <div id="timerSetup">
+        <label for="minutes">Every <input id="minutes" type="number" inputmode="numeric" min="1" max="240" step="1" required> min</label>
+        <label class="check"><input id="alert" type="checkbox"> Show a desktop alert</label>
+      </div>
+      <div id="chimeRow">
+        <label class="check"><input id="chime" type="checkbox"> Play a soft chime</label>
+        <button id="previewChime" aria-label="Preview chime">Preview</button>
+      </div>
+      <div id="timerControls"></div>
+      <p id="timerHelp"></p>
+    </section>
+    <div id="learnNotice" role="status"></div>
   </dialog>
   <dialog id="breakInfo" aria-labelledby="infoHeading">
     <button id="infoClose" aria-label="Close">×</button>
@@ -144,13 +107,11 @@
       <h3>Where to pause</h3>
       <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Choose One section to read a shorter passage within the chapter. Selah combines or splits sections and provides the book introductions.</p>
       <h3>Your place</h3>
-      <p>Start with What Jesus promises. Open Importance of Jesus Christ for four readings from the Gospel of Luke. Bookshelf shows how many chapters you’ve read in each book. Choose a book to continue at its first unread verse. Press <kbd>b</kbd> to switch between Bible reader and the page you came from. Click a word to mark your place in gold. Choose Resume to jump back, or click the word again to clear it.</p>
-      <p>Mark as read saves the verses you finished in either view. Undo keeps any verses you had already read. Study → Backup saves your reading progress, notes, bookmarks and highlights.</p>
+      <p>Start with What Jesus promises. Choose a question or open a Bible reference to read the passage. Bookshelf shows how many chapters you’ve read in each book. Choose a book to continue at its first unread verse. Press <kbd>b</kbd> to switch between Bible reader and the page you came from. Click a word to mark your place in gold. Choose Resume to jump back, or click the word again to clear it.</p>
+      <p>In Bible reader, Mark as read saves the verses you finished. Undo keeps any verses you had already read. Study → Backup saves your reading progress, notes, bookmarks and highlights.</p>
       <h3>Bible reader</h3>
       <p>Bible reader is inspired by <a href="https://github.com/codysechelski/bible-tui" target="_blank" rel="noopener noreferrer">bible-tui</a> by Cody Sechelski. Thank you, Cody, for the layout, keyboard shortcuts, parallel verses and the way bookmarks and highlights follow each verse across translations.</p>
-      <h3>Reading together</h3><p>Choose a translation you can understand from the menu beside the passage. Selah starts with the American King James Version (AKJV). Try BSB for contemporary English, or compare editions in the Bible reader. Use “+ Save” to collect passages to pray over and revisit.</p>
-      <h3>Notes on Luke</h3>
-      <p>The four readings follow the order of Luke’s Gospel. Each commentary note summarizes a published author’s work. The author’s name links to the source online. You can read the passages and notes offline. The links marked “See also” open Scripture in Bible reader.</p>
+      <h3>Reading together</h3><p>Choose a translation in Bible reader. Learn to pray and God’s promises use the same translation. Selah starts with the American King James Version (AKJV). Try BSB for contemporary English, or compare editions in the Bible reader. Use “+ Save” to collect passages to pray over and revisit.</p>
       <h3>Further reading on 1 Peter</h3><p>Compare the <a href="https://www.usccb.org/sites/default/files/flipbooks/catechism/167/" target="_blank" rel="noopener noreferrer">Catechism, paragraphs 632–635</a>, <a href="https://learn.ligonier.org/devotionals/spirits-prison" target="_blank" rel="noopener noreferrer">Ligonier’s study on the spirits in prison</a> and <a href="https://www.thegospelcoalition.org/themelios/article/the-hopelessness-of-the-unevangelized/" target="_blank" rel="noopener noreferrer">Themelios, sections 3.1.9–10</a>. Selah’s commentary and prayers are separate from the Bible text.</p>
       <p>The Windows app reads aloud with Kokoro’s Heart voice. All speech is generated on your computer. It can mispronounce names, so follow along with the text.</p>
       <h3>Windows controls</h3><p>Switch to Selah with Alt+Tab. Right-click its system tray icon to enable Ctrl+Alt+S for this session. Optional desktop reminders can appear over other apps. Closing the program stops notifications.</p>
@@ -248,7 +209,13 @@
   <button data-cmd="menu">Menu</button>
   <button id="shareSmall" data-cmd="share">Share</button>
 </div>
-<footer><b id="state">NORMAL</b><span role="status" id="message"></span><span id="position"></span><button data-cmd="help">? help</button></footer>
+<footer><b id="state">NORMAL</b><span role="status" id="message"></span>
+    <span id="placeBar" role="status">
+      <span id="wordHint">Click a word to save your place</span>
+      <button id="resumeWord" hidden></button>
+      <button id="clearWord" aria-label="Clear saved word" title="Clear saved word" hidden>×</button>
+    </span>
+    <span id="position"></span><button data-cmd="help">? help</button></footer>
 <dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
 <input type="file" hidden id="file" accept="application/json,.json">
 <noscript>Enable JavaScript to use the reader.</noscript>

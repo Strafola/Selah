@@ -5,26 +5,6 @@ module.exports = async source => {
   try {
     const url = source.url().split('#')[0]
     await page.goto(url)
-    await page.click('#journeyBtn')
-    await page.check('#wholeStudy')
-    await page.waitForSelector('#scripture [data-verse="42:2:20"]')
-    const reading = page.locator('#reading')
-    await page.locator('#scripture [data-word]').first().click()
-    await reading.evaluate(el=>el.scrollTop = el.scrollHeight*0.7)
-    const stopped = await reading.evaluate(el=>el.scrollTop)
-    await page.reload()
-    await page.waitForSelector('#scripture [aria-current=location]')
-    await page.evaluate(()=>document.fonts.ready)
-    const resumed = await reading.evaluate(el=>el.scrollTop)
-    await page.click('#resumeWord')
-    assert.ok(await reading.evaluate(el=>el.scrollTop)<stopped/2)
-    await page.click('#clearWord')
-    // The second mouse click lands on the newly drawn continuation.
-    const read = page.locator('[data-break=read]')
-    await read.scrollIntoViewIfNeeded()
-    await read.dblclick()
-    const guideUndo = await page.locator('[data-break=undo]').isVisible()
-    if (guideUndo) await page.click('[data-break=undo]')
     await page.click('#studyMode')
     await page.waitForSelector('#page .line')
     await page.evaluate(()=>Selah.reader.open('43:1:1'))
@@ -56,8 +36,8 @@ module.exports = async source => {
       assert.ok(await page.locator('#readingStrip').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     }
     await page.click('#nextUnread')
-    assert.deepEqual({guideResume:Math.abs(stopped-resumed)<10,where,guideUndo,readerUndo,enterUndo,next,
-      opened:await page.textContent('#where')},{guideResume:true,where:'Mark 5:1',guideUndo:true,
+    assert.deepEqual({where,readerUndo,enterUndo,next,
+      opened:await page.textContent('#where')},{where:'Mark 5:1',
       readerUndo:true,enterUndo:true,next:'Next: John 3:12 →',opened:'John 3:12'})
   } finally { await page.context().close() }
 }
