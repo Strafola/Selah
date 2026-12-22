@@ -246,8 +246,8 @@ function choose(n,fromVoice=false){
   if(!fromVoice)stopAudio()
   v=n;savePosition();remember();status();study();renderPage(false)
 }
-function phrase(str,id){
-  return str?esc(str):'<span class="missing">No separate verse in '+esc(id)+'</span>'
+function phrase(str,id,n){
+  return str?Selah.place.verse(str,id,chapter()+':'+n):'<span class="missing">No separate verse in '+esc(id)+'</span>'
 }
 function renderPage(reposition=true){
   const scroll=page.scrollTop
@@ -258,7 +258,7 @@ function renderPage(reposition=true){
   else if(!bible)page.innerHTML='<div class="blurb">Opening '+esc(version)+'…</div>'
   else page.innerHTML=rows.map(r=>{
     const mark=marks[chapter()+':'+r.n]||{}
-    const col=(str,id)=>`<span class="phrase"><small>${esc(id)}</small>${phrase(str,id)}</span>`
+    const col=(str,id)=>`<span class="phrase"><small>${esc(id)}</small>${phrase(str,id,r.n)}</span>`
     return button('select',`<span class="n">${r.n}</span>${col(r.text,version)}${second?col(r.parallel,second):''}<em>${mark.bookmark?'*':''}${mark.note?'⁺':''}</em>`,
       r.n,'line'+(r.n===v?' chosen':''),`data-color="${mark.highlight||''}" aria-pressed="${r.n===v}"`)
   }).join('')
@@ -269,6 +269,9 @@ function renderPage(reposition=true){
     if(reposition&&rect.bottom>bounds.bottom)page.scrollTop+=rect.top-bounds.top-page.clientHeight*.22
     else if(rect.top<bounds.top||rect.height>bounds.height&&rect.bottom>bounds.bottom)page.scrollTop+=rect.top-bounds.top
     else if(rect.bottom>bounds.bottom)page.scrollTop+=rect.bottom-bounds.bottom+6
+    if(reposition && Selah.place.marked(chosen)){
+      document.fonts.ready.then(()=>{if(chosen.isConnected)Selah.place.reveal(page,chosen)})
+    }
   }
 }
 
