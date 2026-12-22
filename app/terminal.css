@@ -42,7 +42,6 @@ main{display:flex;flex:1;min-height:0;gap:10px}
 .caption div button{padding:1px 7px}
 .caption span,.caption>button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .active .caption,dialog .caption{color:var(--active)}
-#order{color:var(--dim);font-size:13px}
 .scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
 #books{width:clamp(185px,15.6vw,235px)}
 #chapters{width:84px}
@@ -414,7 +413,7 @@ button.helpDot,button.paperNote{transition:color .18s ease,background-color .18s
 
 /* Keep each marker with its control, including in the narrow reading pane. */
 header .jump{margin-right:-8px}
-#order,#author{margin-left:auto}
+#author{margin-left:auto}
 #study h3{gap:6px;flex-wrap:wrap}
 #compare{margin-right:calc(4px - clamp(6px,1.15vw,22px))}
 #compare:has(+.helpDot[hidden]){margin-right:0}

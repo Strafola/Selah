@@ -21,7 +21,7 @@
       ["goto", "Go to a verse", quickKeys.goto, "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
       ["search", "Search", quickKeys.search, "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
       ["shelf", "Bookshelf", "", "Find a book by name or choose In progress to see what you’ve started. Pick a book to open its first unread verse. A check means you’ve finished the book."],
-      ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. A–Z puts the books in alphabetical order."],
+      ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. Use Menu → Sort books to switch between Bible order and alphabetical order."],
       ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
     ]],
     ['Study a verse', [
@@ -116,7 +116,6 @@
   }
   dot($('revisit'),'saved')
   dot(document.querySelector('.jump'),'goto')
-  dot(document.querySelector('#books .caption button'),'books')
   dot($('compare'),'compare')
   dot($('readingUnit'),'unit')
   dot($('saveRange'),'save')

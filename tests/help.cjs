@@ -60,7 +60,7 @@ module.exports = async source => {
     await page.waitForSelector('#promisesPaper')
     await page.evaluate(()=>document.fonts.ready)
     const home = ['promises','shelf','translation','reminders','word','saved']
-    const reader = ['goto','books','compare','unit','save','read','study','commentary','note']
+    const reader = ['goto','compare','unit','save','read','study','commentary','note']
     assert.ok(await dot('saved').isVisible())
     assert.equal(await page.locator('.helpDot[title],#readerReminders[title]').count(),0)
     const colors = el => [getComputedStyle(el).color,getComputedStyle(el).backgroundColor]
@@ -116,7 +116,7 @@ module.exports = async source => {
     const paperHelp=await help.locator('[data-topic=promises]').innerText()
     assert.match(paperHelp,/What Jesus promises/)
     assert.match(paperHelp,/Bible reference/)
-    const other = ['reader','size','search','history','bookmark','bookmarks','highlight','listen','share','focus','backup']
+    const other = ['reader','size','search','books','history','bookmark','bookmarks','highlight','listen','share','focus','backup']
     for (const name of new Set([...home,...reader,...other])) {
       const entry=help.locator('.helpEntry[data-topic="'+name+'"]')
       assert.equal(await entry.count(),1,name)
@@ -155,6 +155,9 @@ module.exports = async source => {
     await key('Escape')
     await page.waitForSelector('#page .line')
     for (const name of reader) assert.ok(await dot(name).isVisible(),name)
+    const booksCaption = page.locator('#books .caption')
+    assert.equal((await booksCaption.textContent()).trim(),'Books')
+    assert.equal(await booksCaption.locator('button,a,input,select,[tabindex],[data-cmd],.helpDot').count(),0)
     assert.equal(await page.locator('.helpDot[title],#compare[title],#readingUnit[title],#readProgress[title]').count(),0)
     assert.equal(await page.locator('nav [data-cmd=help]').count(),0)
     assert.doesNotMatch(await page.locator('body').innerText(),/\bMarks\b/)

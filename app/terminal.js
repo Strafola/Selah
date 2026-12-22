@@ -175,7 +175,6 @@ const groupTitle=b=>b===44?'History':b===66?'Prophecy':P.groupOf(b).name
 function books(){
   order=BOOKS.map((_,i)=>i+1)
   if(alpha)order.sort((a,b)=>BOOKS[a-1].localeCompare(BOOKS[b-1]))
-  $('order').textContent=alpha?'Bible':'A–Z'
   $('bookList').innerHTML=order.map(b=>{
     const group=P.groupOf(b)
     const name=groupTitle(b)
