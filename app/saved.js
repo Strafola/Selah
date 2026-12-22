@@ -38,7 +38,10 @@
     return edit(prop,()=>{
       const entry = marks[ref] || {}
       if (restore && entry[prop]) return
-      if (value) entry[prop] = value
+      // A second quick press may arrive before the first save has finished.
+      // Toggle the value read under the lock, including edits from another tab.
+      const next = typeof value==='function' ? value(entry[prop]) : value
+      if (next) entry[prop] = next
       else delete entry[prop]
       if (Object.keys(entry).length) marks[ref] = entry
       else delete marks[ref]
@@ -141,7 +144,26 @@
       button.dataset.tab = key
       button.onclick = () => { tab=key;paint() }
     }
-    $('filter').oninput = paint
+    const filter = $('filter'), items = $('items')
+    filter.oninput = paint
+    // Move focus to Open buttons, so a new filter never reuses an old row.
+    // Tab still reaches Remove and Undo in their usual order.
+    filter.onkeydown = items.onkeydown = e => {
+      if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return
+      if (e.key==='Enter' && e.target===filter) {
+        e.preventDefault()
+        if (!e.repeat) items.querySelector('[data-saved-open]')?.click()
+        return
+      }
+      if (e.key!=='ArrowDown' && e.key!=='ArrowUp') return
+      const row = e.target.closest('.savedItem'), down = e.key==='ArrowDown'
+      const next = row ? (down ? row.nextElementSibling : row.previousElementSibling)
+                       : (down ? items.firstElementChild : items.lastElementChild)
+      const button = next?.querySelector('[data-saved-open]')
+      if (!button && !row) return
+      e.preventDefault()
+      ;(button || filter).focus()
+    }
     $('undoSaved').onclick = async () => {
       const item = undo
       undo = null
