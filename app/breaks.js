@@ -176,15 +176,16 @@
   let scrollTimer
   $('reading').onscroll = () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(rememberScroll,180) }
   window.addEventListener('pagehide',rememberScroll)
-  function setSpeed(speed) {
+  function setPortion(portion, speed = 180) {
     rememberScroll()
+    plan.portion = portion
     plan.speed = speed
     storePlan()
     paintPassage()
   }
   $('speedDetails').onsubmit = e => {
     e.preventDefault()
-    setSpeed(Number($('speed').value))
+    setPortion('custom',Number($('speed').value))
     drawer()
     show('Reading speed saved.')
   }
@@ -193,7 +194,7 @@
       $('speedDetails').hidden = false
       $('speed').focus()
       $('speed').select()
-    } else setSpeed(Number(e.target.value))
+    } else setPortion(e.target.value)
   }
   function progress() {
     const b = plan.book
@@ -214,7 +215,7 @@
     const group = P.groupOf(plan.book)
     syncModes()
     $('speed').value = plan.speed
-    $('portion').value = [120,180,255].includes(plan.speed) ? String(plan.speed) : 'custom'
+    $('portion').value = plan.portion
     $('speedDetails').hidden = $('portion').value !== 'custom'
     $('amount').hidden = plan.pace === 'chapter'
     $('guidePanel').hidden = !plan.guided
