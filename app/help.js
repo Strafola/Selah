@@ -5,7 +5,7 @@
   const groups = [
     ['Start here', [
       ["promises", "What Jesus promises", "", "Start here. Choose a question or read from the beginning. Click a Bible reference to read the passage, then return to your place."],
-      ["guide", "Importance of Jesus Christ", "", "Twelve studies about who Jesus is, starting in John 1. Each one puts a few Bible passages together and ends with a question to think about. Go in order or pick any study from the list."],
+      ["guide", "Importance of Jesus Christ", "", "Follow four readings in Luke, from Jesus’ birth to His resurrection. Each passage has a short note with a link to its source. Clear Show both passages to take them one at a time."],
       ["reader", "Bible reader", "b", "The whole Bible, all 66 books. Look up verses, compare translations and write notes here. Press b to switch between Bible reader and the page you came from."],
       ["translation", "Translation", "t", "Selah starts with the American King James Version (AKJV). It updates words and spelling from the KJV. You can change translations at any time."],
       ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. The studies and Bible reader each remember their own size."],

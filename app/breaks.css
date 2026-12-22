@@ -36,29 +36,33 @@ body:not(.on-break) header{padding-block:9px 13px}
 }
 #drawerBar{display:none}
 #studyPath{
-  --step-gap:clamp(12px,2.5vw,38px);
-  display:grid;flex:none;grid-template-columns:repeat(12,38px);justify-content:center;
-  margin:0;gap:12px var(--step-gap);padding:13px 12px;border-bottom:1px solid var(--rule)
+  display:grid;flex:none;grid-template-columns:repeat(4,minmax(0,215px));justify-content:center;
+  margin:0;gap:clamp(4px,1.6vw,28px);padding:0 12px;border-bottom:1px solid var(--rule)
 }
-#breaks #studyPath .stone{
-  display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1;padding:0;
-  border:1px solid #5e6c8a;border-radius:50%;font:600 14px/1 var(--sans);color:var(--ink);
+#studyPath .stone{
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 4px;
+  font:500 15px/1.3 var(--sans);color:var(--muted);border-bottom:2px solid transparent
+}
+.stepNum{
+  display:grid;place-items:center;position:relative;flex:none;width:30px;height:30px;
+  border-radius:50%;border:1px solid #697695;font:600 14px/1 var(--sans);
   background:linear-gradient(to top,#495580 var(--filled,0%),transparent var(--filled,0%))
 }
-#studyPath .stone:not(:last-child)::after{
-  content:'';position:absolute;left:calc(100% + 5px);width:calc(var(--step-gap) - 8px);height:1px;
-  background:#5e6c8a;pointer-events:none
+.stepNum .check{
+  display:grid;place-items:center;position:absolute;inset:-1px;border-radius:50%;font-size:16px;
+  background:var(--active);color:var(--dark)
 }
-#studyPath .stone[aria-current=step]{outline:2px solid var(--accent);outline-offset:2px}
-#breaks #studyPath .stone:hover{border-color:var(--accent);background-color:var(--hover)}
-#breaks #studyPath .stone:focus-visible{outline:2px solid #f7dda6;outline-offset:3px}
-#studyPath .stone span{
-  position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;width:15px;height:15px;
-  color:var(--dark);background:var(--accent);border-radius:50%;font:700 12px/1 var(--sans);pointer-events:none
+#studyPath .stone[aria-current=step]{border-color:var(--accent);color:var(--ink);font-weight:600}
+.stone[aria-current=step] .stepNum{color:var(--accent);border:2px solid var(--accent)}
+#breaks #studyPath .stone:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+@media(max-width:650px){
+  #studyPath{padding-inline:5px;gap:2px}
+  #studyPath .stone{flex-direction:column;gap:5px;font-size:13px;padding:8px 0}
+  .stepNum{width:26px;height:26px;font-size:13px}
 }
-@media(max-width:675px){
-  #studyPath{--step-gap:clamp(8px,4vw,36px);grid-template-columns:repeat(6,min(36px,11vw));padding-block:10px}
-  #studyPath .stone:nth-child(6)::after{display:none}
+@media(max-width:400px){
+  #studyPath{grid-template-columns:.75fr 1.1fr .95fr 1.2fr}
+  #studyPath .stone{font-size:12px}
 }
 .breakGrid{
   display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,23vw,310px);
@@ -70,7 +74,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 .overline{color:var(--muted);font:600 12px/1.55 var(--sans);letter-spacing:1.15px;text-transform:uppercase}
 #aboutBreaks{border-top:1px solid var(--rule);width:100%;padding:16px 0;color:var(--muted);font-size:14px}
 #reading{background:var(--bg)}
-#readInner{max-width:860px;padding:clamp(27px,3vw,54px) clamp(24px,3.9vw,74px) 48px;margin:0 auto}
+#readInner{max-width:860px;padding:clamp(22px,2.2vw,34px) clamp(24px,3.9vw,74px) 48px;margin:0 auto}
 .readHead{align-items:flex-start}
 .overline{color:var(--accent);margin-bottom:12px;letter-spacing:1.45px}
 #estimate{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
@@ -92,8 +96,16 @@ body:not(.on-break) header{padding-block:9px 13px}
 #scripture .omission{color:var(--muted);font-size:80%;font-style:italic}
 #breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 var(--sans)}
 #breaks summary:hover{color:var(--ink)}
-#reflect{border-left:2px solid var(--accent);padding-left:18px;margin-top:32px}
-#reflect p{margin:10px 0;color:#dce1ef;font:italic 19px/1.5 Georgia,serif}
+#scripture .studyNote{
+  margin:22px 0 0;border-left:2px solid var(--line);padding-left:16px;
+  font:normal max(15px,calc(var(--script-size) - 6px))/1.55 var(--sans);color:#d1d7e6
+}
+.studyNote strong{font:600 14px/1.4 var(--sans);color:var(--amber)}
+.studyNote p{margin:4px 0 9px}
+.studyNote>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px;font:14px/1.5 var(--sans)}
+.studyNote .source{color:var(--muted);text-decoration-color:var(--line)}
+.studyNote .source:hover{color:var(--ink)}
+.studyNote button{color:var(--accent)}
 #finishLine{padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);flex-wrap:wrap}
 #finishLine>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #finishLine [data-break=stop]{color:var(--accent);padding:8px 0}
@@ -114,15 +126,15 @@ body:not(.on-break) header{padding-block:9px 13px}
 #settings h2{margin-bottom:12px}
 #breaks input[type=number]{width:75px;font-size:14px;padding:6px 7px;text-align:center}
 #reminders label{display:flex;align-items:center;gap:10px}
-#guidePanel p,#prayerPanel p,#interpretations p,#learn p{font:normal 15px/1.5 var(--sans);color:#cbd0e2}
-#guidePanel p{font-size:14px;color:var(--muted);margin-top:10px}
-#pray,#learnBody button,#seePromises,#promises{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
-#outline{margin-top:12px;display:flex;flex-direction:column;align-items:stretch}
-#outline button{font:14px/1.5 var(--sans);padding:5px 8px;color:#d6dcfa;border-radius:3px}
+#learn p{font:normal 15px/1.5 var(--sans);color:#cbd0e2}
+#learnBody button{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
+#outline{margin:0;display:flex;flex-direction:column;align-items:stretch}
+#outline button{font:14px/1.5 var(--sans);padding:6px 8px;color:#d6dcfa;border-radius:3px}
 #outline button[aria-current=step]{color:var(--accent);background:#2a334c;box-shadow:inset 2px 0 var(--accent)}
-.wholeChoice{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.wholeChoice{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .wholeChoice input{flex:none}
-#breaks #promises{margin:5px 0 0}
+#prayerPanel button{display:block;color:var(--accent);font-size:15px;padding:5px 0}
+#settings #prayerPanel h2{margin-bottom:5px}
 #learn:has(#reminders){width:min(400px,94vw)}
 #learn #reminders{padding:12px 0}
 #learn #reminders h2{display:none}
@@ -158,14 +170,13 @@ body:not(.on-break) header{padding-block:9px 13px}
 #learn h2{font:normal 30px/1.25 Georgia,serif;text-transform:none;letter-spacing:-.5px;color:var(--ink)}
 #learnClose{font-size:24px;padding:0 6px}
 #learnBody{overflow:auto;padding-right:12px}
-#learnBody p,#interpretations p{font-size:16px;line-height:1.55;margin:10px 0}
-#learnBody .passageBody,#interpretations .passageBody{font:normal max(18px,calc(var(--script-size) - 2px))/1.6 Georgia,serif;color:var(--ink)}
-#learnBody h3,#interpretations h3{color:var(--amber);margin:19px 0 10px;font-weight:500}
+#learnBody p{font-size:16px;line-height:1.55;margin:10px 0}
+#learnBody .passageBody{font:normal max(18px,calc(var(--script-size) - 2px))/1.6 Georgia,serif;color:var(--ink)}
+#learnBody h3{color:var(--amber);margin:19px 0 10px;font-weight:500}
 #learnBody blockquote{font:italic 20px/1.55 Georgia,serif;margin:0 0 24px;padding-left:18px;border-left:2px solid var(--accent)}
-#learnBody details,#interpretations details{border-top:1px solid var(--rule);padding:12px 0}
+#learnBody details{border-top:1px solid var(--rule);padding:12px 0}
 #breaks summary.verseHeading{font-size:14px;color:var(--accent)}
-#learnBody details .passageBody,#interpretations details .passageBody{margin-top:12px}
-#interpretations{border-top:1px solid var(--rule);margin-top:28px}
+#learnBody details .passageBody{margin-top:12px}
 #breaks .part .passageBody sup{white-space:nowrap}
 #breaks .part .passageBody sup::after{content:"\2060"}
 #learnBody select{margin:16px 0;position:sticky;top:0;font-size:16px}

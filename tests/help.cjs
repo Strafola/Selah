@@ -60,7 +60,7 @@ module.exports = async source => {
     await page.click('#journeyBtn')
     await page.waitForSelector('#scripture sup')
     await page.check('#wholeStudy')
-    await page.waitForSelector('#scripture [data-verse="58:1:14"]')
+    await page.waitForSelector('#scripture [data-verse="42:2:20"]')
     await page.evaluate(()=>document.fonts.ready)
     const guide = ['guide','translation','save','read','reminders','word','saved']
     const reader = ['goto','books','compare','unit','save','read','study','commentary','refs','note']
@@ -113,7 +113,10 @@ module.exports = async source => {
     }
     await page.click('#openHelp')
     await help.waitFor()
-    assert.match(await help.locator('[data-topic=guide]').innerText(),/Importance of Jesus Christ/)
+    const guideHelp=await help.locator('[data-topic=guide]').innerText()
+    assert.match(guideHelp,/Importance of Jesus Christ/)
+    assert.match(guideHelp,/four.*Luke/i)
+    assert.match(guideHelp,/source/i)
     const other = ['reader','size','search','history','bookmark','bookmarks','highlight','listen','share','focus','backup']
     for (const name of new Set([...guide,...reader,...other])) {
       const entry=help.locator('.helpEntry[data-topic="'+name+'"]')

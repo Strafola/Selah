@@ -33,31 +33,31 @@ module.exports = async source => {
     }
     // Both tabs start with no passages. Each must retain the other's edits.
     await a.click('#outline button:nth-child(2)')
-    await a.click('[data-saved-range="43,6,22,51"]')
+    await a.click('[data-saved-range="42,2,8,20"]')
     await b.click('#studyMode')
     await b.waitForSelector('#page .line')
     await b.evaluate(()=>Selah.reader.open('41:5:2'))
     await b.click('#saveRange')
     await a.waitForFunction(()=>JSON.parse(localStorage.getItem('selah.breaks.kept'))?.length===2)
-    assert.deepEqual((await passages()).sort(),[[41,5,1,43],[43,6,22,51]])
+    assert.deepEqual((await passages()).sort(),[[41,5,1,43],[42,2,8,20]])
     await openSaved()
     assert.deepEqual(await a.locator('#dialog [data-tab]').evaluateAll(nodes=>nodes.map(el=>el.dataset.tab)),
       ['all','passages','bookmarks','highlights','notes'])
-    await a.fill('#filter','john 6')
+    await a.fill('#filter','luke 2')
     assert.equal(await items.count(),1)
     await enter(items.locator('[data-saved-open]'))
     await a.waitForSelector('#page .line')
-    assert.equal(await a.textContent('#where'),'John 6:22')
+    assert.equal(await a.textContent('#where'),'Luke 2:8')
     await a.click('#mark')
     await b.fill('#note','A note in Mark')
-    await a.fill('#note','Bread of life')
+    await a.fill('#note','Shepherds in the fields')
     await b.click('#mark')
     await a.click('#colorBtn')
     await a.click('[data-cmd=paint][data-id=Coral]')
     await a.waitForFunction(()=>document.getElementById('colorBtn').textContent==='Coral')
     const before=await marks(), kept=await passages()
     assert.deepEqual(before,{
-      '43:6:22':{bookmark:true,note:'Bread of life',highlight:'Coral'},
+      '42:2:8':{bookmark:true,note:'Shepherds in the fields',highlight:'Coral'},
       '41:5:2':{bookmark:true,note:'A note in Mark'}
     })
     await openSaved()
@@ -72,17 +72,17 @@ module.exports = async source => {
       assert.equal(await tab(name).getAttribute('aria-pressed'),'true')
       assert.equal(await items.count(),count)
       if(name==='notes'){
-        await a.fill('#filter','BREAD')
+        await a.fill('#filter','SHEPHERDS')
         assert.equal(await items.count(),1)
-        assert.match(await items.innerText(),/Bread of life/)
+        assert.match(await items.innerText(),/Shepherds in the fields/)
         await a.fill('#filter','')
       }
-      const john=items.filter({hasText:'John 6:22'})
-      await enter(john.locator('[data-saved-remove]'))
+      const luke=items.filter({hasText:'Luke 2:8'})
+      await enter(luke.locator('[data-saved-remove]'))
       await a.waitForSelector('#undoSaved')
       assert.equal(await items.count(),count-1)
       const expected=structuredClone(before)
-      if(field)delete expected['43:6:22'][field]
+      if(field)delete expected['42:2:8'][field]
       assert.deepEqual(await marks(),expected)
       assert.deepEqual(await passages(),field?kept:[[41,5,1,43]])
       await enter(a.locator('#undoSaved'))

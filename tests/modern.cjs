@@ -10,7 +10,7 @@ module.exports = async source => {
   const panel=page.locator('#modernVerse')
   const guideNumber='#scripture sup[data-number="14"]'
   const readerNumber='#page .line[data-id="14"] .n'
-  const ref='[data-verse="43:1:14"]'
+  const ref='[data-verse="42:2:14"]'
   const snapshot=area=>page.locator(area).evaluate(el=>{
     const gold=el.querySelector('[aria-current=location]')
     return {
@@ -47,7 +47,7 @@ module.exports = async source => {
     await page.click('#journeyBtn')
     await page.waitForSelector(guideNumber)
     await page.evaluate(()=>document.fonts.ready)
-    const modern=/The Word became flesh and made His dwelling among us/
+    const modern=/peace to men on whom His favor rests/
     const guideVerse=page.locator('#scripture '+ref)
     const original=await guideVerse.innerText()
     assert.doesNotMatch(original,modern)
@@ -72,7 +72,7 @@ module.exports = async source => {
     await page.waitForSelector('#scripture [aria-current=location]')
     await page.click('#studyMode')
     await page.waitForSelector('#page [aria-current=location]')
-    assert.equal(await page.textContent('#where'),'John 1:14')
+    assert.equal(await page.textContent('#where'),'Luke 2:14')
     assert.ok((await snapshot('#page')).word)
     assert.ok((await snapshot('#page')).scroll>0)
     await hold('#page',readerNumber,modern)

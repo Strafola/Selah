@@ -92,7 +92,7 @@
     parent.append(item)
   }
   // Keep the guide's progress independent of these optional readings.
-  $('promises').onclick = $('seePromises').onclick = async () => {
+  $('promises').onclick = async () => {
     openPanel('God’s promises')
     const root = $('learnBody')
     const chooseTopic = addText('select','',root)
@@ -104,7 +104,7 @@
       const bible = await Selah.module(edition)
       const showTopic = () => {
         list.replaceChildren()
-        if (chooseTopic.selectedIndex === 0) addText('p',SelahJourney[0].question,list)
+        if (chooseTopic.selectedIndex === 0) addText('p','Jesus says He will never turn away anyone who comes to Him (John 6:37).',list)
         let first = true
         for (const {title, note, ref, group} of SelahPromises) {
           if (group !== chooseTopic.value) continue
@@ -173,10 +173,11 @@
     paintPassage()
   }
   for (const [i,study] of SelahJourney.entries()) {
-    const stone = addText('button',i+1,$('studyPath'))
+    const stone = addText('button','',$('studyPath'))
+    addText('span',i+1,stone).className = 'stepNum'
+    addText('span',study.short,stone).className = 'stepName'
     stone.className = 'stone'
     stone.dataset.scene = i
-    stone.dataset.tip = study.title
     stone.onclick = () => visit(i)
   }
   function drawPath() {
@@ -184,14 +185,14 @@
       const {read,total,complete} = P.studyProgress(plan,i)
       stone.style.setProperty('--filled',100*read/total+'%')
       stone.setAttribute('aria-label','Study '+(i+1)+'. '+SelahJourney[i].title+', '+read+' of '+total+' verses read')
-      if (complete && !stone.querySelector('span')) addText('span','✓',stone)
-      if (!complete) stone.querySelector('span')?.remove()
-      if (i === plan.scene) stone.setAttribute('aria-current','step')
+      const check = stone.querySelector('.check')
+      if (complete && !check) addText('span','✓',stone.querySelector('.stepNum')).className = 'check'
+      if (!complete) check?.remove()
+      if (i === (readingDone ? current.scene : plan.scene)) stone.setAttribute('aria-current','step')
       else stone.removeAttribute('aria-current')
     }
-    $('studyPath').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   }
-  const scrollKey = part => 'selah.breaks.place.'+part.scene+(part.whole?'':'.'+part.step)
+  const scrollKey = part => 'selah.breaks.place.'+plan.guide+'.'+part.scene+(part.whole?'':'.'+part.step)
   function rememberScroll() {
     if (!current || readingDone || busy || !inStudy()) return
     const reader = $('reading')
@@ -203,7 +204,7 @@
   window.addEventListener('pagehide',rememberScroll)
   function progress() {
     $('progress').textContent = temporary || shared.temporary ? 'Storage unavailable · progress is temporary' :
-      'Importance of Jesus Christ · '+(SelahJourney[plan.scene]?.title || 'Complete')
+      SelahJourney.filter((_,i)=>P.studyProgress(plan,i).complete).length+' of '+SelahJourney.length+' parts read'
   }
   function syncModes() {
     const before = active() ? $('timerInfo') : $('position')
@@ -226,7 +227,8 @@
     $('wholeStudy').disabled = !SelahJourney[plan.scene]
     $('outline').replaceChildren()
     $('breakVersion').value = edition
-    $('crumb').textContent = 'Study '+Math.min(SelahJourney.length,plan.scene+1)+' of '+SelahJourney.length
+    $('guidePanel').hidden = !SelahJourney[plan.scene]
+    $('crumb').textContent = 'The Gospel of Luke'+(SelahJourney[plan.scene] ? ' · Part '+(plan.scene+1)+' of '+SelahJourney.length : '')
   }
   function title() {
     const due = seconds === 0
@@ -235,15 +237,15 @@
     $('readerReminders').textContent = due ? '● Reading ready' : 'Reminders'
   }
   function nextTitle(scene) {
-    return SelahJourney[scene] ? 'Continue to '+SelahJourney[scene].title+' →' : 'Finish guide →'
+    const next = SelahJourney[scene]
+    if (!next) return 'Finish guide →'
+    return (scene > current.scene ? 'Next · ' : 'Return to ')+next.short+' →'
   }
   function finishControls() {
     const stop = button('stop','Stop here for now','secondary')
-    if (current.reflection) {
-      $('finishLine').innerHTML = stop+button('nextStudy',nextTitle(P.nextStudy(plan,plan.scene)),'positive')
-    } else if (readingDone) {
-      const next = current.whole ? nextTitle(plan.scene) : current.allRanges[plan.step] ?
-        'Continue to '+rangeLabel(current.allRanges[plan.step])+' →' : 'Continue to reflection →'
+    if (readingDone) {
+      const next = plan.scene === current.scene && !current.whole && plan.step > current.step
+        ? 'Continue to '+rangeLabel(current.allRanges[plan.step])+' →' : nextTitle(plan.scene)
       $('finishLine').innerHTML = '<div class="doneLine"><span>✓ Read</span>'+button('undo','Undo')+'</div>'+
         stop+button('continue',next,'positive')
     } else {
@@ -255,12 +257,8 @@
     const study = P.reading(plan)
     if (!study) return null
     const step = plan.step, whole = plan.wholeStudy
-    const selected = study.ranges[step]
-    const ranges = whole ? study.ranges : selected ? [selected] : []
-    const reflection = !ranges.length
-    const id = reflection ? study.id : rangeId(ranges[0])
-    const label = reflection ? 'Reflection' : rangeLabel(ranges[0])
-    return {...study,allRanges:study.ranges,ranges,step,whole,reflection,id,label}
+    const ranges = whole ? study.ranges : [study.ranges[step]]
+    return {...study,allRanges:study.ranges,ranges,step,whole,id:rangeId(ranges[0]),label:rangeLabel(ranges[0])}
   }
   function outline() {
     $('outline').replaceChildren()
@@ -277,12 +275,22 @@
         else $('scripture').children[i]?.scrollIntoView({block:'start'})
       }
     }
-    if (!current.whole) {
-      const reflection = addText('button','Reflection',$('outline'))
-      if (current.reflection) reflection.setAttribute('aria-current','step')
-      reflection.onclick = () => visit(current.scene,current.allRanges.length)
-      $('crumb').textContent += current.reflection?' · Reflection':' · Passage '+(current.step+1)+' of '+current.allRanges.length
-    }
+    if (!current.whole) $('crumb').textContent += ' · Passage '+(current.step+1)+' of '+current.allRanges.length
+  }
+  function studyNote(parent,note) {
+    const box = addText('div','',parent)
+    box.className = 'studyNote'
+    addText('strong','Commentary summary',box)
+    addText('p',note.text,box)
+    const footer = addText('div','',box)
+    const source = addText('a',note.author+' · '+note.publication,footer)
+    source.className = 'source'
+    source.href = note.url
+    source.target = '_blank'
+    source.rel = 'noopener noreferrer'
+    source.title = 'Read the source online'
+    const related = addText('button','See also '+rangeLabel(note.related)+' →',footer)
+    related.onclick = () => openReader(rangeId(note.related))
   }
   async function paintPassage() {
     clearTimeout(scrollTimer)
@@ -291,51 +299,29 @@
     undo = null
     show('')
     paintGuide()
-    $('interpretations').hidden = true
-    $('reflect').hidden = true
-    $('seePromises').hidden = plan.scene !== 0
     current = guideStep()
     $('reading').scrollTop = 0
     $('estimate').textContent = ''
     $('finishLine').replaceChildren()
     $('scripture').replaceChildren()
-    if (!current) {
-      busy = false
-      $('passageTitle').textContent = 'Importance of Jesus Christ complete'
-      $('readingCue').textContent = 'Continue with the Gospel of Mark, or choose a study to read again.'
-      $('finishLine').innerHTML = button('again','Read again','secondary')+button('mark','Read Mark →','positive')
-      $('breakVersion').hidden = true
-      title()
-      return
+    const concluding = !current
+    $('breakVersion').hidden = false
+    if (concluding) {
+      $('passageTitle').textContent = 'You’ve finished the four readings'
+      $('readingCue').textContent = 'Paul sums up the gospel in his first letter to the Corinthians. You can continue with Mark or return to any part above.'
+    } else {
+      outline()
+      $('passageTitle').textContent = current.title
+      $('readingCue').textContent = current.whole ? current.prompts.join(' ') : current.prompts[current.step]
     }
     busy = true
-    outline()
-    $('breakVersion').hidden = current.reflection
-    $('passageTitle').textContent = current.title || current.label
-    $('readingCue').textContent = current.context
     title()
     try {
       const bible = await Selah.module(edition)
       if (serial !== requestNumber) return
-      if ((current.whole || current.reflection) && current.question) {
-        $('reflect').querySelector('h2').textContent = current.scene === 0 ? 'Jesus welcomes you' : 'For reflection'
-        $('reflect').hidden = false
-        $('reflect').querySelector('p').textContent = current.question
-      }
-      if ((current.whole || current.reflection) && current.note) {
-        const box = $('interpretations')
-        box.hidden = false
-        box.replaceChildren()
-        addText('h3',current.noteTitle || 'Study note · Christian interpretations',box)
-        for (const paragraph of current.note.split('\n')) addText('p',paragraph,box)
-        addText('p','Ask God for wisdom as you read. Father, help me understand these words, and show me how you want me to live in light of them.',box)
-        const refs = document.createElement('div')
-        box.append(refs)
-        addReference(bible,[59,1,2,8],refs)
-      }
-      const ranges = current.ranges
+      const ranges = concluding ? [[46,15,3,4]] : current.ranges
       let count = 0
-      for (const range of ranges) {
+      for (const [i,range] of ranges.entries()) {
         const textBlock = document.createElement('section')
         textBlock.className = 'part'
         const head = document.createElement('div')
@@ -350,9 +336,16 @@
         const text = addText('div','',textBlock)
         text.className = 'passageBody'
         count += passageText(bible,range,text)
+        if (!concluding) studyNote(textBlock,current.notes[current.whole ? i : current.step])
         $('scripture').append(textBlock)
       }
-      const time = count/plan.speed
+      if (concluding) {
+        $('finishLine').innerHTML = button('again','Read again','secondary')+button('mark','Read Mark →','positive')
+        Selah.help?.decorateGuide()
+        return
+      }
+      const noteWords = [...$('scripture').querySelectorAll('.studyNote p')].reduce((sum,p) => sum+p.textContent.split(/\s+/).length,0)
+      const time = (count+noteWords)/plan.speed
       $('estimate').textContent = count ? time < 0.72 ? '≈ '+Math.max(5,Math.round(time*12)*5)+' sec' : '≈ '+Math.round(time)+' min' : ''
       const position = get(scrollKey(current))
       // Restore later reading first. A marker below it still takes priority.
@@ -365,7 +358,7 @@
         const gold = $('scripture').querySelector('[aria-current=location]')
         if (gold && gold.getBoundingClientRect().bottom > reader.getBoundingClientRect().bottom) place.reveal(reader,gold.parentElement)
       })
-      if (count || current.reflection) finishControls()
+      if (count) finishControls()
       else show('Select AKJV to read these verse numbers.')
     } catch (error) {
       if (serial === requestNumber) {
@@ -449,7 +442,6 @@
       show(shared.temporary ? 'Storage unavailable. Keep Selah open.' : 'Your place is saved. You can close Selah now.')
       return
     }
-    if (cmd === 'nextStudy') return visit(P.nextStudy(plan,plan.scene),0)
     if (cmd === 'continue') paintPassage()
     if (cmd === 'mark') openReader('41:1:1')
     if (cmd === 'again' && !current) {
@@ -459,14 +451,14 @@
       paintPassage()
     }
     if (cmd === 'read' && !readingDone) {
-      if (!current || current.scene !== plan.scene || current.reflection) return
+      if (!current || current.scene !== plan.scene) return
       undo = P.mark(plan,current.ranges)
       if (!undo) return
       undo.scene = plan.scene
       undo.step = plan.step
-      if (current.whole) {
+      if (current.whole || plan.step + 1 === current.allRanges.length) {
         plan.scene = P.nextStudy(plan,plan.scene)
-        plan.step = 0
+        plan.step = P.firstPassage(plan,plan.scene)
       } else plan.step++
       shared.complete(undo,$('scripture'))
       put(scrollKey(current),0)
@@ -474,7 +466,7 @@
       drawPath()
       finishControls()
       progress()
-      show(temporary || shared.temporary ? 'Progress is temporary on this device.' : 'Progress saved in both Importance of Jesus Christ and Bible reader.')
+      show(temporary || shared.temporary ? 'Progress is temporary on this device.' : 'Saved in the guide and Bible reader.')
     } else if (cmd === 'undo' && undo) {
       shared.undo(undo)
       paintPassage()

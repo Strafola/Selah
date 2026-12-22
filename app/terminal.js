@@ -631,7 +631,7 @@ function audio(){
 }
 
 function backup(){
-  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in the twelve studies. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
+  modal('backup','Study backup','<p>Save your passages, notes, bookmarks, highlights, verses read and place in the four readings from Luke. Import combines reading progress and keeps your existing notes and colors. Older study files work too.</p>'+row('export','Save study file','JSON')+row('import','Merge a study file','JSON'))
 }
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
