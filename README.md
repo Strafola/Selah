@@ -4,9 +4,9 @@ Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Wi
 
 > **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).** All code used or adapted from bible-tui is credited to Cody Sechelski © 2026 under the [MIT license](app/bible-tui-LICENSE.txt). [Full credits](#credits-and-licenses)
 
-## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.18/Selah.exe)
+## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 18** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.18) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.18/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 19** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.19) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe.sha256)
 
 Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
 
@@ -19,7 +19,7 @@ Double-click **Selah.exe** to start. All 12 translations and the reading voice a
 | Open this tab | What you can do |
 | --- | --- |
 | **What Jesus promises** | Start with a question. Click a Bible reference to read the passage, then choose **← What Jesus promises** to return. |
-| **Bible reader** | Press **Alt+G**, type `Psalm 23` and press **Enter**. Read the **Whole Chapter** or choose **One section** for a shorter passage. |
+| **Bible reader** | Press **g**, type `Psalm 23` and press **Enter**. Read the **Whole Chapter** or choose **One section** for a shorter passage. |
 | **Bookshelf** | Choose **In progress** and select a book to open its first unread verse. |
 
 <details>
@@ -50,11 +50,11 @@ Here, **3 / 16** beside Mark means you’ve finished three chapters. Select Mark
 
 | Action | How |
 | --- | --- |
-| [Highlight a verse](docs/reading.md#highlight-a-verse) | Point at a verse and press **c** or **Alt+H**. The highlight appears immediately. Pick another color if you like. |
+| [Highlight a verse](docs/reading.md#highlight-a-verse) | Point at a verse and press **c** or click the pen beside it. Repeat to remove the highlight. Press **1–6** to pick a color. |
 | Change translations | Select **AKJV** (American King James Version) at the top right. Choose **Compare** to see two versions side by side. |
 | Listen offline | Select a verse, then choose **Listen**. Adjust the volume with the slider. |
 | Set a reading reminder | Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open. |
-| Show keyboard shortcuts | Turn on **Help → Keyboard mode**. |
+| Keyboard shortcuts | Turn on **Help → Keyboard mode** to see the keys. **Single-key shortcuts** lets you turn letter and number shortcuts on or off. |
 
 ![Shortcut buttons for Go to, Search, Previous, Next, Bookmark, Highlight, Note and Menu.](docs/keyboard-shortcuts.png)
 

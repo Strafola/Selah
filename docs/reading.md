@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.18/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.19/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -61,15 +61,19 @@ Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. On any ta
 
 ## Highlight a verse
 
-Point at a verse in **Bible reader** and press **c** or **Alt+H**. Selah highlights the whole verse immediately. Your first highlight is yellow. To keep going, point at another verse and press **c** again.
+In **Bible reader**, point at a verse and **press c** or **click the pen** beside it. The whole verse turns yellow the first time. Repeat the same action to remove the highlight. Your gold word and reading position stay put.
 
-![Psalm 23:2 highlighted with the six available colors](highlight-verse.png)
+![Psalm 23:2 highlighted in Bible reader](highlight-verse.png)
 
-- **Change the color.** Click a color above the passage or press **1–6**. Selah remembers your choice for the next verse.
-- **Close the picker.** Press **Esc** or select **×**. The highlight is already saved.
-- **Edit an earlier highlight.** Point at it and press **c** again. Its color stays the same until you choose another. To clear it, choose **Remove** or press **0**.
+**Want a different color?** Point at any verse and press a number. For example, **3** makes the verse blue, even if it was already yellow. Selah remembers that color for the next time you press **c** or click the pen.
 
-If the pointer is outside the verses, the shortcut uses the selected verse. On a touchscreen, select a verse and tap **Color** in the toolbar. If the verse is highlighted, tap the color name instead. Clicking a word still marks your place in gold.
+| 1 | 2 | 3 | 4 | 5 | 6 | 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Yellow | Coral | Blue | Purple | Pink | Orange | Remove |
+
+- **Using the keyboard?** Move to a verse with **↑** or **↓**, then press **c** or a number. Selah uses the verse you moved to, even if the mouse is resting on another one.
+- **Using a mouse or touchscreen?** Click the colored dot beside **Highlight** to change the verse you just highlighted. To edit a different verse, select its number first. Choose a color or **Remove**.
+- **Looking for a verse you highlighted?** Open **Saved → Highlights** or press **Shift+C**.
 
 ## Open the browser edition
 
@@ -99,19 +103,22 @@ Short readings use [OpenBible.info’s section data](https://www.openbible.info/
 
 ## Reading and comparing
 
-In **Bible reader**, open **Help → Keyboard mode** to show the shortcut buttons and status bar. Click a button or press the keys printed on it. Shortcuts still work when the buttons are hidden.
+Press **g** to go to a passage or **/** to search for words. Shortcuts pause while you type. In **Help**, you can change two settings independently.
+
+- **Keyboard mode** shows the shortcut buttons and status bar in Bible reader. Hiding the buttons keeps the shortcuts active.
+- **Single-key shortcuts** are on by default. Turn them off to stop letters, numbers and punctuation from triggering actions, including **b**, **e** and **?**. The arrow keys and shortcuts with **Alt** or **Ctrl** still work.
 
 ![Bible reader shortcut buttons from Go to through Menu](keyboard-shortcuts.png)
 
 | Action | Shortcut | Also works |
 | --- | --- | --- |
-| Go to a reference such as `Ps 23` or `1 John 4:8` | **Alt+G** | `:` or Ctrl+G |
-| Search all books, either Testament, a book or a chapter | **Alt+S** | `/` or Ctrl+S |
+| Go to a reference such as `Ps 23` or `1 John 4:8` | **g** | Alt+G, Ctrl+G or `:` |
+| Search all books, either Testament, a book or a chapter | **/** | Alt+S or Ctrl+S |
 | Previous or next chapter or section | **PgUp** / **PgDn** | `[` / `]` |
-| Add or remove a bookmark | **Alt+B** | m |
-| [Highlight or recolor a verse](#highlight-a-verse) | **Alt+H** | c |
-| Edit a verse note | **Alt+N** | i |
-| Open the command menu | **Alt+M** | Ctrl+P |
+| Add or remove a bookmark | **m** | Alt+B |
+| [Add or remove a highlight](#highlight-a-verse) | **c** | Alt+H |
+| Edit a verse note | **i** | Alt+N |
+| Open the command menu | **o** | Alt+M or Ctrl+P |
 
 ### More controls
 
@@ -124,12 +131,12 @@ In **Bible reader**, open **Help → Keyboard mode** to show the shortcut button
 | Switch between the book, chapter and verse lists | ← / → or h / l |
 | Move up or down a list | ↑ / ↓ or k / j |
 | Open a book’s chapters, read a chapter or study a verse | Enter |
-| First or last item | Home / End or gg / G |
+| First or last item | Home / End (Shift+G also goes to the last item) |
 | Open the version list | t or the version button in the upper right |
 | Compare with a second version | x or **Compare** |
 | Change the primary translation while comparing | **Swap** |
 | Return to one translation | **Single** |
-| Find in the current chapter and repeat | Ctrl+F, then n / N |
+| Find in the current chapter | Ctrl+F, then n for the next match or Shift+N for the previous one |
 | Open the verse number grid | v |
 | See the selected verse in modern English | Hold e |
 | Open or hide Study | u |
