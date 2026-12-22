@@ -136,9 +136,12 @@
     } catch (err) { if (intro.isConnected) addText('p',err.message) }
   }
   $('revisit').onclick = () => collection.open('all')
-  collection.bind(ref => {
-    if (active()) openReader(ref)
-    else Selah.reader.open(ref)
+  collection.bind((ref,range) => {
+    // A saved passage may cover only part of the current chapter or section.
+    const exact = range && range.join() !== P.range(plan,...Selah.parse(ref)).join()
+    const passage = exact ? {range,saved:true} : undefined
+    if (active()) openReader(ref,undefined,passage)
+    else Selah.reader.open(ref,undefined,passage)
   })
   function syncModes() {
     const mode = active() ? 'paper' : 'reader'
@@ -217,7 +220,8 @@
 
   // No game detection. Only an explicit opt-in can produce an OS notification.
   let clock = get(timerKey)||{}, seconds = -1, timerMode = ''
-  let notify = get('selah.breaks.notify') === true
+  const notifyKey = 'selah.breaks.notify'
+  let notify = get(notifyKey) === true
   if (!Number.isFinite(clock.due) && !Number.isFinite(clock.paused)) clock = {}
   $('alert').parentElement.hidden = !(native || window.Notification)
   $('alert').checked = notify
@@ -309,7 +313,7 @@
       if (!field || !field.reportValidity()) return
       plan.interval = P.minutes(Number(field.value))
       notify = !!$('alert')?.checked
-      put('selah.breaks.notify',notify)
+      put(notifyKey,notify)
       put(chimeKey,chime.checked)
       shared.save()
       if (notify && !native && window.Notification?.permission === 'default') {
@@ -336,6 +340,12 @@
     if (onShelf()) Selah.reader.paintShelf()
   })
   window.addEventListener('storage', e => {
+    // Whichever tab reaches the shared deadline first sends the alert.
+    if (e.key === notifyKey) {
+      notify = get(notifyKey) === true
+      $('alert').checked = notify
+      timerMode = ''
+    }
     if (e.key === chimeKey) chime.checked = get(chimeKey) === true
     if (e.key === timerKey) { clock = get(timerKey)||{}; tick() }
   })

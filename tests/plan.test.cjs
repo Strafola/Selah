@@ -114,17 +114,47 @@ test('Old positions count the first N verses independently across chapter and bo
   assert.deepEqual(serialize(plan).chapters, plan.chapters)
 })
 
-function launch(storage) {
+function launch(storage,place) {
   const source = readFileSync(join(__dirname,'../app/progress.js'),'utf8')
-  const Selah = {}
+  const Selah = {place}
   const localStorage = {
     getItem: key => storage.get(key) ?? null,
     setItem: (key,value) => storage.set(key,value),
     removeItem: key => storage.delete(key)
   }
-  runInNewContext(source,{Selah,SelahPlan:P,localStorage,window:{addEventListener(){}}})
+  runInNewContext(source,{Selah,SelahPlan:P,localStorage,window:{addEventListener(){}},document:{dispatchEvent(){}},Event})
   return Selah.progress
 }
+
+test('A failed progress write leaves the gold word in place', () => {
+  const storage = new Map()
+  const marker = {version:'AKJV',ref:'43:1:1',word:'Word',at:25}
+  const place = {saved:marker,marked:()=>true,save:word=>{place.saved=word}}
+  const reader = launch(storage,place)
+  storage.set = () => { throw Error('Storage full') }
+  reader.complete(P.mark(reader.plan,[[43,1,1,3]]))
+  assert.equal(reader.temporary,true)
+  assert.equal(place.saved,marker)
+  assert.deepEqual(reader.plan.chapters,{'43:1':[1,2,3]})
+  assert.deepEqual(JSON.parse(storage.get('selah.progress.v2')).chapters,{})
+})
+
+test('Overlapping edits before a storage event preserve both windows’ progress and Undo', () => {
+  const storage = new Map(), place = {marked:()=>false}
+  const a = launch(storage,place), b = launch(storage,place)
+  a.plan.interval = 15
+  a.complete(P.mark(a.plan,[[43,1,1,3],[43,2,1,2]]))
+  const change = P.mark(b.plan,[[43,1,3,6]])
+  b.complete(change)
+  assert.deepEqual(launch(storage).plan.chapters,{'43:1':through(6),'43:2':[1,2]})
+  assert.equal(b.plan.interval,15)
+  const stale = launch(storage,place)
+  b.undo(change)
+  assert.deepEqual(launch(storage).plan.chapters,{'43:1':[1,2,3],'43:2':[1,2]})
+  // A stale save must not put the undone verses back.
+  stale.complete(P.mark(stale.plan,[[43,1,7,8]]))
+  assert.deepEqual(launch(storage).plan.chapters,{'43:1':[1,2,3,7,8],'43:2':[1,2]})
+})
 
 test('Old studies return to the promises page without resetting reader progress, reminders or location', () => {
   const key = 'selah.progress.v2'

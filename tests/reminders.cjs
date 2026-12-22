@@ -125,4 +125,46 @@ module.exports = async source => {
     assert.equal(await remaining(),300000)
     assert.deepEqual(errors,[])
   } finally { await page.context().close() }
+  await checkSharedAlerts(source)
+}
+
+async function checkSharedAlerts(source) {
+  const context = await source.context().browser().newContext({offline:true})
+  context.setDefaultTimeout(5500)
+  try {
+    await context.addInitScript(()=>{
+      window.now = 1700000000000
+      Date.now = () => window.now
+      document.hasFocus = () => false
+      window.alerts = 0
+      window.Notification = class {
+        static permission = 'granted'
+        constructor() { window.alerts++ }
+      }
+    })
+    const first = await context.newPage(), second = await context.newPage()
+    for (const tab of [first,second]) {
+      await tab.goto(source.url().split('#')[0])
+      await tab.click('#readerReminders')
+    }
+    await second.uncheck('#chime')
+    for (const enabled of [true,false]) {
+      await second.fill('#minutes','1')
+      await second.setChecked('#alert',enabled)
+      await second.click('[data-break=start]')
+      await first.waitForSelector('#reminders[data-mode=running]')
+      assert.equal(await first.isChecked('#alert'),enabled)
+      assert.match(await first.textContent('#timerHelp'),enabled ? /Desktop alerts on/ : /Desktop alerts off/)
+      // The tab that didn't start the timer gets to the deadline first.
+      for (const tab of [first,second]) await tab.evaluate(()=>{
+        window.alerts = 0
+        window.now += 60000
+        window.dispatchEvent(new Event('focus'))
+      })
+      assert.equal(await first.evaluate(()=>window.alerts),Number(enabled))
+      assert.equal(await second.evaluate(()=>window.alerts),0)
+      await second.click('[data-break=stop]')
+      await first.waitForSelector('#reminders[data-mode=off]')
+    }
+  } finally { await context.close() }
 }

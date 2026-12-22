@@ -50,6 +50,8 @@
   function setRange(range,keep,at=0) {
     return edit('passages',()=>{
       const i = index(range)
+      // A toggle must check the fresh list inside the same lock as the write.
+      if (keep === undefined) keep = i<0
       if (keep && i<0) passages.splice(at,0,range)
       if (!keep && i>=0) passages.splice(i,1)
     })
@@ -113,7 +115,7 @@
       open.setAttribute('aria-label','Open '+item.title+' in Bible reader')
       open.onclick = async () => {
         Selah.reader.close()
-        openReference(item.ref)
+        openReference(item.ref,item.range)
         await Selah.reader.ready
         if (item.prop==='note') Selah.reader.run('note')
       }
@@ -179,6 +181,6 @@
   Selah.collection = {
     open, setMark, merge, index, bind(fn){openReference=fn;changed('initial')},
     get marks(){return marks}, get passages(){return passages},get temporary(){return temporary},
-    has:range=>index(range)>=0, toggle:range=>setRange(range,index(range)<0)
+    has:range=>index(range)>=0, toggle:range=>setRange(range)
   }
 })()
