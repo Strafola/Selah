@@ -32,6 +32,31 @@ body:not(.on-break) header{padding-block:9px 13px}
   display:flex;align-items:center;justify-content:space-between;gap:12px
 }
 #drawerBar{display:none}
+#studyPath{
+  --step-gap:clamp(12px,2.5vw,38px);
+  display:grid;flex:none;grid-template-columns:repeat(12,38px);justify-content:center;
+  margin:0;gap:12px var(--step-gap);padding:13px 12px;border-bottom:1px solid var(--rule)
+}
+#breaks #studyPath .stone{
+  display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1;padding:0;
+  border:1px solid #51635a;border-radius:50%;font:600 14px/1 Jet,monospace;color:var(--ink);
+  background:linear-gradient(to top,#385c48 var(--filled,0%),transparent var(--filled,0%))
+}
+#studyPath .stone:not(:last-child)::after{
+  content:'';position:absolute;left:calc(100% + 5px);width:calc(var(--step-gap) - 8px);height:1px;
+  background:#51635a;pointer-events:none
+}
+#studyPath .stone[aria-current=step]{outline:2px solid var(--accent);outline-offset:2px}
+#breaks #studyPath .stone:hover{border-color:var(--accent);background-color:#303d37}
+#breaks #studyPath .stone:focus-visible{outline:2px solid #f7dda6;outline-offset:3px}
+#studyPath .stone span{
+  position:absolute;bottom:-3px;right:-3px;display:grid;place-items:center;width:15px;height:15px;
+  color:#102219;background:var(--accent);border-radius:50%;font:700 12px/1 var(--sans);pointer-events:none
+}
+@media(max-width:675px){
+  #studyPath{--step-gap:clamp(8px,4vw,36px);grid-template-columns:repeat(6,min(36px,11vw));padding-block:10px}
+  #studyPath .stone:nth-child(6)::after{display:none}
+}
 .breakGrid{
   display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,23vw,310px);
   flex:1;min-height:0;max-width:1190px;align-self:center;width:100%
@@ -67,6 +92,8 @@ body:not(.on-break) header{padding-block:9px 13px}
 #reflect{border-left:2px solid var(--accent);padding-left:18px;margin-top:32px}
 #reflect p{margin:10px 0;color:#dce4de;font:italic 19px/1.5 Georgia,serif}
 #finishLine{padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);flex-wrap:wrap}
+#finishLine>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#finishLine [data-break=stop]{color:var(--accent);padding:8px 0}
 #finishLine:empty{display:none}
 #breaks button.positive,#breaks .secondary,#breaks .timerBtn,#breaks .startBtn{
   font-size:14px;border-radius:4px;font-weight:550;text-align:center;line-height:1.5
@@ -88,18 +115,10 @@ body:not(.on-break) header{padding-block:9px 13px}
 #guidePanel p{font-size:14px;color:var(--muted);margin-top:10px}
 #pray,#learnBody button,#seePromises,#promises{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
 #outline{margin-top:12px;display:flex;flex-direction:column;align-items:stretch}
-#outline button{font:14px/1.5 Jet,monospace;padding:4px 0;color:#c7ddcf}
-.studyPicker{
-  position:relative;padding:8px 28px 8px 10px;border:1px solid #4a5750;border-radius:4px;
-  font:14px/1.35 var(--sans);color:var(--ink);background:#171e1c
-}
-.studyPicker::after{
-  content:'';position:absolute;right:12px;top:calc(50% - 5px);width:6px;height:6px;
-  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none
-}
-.studyPicker:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.studyPicker:hover{border-color:var(--accent)}
-#breaks #lesson{position:absolute;inset:0;opacity:0;height:100%;font-size:15px}
+#outline button{font:14px/1.5 Jet,monospace;padding:5px 8px;color:#c7ddcf;border-radius:3px}
+#outline button[aria-current=step]{color:var(--accent);background:#25372e;box-shadow:inset 2px 0 var(--accent)}
+.wholeChoice{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.wholeChoice input{flex:none}
 #breaks #promises{margin:5px 0 0}
 #learn:has(#reminders){width:min(400px,94vw)}
 #learn #reminders{padding:12px 0}

@@ -121,8 +121,11 @@ test('Both reading sizes leave the full guide intact and completion records ever
       assert.equal(part.id, scene.ranges[0].slice(0,3).join(':'))
     }
     const part = P.reading(plan)
-    assert.ok(P.finish(plan,part))
-    assert.equal(P.finish(plan,part), false)
+    assert.ok(P.mark(plan,part.ranges))
+    const total = scene.ranges.reduce((sum,[,,start,end]) => sum+end-start+1,0)
+    assert.deepEqual(P.studyProgress(plan,i), {read:total,total,complete:true})
+    assert.equal(P.firstPassage(plan,i), 0)
+    plan.scene = P.nextStudy(plan,i)
     plan = serialize(plan)
     assert.equal(plan.scene, i+1)
     for (const [b,c,start,end] of part.ranges) {
@@ -131,6 +134,66 @@ test('Both reading sizes leave the full guide intact and completion records ever
     }
   }
   assert.equal(P.reading(plan), null)
+})
+
+test('Study progress follows the exact verses read in either view, including overlaps and Undo', () => {
+  const plan = P.restore()
+  assert.deepEqual(P.studyProgress(plan,0), {read:0,total:72,complete:false})
+  P.mark(plan,[[43,1,1,10],[43,6,20,52]])
+  assert.deepEqual(P.studyProgress(plan,0), {read:40,total:72,complete:false})
+  assert.equal(P.firstPassage(plan,0), 0)
+  const change = P.mark(plan,[[43,1,9,51]])
+  assert.deepEqual(P.studyProgress(plan,0), {read:48,total:72,complete:false})
+  assert.equal(P.firstPassage(plan,0), 2)
+  P.undo(plan,change)
+  assert.equal(P.firstPassage(plan,0), 0)
+  assert.equal(P.studyProgress(plan,0).read, 40)
+  P.mark(plan,[[43,3,9,21]])
+  assert.equal(P.studyProgress(plan,2).read, 13)
+  assert.equal(P.studyProgress(plan,10).read, 13)
+})
+
+test('Finishing study 12 returns to the first gap until all studies are read', () => {
+  const plan = P.restore()
+  P.mark(plan,[...guide[0].ranges,...guide[11].ranges])
+  assert.equal(P.nextStudy(plan,11), 1)
+  assert.equal(P.nextStudy(plan,10), 11)
+  P.mark(plan,guide.slice(1,11).flatMap(study => study.ranges))
+  assert.equal(P.nextStudy(plan,11), guide.length)
+  plan.scene = guide.length
+  assert.equal(serialize(plan).scene, guide.length)
+})
+
+test('Reopening keeps a chosen passage or reflection and the whole study preference', () => {
+  const plan = P.restore()
+  assert.equal(plan.wholeStudy, false)
+  assert.equal(plan.step, 0)
+  P.mark(plan,[guide[0].ranges[0]])
+  plan.wholeStudy = true
+  for (const step of [0,2,guide[0].ranges.length]) {
+    plan.step = step
+    const resumed = serialize(plan)
+    assert.equal(resumed.step, step)
+    assert.equal(resumed.wholeStudy, true)
+  }
+  for (const step of [undefined,-1,1.5,guide[0].ranges.length+1]) {
+    assert.equal(P.restore({...plan,step}).step, 1)
+  }
+})
+
+test('An old completion flag cannot skip unread studies on upgrade or import', () => {
+  const plan = P.restore({scene:guide.length,positions:{43:18}})
+  assert.equal(plan.scene, 0)
+  assert.equal(plan.step, 1)
+  assert.deepEqual(plan.chapters, {'43:1':through(18)})
+  P.mark(plan,[...guide[0].ranges,guide[1].ranges[0],...guide[11].ranges])
+  const old = {scene:guide.length,chapters:plan.chapters}
+  const file = {selah:2,marks:{},progress:old}
+  for (const restored of [P.restore(old),P.mergeBackup(file,{},P.restore()).plan]) {
+    assert.equal(restored.scene, 1)
+    assert.equal(restored.step, 1)
+    assert.deepEqual(restored.chapters, old.chapters)
+  }
 })
 
 test('New readers and empty old saves start with no verses marked', () => {
@@ -293,22 +356,21 @@ test('Guide Undo restores the study and preserves verses already read in Bible r
   const plan = P.restore()
   P.mark(plan,[[43,1,1,8],[43,6,25,28]])
   const before = structuredClone(plan.chapters)
-  const change = P.finish(plan,P.reading(plan))
-  assert.equal(plan.scene, 1)
+  plan.step = 1
+  const change = {...P.mark(plan,guide[0].ranges),scene:plan.scene,step:plan.step}
+  plan.scene = 1
+  plan.step = 0
   assert.equal(P.firstUnread(plan,43,1), '43:1:19')
   assert.equal(P.firstUnread(plan,58,1), null)
   P.undo(plan,change)
   assert.equal(plan.scene, 0)
+  assert.equal(plan.step, 1)
   assert.deepEqual(plan.chapters, before)
   assert.equal(P.firstUnread(plan,43,1), '43:1:9')
 })
 
-test('Invalid ranges and stale studies cannot partially update progress', () => {
+test('Invalid ranges cannot partially update progress', () => {
   const plan = P.restore()
-  const part = P.reading(plan)
-  for (const bad of [null, {}, {...part,scene:1}, {...part,ranges:part.ranges.slice(1)}]) {
-    assert.equal(P.finish(plan,bad), false)
-  }
   for (const bad of [[41,1,0,1],[41,1,3,1],[41,1,1,46],[67,1,1,1],[41,1,1.5,2]]) {
     assert.equal(P.mark(plan,[[41,1,1,8],bad]), false)
   }

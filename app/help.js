@@ -91,14 +91,15 @@
   }
   function show(el,key) {
     hide()
-    if (!enabled || !el.isConnected) return
+    if ((!enabled && !el.dataset.tip) || !el.isConnected) return
     clearTimeout(fade)
     owner = el
     el.setAttribute('aria-describedby',tip.id)
     const dialog = el.closest('dialog')
     ;(dialog || document.body).append(tip)
     tip.replaceChildren()
-    explain(tip,key,!dialog && (!guide() || key==='reader'))
+    if (el.dataset.tip) element('strong',el.dataset.tip,tip)
+    else explain(tip,key,!dialog && (!guide() || key==='reader'))
     tip.hidden = false
     tip.style.maxHeight = ''
     place()
@@ -163,10 +164,12 @@
       (el.hasAttribute('data-saved-range')?'save':undefined)
   }
   document.addEventListener('pointerover',e => {
-    if (!enabled || e.pointerType==='touch') return
+    if (e.pointerType==='touch') return
     if (tip.contains(e.target)) { clearTimeout(leave);return }
     const el = e.target.closest('button')
     if (!el || el.contains(e.relatedTarget)) return
+    if (el.dataset.tip) return show(el)
+    if (!enabled) return
     const key = feature(el)
     if (!key) return
     if (el===owner) { clearTimeout(leave);return }
@@ -189,7 +192,7 @@
     if (dot && e.pointerType==='touch') show(dot,dot.dataset.help)
   },true)
   document.addEventListener('focusin',e => {
-    if (e.target.matches('.helpDot:focus-visible')) show(e.target,e.target.dataset.help)
+    if (e.target.matches('.helpDot:focus-visible,[data-tip]:focus-visible')) show(e.target,e.target.dataset.help)
   })
   document.addEventListener('focusout',e => { if (owner===e.target) hide() })
   document.addEventListener('close',hide,true)

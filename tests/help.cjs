@@ -58,6 +58,8 @@ module.exports = async source => {
   try {
     await page.goto(source.url())
     await page.waitForSelector('#scripture sup')
+    await page.check('#wholeStudy')
+    await page.waitForSelector('#scripture [data-verse="58:1:14"]')
     await page.evaluate(()=>document.fonts.ready)
     const guide = ['guide','translation','save','read','reminders','word','saved']
     const reader = ['goto','books','compare','unit','save','read','study','commentary','refs','note']

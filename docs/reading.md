@@ -6,9 +6,11 @@
 
 Use **Meet Jesus** and **Bible reader** at the top of the window, or press **b** to switch. The shortcut stays out of the way while you type a note.
 
-**Meet Jesus** opens with John 1. Choose a study from the list, then select a reference to jump to that passage. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
+**Meet Jesus** opens with John 1. Choose one of the twelve numbers at the top. Point to a number or Tab to it to see the title. Each number fills in as you read, including verses you read in Bible reader. The guide remembers how far you scrolled. Open **God’s promises** for more readings by topic. **Learn to pray** begins with the Lord’s Prayer. On smaller screens these controls are under **Options**.
 
-When you finish a study, choose **Mark as read** and then **Next**. At the end of the guide, **Read Mark** opens Mark 1 in Bible reader. You can revisit any study.
+Choose **Mark as read** after each passage. Stop for now or continue to the next passage. The last step is a question for reflection. Choose **Show the whole study** to see all its passages and the question together. Selah remembers your choice.
+
+If you finish study 12 with gaps, the guide takes you back to the first unfinished study. Once you’ve read all twelve, **Read Mark** opens Mark 1 in Bible reader. **Read again** returns to the first study and keeps your progress.
 
 ## Read a chapter or a section
 

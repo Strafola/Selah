@@ -45,6 +45,7 @@
     <span id="drawerTitle">Meet Jesus</span>
     <button id="mobileTimer" aria-controls="settings">Options</button>
   </div>
+  <nav id="studyPath" aria-label="Meet Jesus studies"></nav>
   <div class="breakGrid">
     <section id="reading" aria-label="Scripture break">
       <div id="readInner">
@@ -66,11 +67,8 @@
     </section>
     <aside id="settings" aria-label="Reminders and reading settings">
       <section id="guidePanel">
-        <h2><label for="lesson">Meet Jesus</label></h2>
-        <div class="studyPicker">
-          <span id="studyName" aria-hidden="true"></span>
-          <select id="lesson" aria-label="Choose a study"></select>
-        </div>
+        <h2>Meet Jesus</h2>
+        <label class="wholeChoice"><input id="wholeStudy" type="checkbox"> Show the whole study</label>
         <div id="outline" aria-label="Passages in this study"></div>
         <button id="promises">God’s promises →</button>
         <p>We’ll save your place as you read.</p>

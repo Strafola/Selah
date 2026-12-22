@@ -5,6 +5,8 @@ module.exports = async source => {
   try {
     const url = source.url().split('#')[0]
     await page.goto(url)
+    await page.check('#wholeStudy')
+    await page.waitForSelector('#scripture [data-verse="58:1:14"]')
     const reading = page.locator('#reading')
     await page.locator('#scripture [data-word]').first().click()
     await reading.evaluate(el=>el.scrollTop = el.scrollHeight*0.7)

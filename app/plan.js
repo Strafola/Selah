@@ -95,6 +95,7 @@
       else delete plan.chapters[key]
     }
     if (change.scene !== undefined) plan.scene = change.scene
+    if (change.step !== undefined) plan.step = change.step
   }
   function reading(plan) {
     const entry = SelahJourney[plan.scene]
@@ -104,14 +105,33 @@
     return {...entry, id, b, c, start, end, scene: plan.scene,
       label: Selah.label(id) + (start === end ? '' : '–' + end)}
   }
-  function finish(plan,part) {
-    const current = reading(plan)
-    if (!part || !current || ['id','b','c','start','end','scene'].some(k => part[k] !== current[k]) ||
-        JSON.stringify(part.ranges) !== JSON.stringify(current.ranges)) return false
-    const change = mark(plan,current.ranges)
-    if (!change) return false
-    change.scene = plan.scene++
-    return change
+  function readInRange(plan,[b,c,start,end]) {
+    const verses = plan.chapters[b+':'+c] || []
+    return verses.filter(v => v >= start && v <= end).length
+  }
+  function studyProgress(plan,scene) {
+    let read = 0, total = 0
+    for (const range of SelahJourney[scene]?.ranges || []) {
+      read += readInRange(plan,range)
+      total += range[3]-range[2]+1
+    }
+    return {read,total,complete:total > 0 && read === total}
+  }
+  function firstPassage(plan,scene) {
+    const ranges = SelahJourney[scene]?.ranges || []
+    return Math.max(0,ranges.findIndex(r => readInRange(plan,r) < r[3]-r[2]+1))
+  }
+  function nextStudy(plan,scene) {
+    if (scene < SelahJourney.length-1) return scene+1
+    const gap = SelahJourney.findIndex((_,i) => !studyProgress(plan,i).complete)
+    return gap < 0 ? SelahJourney.length : gap
+  }
+  // Older saves could say the guide was complete after only the last study.
+  function restoreStudy(plan,scene,step) {
+    plan.scene = scene === SelahJourney.length ? nextStudy(plan,scene) : scene
+    const count = SelahJourney[plan.scene]?.ranges.length || 0
+    plan.step = scene === plan.scene && Number.isInteger(step) && step >= 0 && step <= count
+      ? step : firstPassage(plan,plan.scene)
   }
 
   // The old cursor counts verses from the start of a book, including completed chapters.
@@ -131,14 +151,16 @@
   function restore(data) {
     if (!record(data)) data = {}
     const legacy = !record(data.chapters)
-    return {
+    const plan = {
       chapters: legacy ? migrate(data.positions) : chaptersFrom(data.chapters),
       mode: (legacy ? data.guided === false : data.mode === 'reader') ? 'reader' : 'guide',
       unit: (legacy ? ['quick','passage','long'].includes(data.pace) : data.unit === 'section') ? 'section' : 'chapter',
-      scene: validScene(data.scene) ? data.scene : 0,
+      wholeStudy: data.wholeStudy === true,
       interval: minutes(data.interval),
       speed: Number.isInteger(data.speed) && data.speed >= 60 && data.speed <= 600 ? data.speed : 180
     }
+    restoreStudy(plan,validScene(data.scene) ? data.scene : 0,data.step)
+    return plan
   }
 
   // Section ends are inclusive. A direct reference always opens the section containing it.
@@ -168,7 +190,8 @@
         const prior = plan.chapters[key] || []
         merged.chapters[key] = [...new Set([...prior,...verses])].sort(inOrder)
       }
-      merged.scene = Math.max(plan.scene,saved.scene)
+      const scene = Math.max(plan.scene,saved.scene)
+      restoreStudy(merged,scene,scene === plan.scene ? plan.step : undefined)
     }
     return {marks:combined,plan:merged}
   }
@@ -187,5 +210,6 @@
       default: return state.paused ? -2 : left
     }
   }
-  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, nextUnread, resume, range, mark, undo, reading, finish, backup, mergeBackup, clock, minutes}
+  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, nextUnread, resume, range, mark, undo,
+    reading, studyProgress, firstPassage, nextStudy, backup, mergeBackup, clock, minutes}
 })()
