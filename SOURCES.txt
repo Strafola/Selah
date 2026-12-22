@@ -15,6 +15,16 @@ Selah adapts PhantomStyle for Qt 6. The modified source and the LGPL 2.1
 and hsluv-c notices are included in third_party/phantom. The Windows
 download includes the license texts in the licenses folder.
 
+Qt and SQLite
+
+The Windows package uses Qt 6.8.3. The DLLs and the Windows platform
+plugin come from the Qt archives listed in windows/get-qt.sh.
+https://download.qt.io/archive/qt/6.8/6.8.3/
+
+Selah builds SQLite 3.50.4 from third_party/sqlite. It reads Scripture
+and commentaries from selah.db and saves personal study in study.db.
+https://sqlite.org/releaselog/3_50_4.html
+
 English Bible texts
 
 AKJV, ASV and ERV come from the tab-separated files at
@@ -175,13 +185,13 @@ The source compares twenty editions. Selah uses section starts and
 matching spans, together with KJV word counts and punctuation. It divides
 long sections, combines some short ones and keeps every reading within
 a single chapter. The resulting 3,906 sections are in the sections field
-of the meta table in data/selah.db. The section data adds no Bible text.
+of the meta table in selah.db. The section data adds no Bible text.
 
 Prayer and promises
 
 The readings under God’s promises use the selected Bible edition.
 Their headings and notes summarize the passages. The promises field in
-data/selah.db contains these notes and references.
+selah.db contains these notes and references.
 Learn to pray is original devotional material. For more on the
 interpretations of 1 Peter 3:18–22 and 4:1–6, compare the following.
 Catholic Church, Catechism, paragraphs 632–635
