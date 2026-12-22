@@ -1,52 +1,66 @@
-/* Breaks use the reader's keyboard typeface for navigation and a serif text face. */
-body.on-break{padding:0;background:#161b1b}
-body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important}
-#backToBreaks{color:var(--active);font-size:14px;white-space:nowrap}
-#breaks{
-  --ink:#f0eee4;--muted:#a8b4ac;--accent:#a4d6b6;--rule:#38413e;--shade:#242e2b;--amber:#d8b881;
-  --edge:clamp(18px,2.5vw,42px);
-  display:flex;flex-direction:column;height:100%;font-size:14px;line-height:1.55;color:var(--ink);
-  background:#151b1a;scrollbar-color:#434f4c transparent
+/* One fixed set of controls for both reading surfaces. */
+:root{
+  --ink:#f1f0e7;--muted:#a7b6ae;--accent:#a6dcbb;--rule:#35423d;--amber:#dcbf88;
+  --edge:clamp(16px,2.2vw,40px);--sans:'Segoe UI',Arial,sans-serif;
 }
+body.on-break{padding:0;background:#161b1b}
+body.on-break > :not(#breaks,#modeBar),body:not(.on-break) #breaks,body.on-break #backToBreaks,body:not(.on-break) #revisit{display:none!important}
+#modeBar{
+  flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  padding:12px var(--edge);background:#131a18;border-bottom:1px solid var(--rule);color:var(--ink);
+  font:500 15px/1.4 var(--sans)
+}
+body:not(.on-break) #modeBar{margin-inline:-15px}
+body:not(.on-break) header{padding-block:9px 13px}
+#brand{font:500 14px Jet,monospace;letter-spacing:0}
+.wordmark{font:600 27px/1 Georgia,serif;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}
+.wordmark svg,#revisit svg{color:var(--accent)}
+#modes{display:flex;align-items:stretch;padding:3px;gap:3px;border:1px solid #46534e;background:#0e1513;border-radius:7px}
+#modes button{padding:8px clamp(14px,1.8vw,32px);border-radius:4px;text-align:center;font-weight:600;white-space:nowrap;color:#c8d2cc}
+#modes button:hover,#modeBar>:is(#revisit,#backToBreaks):hover{color:#fff;background:#273630}
+#modes button[aria-pressed=true]{color:#10261b;background:var(--accent)}
+#modeBar button:focus-visible{outline:2px solid #f7dda6;outline-offset:2px}
+#backToBreaks,#revisit{color:var(--accent);justify-self:end;padding:7px 5px;font-size:14px;font-weight:600}
+#revisit svg{margin-right:8px;vertical-align:-3px}
+#keptCount:not(:empty){margin-left:5px;color:var(--ink)}
+#breaks{display:flex;flex-direction:column;flex:1;min-height:0;font:15px/1.55 var(--sans);color:var(--ink);background:#151c19;scrollbar-color:#46584f transparent}
 #breaks :is(button,input,select,summary,a):focus-visible,#scripture:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 #breaks button:not(:disabled):hover{color:var(--ink);background:#303d37}
-#breaks .mast,#breaks .breakFoot,.readHead,.overline,#finishLine,.timerActions,.doneLine{
+#breaks .breakFoot,.readHead,.overline,#finishLine,.timerActions,.doneLine{
   display:flex;align-items:center;justify-content:space-between;gap:12px
 }
-#breaks .mast{min-height:67px;border-bottom:1px solid var(--rule);padding:10px var(--edge);justify-content:flex-start;gap:20px}
-.wordmark{font-size:23px;letter-spacing:-1px;font-weight:700;display:flex;align-items:center;gap:10px}
-.wordmark span{color:var(--accent);font-size:26px}
-#breaks .tagline{font-size:14px;color:var(--muted);border-left:1px solid #4d5b55;padding-left:20px}
-#breaks .mast button{font-size:14px;border:1px solid #515d57;border-radius:4px;padding:7px 13px}
-#studyMode{color:var(--ink);margin-left:auto}
-#studyMode span{padding-left:6px;color:var(--accent)}
-#mobileSections,#mobileTimer{display:none}
+#drawerBar{display:none}
 .breakGrid{
-  display:grid;grid-template-columns:clamp(216px,19vw,292px) minmax(0,1fr) clamp(236px,20.5vw,310px);
+  display:grid;grid-template-columns:clamp(222px,19vw,288px) minmax(0,1fr) clamp(245px,21vw,310px);
   flex:1;min-height:0;max-width:1920px;align-self:center;width:100%
 }
 #breaks aside,#reading{overflow:auto;overscroll-behavior:contain}
-#breaks aside{padding:28px clamp(15px,1.8vw,32px);min-height:0}
-#breaks h2,.overline{
-  color:var(--muted);font:600 12px/1.55 Jet,monospace;letter-spacing:1.15px;text-transform:uppercase
+#breaks aside{padding:26px clamp(15px,1.6vw,30px);min-height:0}
+#breaks h2{color:#e6ebe5;font:600 16px/1.35 var(--sans)}
+#library{display:flex;flex-direction:column;gap:22px;border-right:1px solid var(--rule)}
+#library .panelTitle{padding-left:8px}
+#groups h3,.overline{color:var(--muted);font:600 12px/1.55 Jet,monospace;letter-spacing:1.15px;text-transform:uppercase}
+#groups h3{margin:22px 0 8px 8px}
+#groups h3:first-child{margin-top:0}
+#groups button{
+  width:100%;display:flex;gap:8px;justify-content:space-between;align-items:center;border-radius:4px;
+  font-size:15px;line-height:1.4;padding:9px 8px;color:#dce2de;scroll-margin-block:12px
 }
-#library{display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--rule)}
-#groups h2{margin:25px 0 9px 9px}
-#groups h2:first-child{margin-top:0}
-#breaks #library button:not(#aboutBreaks),#bookChoices button{
-  width:100%;display:flex;gap:3px;justify-content:space-between;align-items:center;border-radius:4px;
-  font-size:14px;line-height:1.4;padding:10px 9px;color:#d4ddd6
+#groups button span{margin-right:auto}
+#groups [data-group]::before{
+  content:'';height:6px;width:6px;flex:none;margin-right:3px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)
 }
-#breaks #library #journeyBtn{margin:0;font-weight:650}
-#breaks #library button[aria-pressed=true],#bookChoices button[aria-pressed=true]{
-  color:var(--accent);background:#283b32;box-shadow:inset 3px 0 var(--accent)
-}
-#breaks aside button small{color:#92a499;font-size:12px}
-#breaks aside button[aria-pressed=true] small{color:var(--accent)}
-#aboutBreaks{margin-top:auto;padding:8px 9px;color:var(--muted);font-size:13px}
-#reading{background:#1b2120}
-#readInner{max-width:860px;padding:clamp(30px,4.3vw,80px) clamp(28px,4.5vw,82px) 48px;margin:0 auto}
-.overline{color:var(--accent);margin-bottom:12px;letter-spacing:1.5px}
+#groups [data-group][aria-expanded=true]::before{transform:rotate(45deg) translateY(-2px)}
+#groups button.selected,#groups [aria-expanded=true]{color:var(--accent);font-weight:600}
+#groups small{color:#9baea2;font:12px Jet,monospace}
+#groups .bookList{border-left:1px solid #425349;margin:2px 0 8px 11px;padding-left:8px}
+#groups .bookList button{padding-block:7px;font-size:14px}
+#groups .bookList button[aria-pressed=true]{color:var(--accent);background:#293e33;box-shadow:inset 3px 0 var(--accent);font-weight:600}
+#aboutBreaks{margin-top:auto;padding:8px;color:var(--muted);font-size:14px}
+#reading{background:#1b2220}
+#readInner{max-width:860px;padding:clamp(27px,3vw,54px) clamp(24px,3.9vw,74px) 48px;margin:0 auto}
+.readHead{align-items:flex-start}
+.overline{color:var(--accent);margin-bottom:12px;letter-spacing:1.45px}
 #estimate{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
 #breaks h1{font:normal clamp(32px,3.25vw,49px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-1.2px;text-wrap:balance}
 #breaks select,#breaks input:not([type=checkbox]){
@@ -54,8 +68,8 @@ body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important
   min-width:0;cursor:pointer
 }
 #breaks select{width:100%;font-size:14px}
-#breaks select#breakVersion{width:auto;max-width:110px;color:var(--accent);padding:6px 9px;font-weight:600}
-#readingCue{color:#b7c2bb;font:normal 16px/1.52 'Segoe UI',Arial,sans-serif;margin:8px 0 0;max-width:68ch}
+#breaks select#breakVersion{width:auto;max-width:110px;flex-shrink:0;margin-top:4px;color:var(--accent);padding:6px 9px;font-weight:600}
+#readingCue{color:#b7c2bb;font:normal 16px/1.52 'Segoe UI',Arial,sans-serif;margin:14px 0 0;max-width:68ch}
 #scripture{
   margin-top:22px;border-top:1px solid var(--rule);padding-top:12px;
   font:normal var(--script-size)/1.63 Georgia,'Times New Roman',serif;color:#f3f0e6;overflow-wrap:anywhere
@@ -66,7 +80,7 @@ body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important
 #scripture .omission{color:var(--muted);font-size:80%;font-style:italic}
 #breaks summary{color:var(--muted);cursor:pointer;font:500 13px/1.5 Jet,monospace}
 #breaks summary:hover{color:var(--ink)}
-#reflect{margin-top:20px}
+#reflect{border-left:2px solid var(--accent);padding-left:18px;margin-top:32px}
 #reflect p{margin:10px 0;color:#dce4de;font:italic 19px/1.5 Georgia,serif}
 #finishLine{padding-top:22px;margin-top:22px;border-top:1px solid var(--rule);flex-wrap:wrap}
 #finishLine:empty{display:none}
@@ -78,28 +92,46 @@ body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important
 #breaks button.positive:hover{background:#c4eacc;color:#102219}
 #breaks .secondary{padding:10px 0;color:var(--muted)}
 .doneLine{color:var(--accent);gap:16px}
-.doneLine button,#changeGoal,#goalStatus button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.doneLine button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #notice:not(:empty){color:var(--muted);font-size:13px;margin:16px 0}
 #settings{border-left:1px solid var(--rule)}
-#settings section{padding:22px 0;border-top:1px solid var(--rule)}
-#settings section:first-child{padding-top:4px;border:none}
+#settings section{padding:18px 0;border-top:1px solid var(--rule)}
+#settings :is(#guidePanel,.pace){padding-top:4px;border:none}
 #settings h2{margin-bottom:12px}
 #breaks input[type=number]{width:75px;font-size:14px;padding:6px 7px;text-align:center}
-#settings label:not(h2 label){display:flex;align-items:center;gap:10px}
-#speedDetails{margin-top:12px}
-#speedDetails label{margin:12px 0;font-size:13px}
-#speedDetails button{width:100%}
+#reminders label{display:flex;align-items:center;gap:10px}
+#settings #amount label{display:block;font-weight:500;margin:14px 0 7px}
+#speedDetails>div{display:flex;gap:8px}
+#speedDetails input{flex:1;cursor:text}
+#speedDetails button{flex:1}
+#amount p,#guidePanel p,#prayerPanel p,#interpretations p,#learn p{font:normal 15px/1.5 var(--sans);color:#c2cdc6}
+#guidePanel p,#amount p{font-size:14px;color:var(--muted);margin-top:10px}
+#pray,#learnBody button,#seePromises,#promises{color:var(--accent);font-weight:600;font-size:15px;margin-top:10px}
+#outline{margin-top:12px;display:flex;flex-direction:column;align-items:stretch}
+#outline button{font:14px/1.5 Jet,monospace;padding:4px 0;color:#c7ddcf}
+.studyPicker{
+  position:relative;padding:8px 28px 8px 10px;border:1px solid #4a5750;border-radius:4px;
+  font:14px/1.35 var(--sans);color:var(--ink);background:#171e1c
+}
+.studyPicker::after{
+  content:'';position:absolute;right:12px;top:calc(50% - 5px);width:6px;height:6px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none
+}
+.studyPicker:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.studyPicker:hover{border-color:var(--accent)}
+#breaks #lesson{position:absolute;inset:0;opacity:0;height:100%;font-size:15px}
+#breaks #promises{margin:5px 0 0}
 #reminders h2{display:flex;align-items:center;justify-content:space-between}
 #timerLight{letter-spacing:0;font-weight:500}
 #reminders:not([data-mode=off]) #timerLight{color:var(--accent)}
-#breaks .check{margin:13px 0;font-size:12px;color:var(--muted);gap:7px}
+#breaks .check{margin:13px 0;font-size:14px;color:var(--muted);gap:7px}
 #breaks input[type=checkbox]{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--accent)}
-#breaks .timerBtn,#breaks .startBtn{border:1px solid #51635a;color:var(--accent);font-size:13px;padding:8px 9px;flex:1}
-#breaks .startBtn{display:block;width:100%;margin-top:12px}
+#breaks .timerBtn,#breaks .startBtn{border:1px solid #51635a;color:var(--accent);font-size:14px;padding:8px 9px;flex:1}
+#breaks .startBtn{display:block;width:100%;margin-top:12px;background:#25372e}
 .timerActions{gap:8px}
 #ticker:not(:empty){font-size:25px;color:var(--accent);margin-bottom:8px}
 #timerHelp{font:normal 14px/1.48 'Segoe UI',Arial,sans-serif;margin-top:11px;color:var(--muted)}
-#breaks .breakFoot{padding:6px var(--edge);border-top:1px solid var(--rule);font-size:12px;color:var(--muted);min-height:40px}
+#breaks .breakFoot{padding:6px var(--edge);border-top:1px solid var(--rule);font-size:13px;color:var(--muted);min-height:40px}
 #timerInfo{margin-left:auto;color:var(--accent)}
 #breaks .sizing button{padding:3px 8px;color:#c2d4c6;font-weight:500;font-size:14px}
 #breakInfo{background:#1b2120;border-color:var(--rule);padding:25px 28px}
@@ -109,59 +141,8 @@ body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important
 #breakInfo h3{color:var(--accent);font-weight:650;margin:12px 0 4px}
 #breakInfo p{font:normal 16px/1.55 'Segoe UI',Arial,sans-serif;color:#c7d2ca}
 #breakInfo a{color:var(--accent)}
-@media(max-height:760px){
-  #breaks aside{padding-block:17px}
-  #groups h2{margin-top:15px}
-  #library{gap:18px}
-  #breaks #library button:not(#aboutBreaks){padding-block:8px}
-  #readInner{padding-top:28px}
-  #breaks .mast{min-height:54px;padding-block:6px}
-}
-@media(max-width:1120px){
-  #readInner{padding-inline:28px}
-  #breaks .breakGrid{grid-template-columns:207px minmax(0,1fr) 225px}
-  #breaks aside{padding-inline:12px}
-  #breaks #library button:not(#aboutBreaks),#bookChoices button{font-size:13px}
-  body:not(.on-break) header{gap:10px}
-}
-@media(max-width:950px){
-  #breaks .breakGrid{display:flex}
-  #mobileSections,#mobileTimer{display:inline-block}
-  #breaks .mast{gap:10px}
-  #breaks .tagline,#breaks aside,#breaks[data-drawer=mobileTimer] #reading,#breaks[data-drawer=mobileSections] #reading{display:none}
-  #breaks[data-drawer=mobileTimer] #settings,#breaks[data-drawer=mobileSections] #library{display:block;border:0;max-width:480px;margin:0 auto;width:100%;padding:24px}
-  #breaks #groups h2{margin-top:22px}
-  #breaks #mobileSections[aria-expanded=true],#breaks #mobileTimer[aria-expanded=true]{background:#283b32;color:var(--accent)}
-  #reading{width:100%}
-  #readInner{max-width:720px}
-  #breaks #aboutBreaks{margin-top:22px}
-  body:not(.on-break) #brand{display:none}
-}
-@media(max-width:570px){
-  #breaks .mast{gap:6px;padding:9px 10px;min-height:56px}
-  #breaks .mast button{padding:6px;font-size:12px}
-  #breaks .wordmark{font-size:17px;gap:4px}
-  .wordmark span,#studyMode span,#timerInfo{display:none}
-  #readInner{padding:26px 18px}
-  #breaks .breakFoot{padding-inline:10px;gap:6px}
-  .sizing{flex-shrink:0}
-  #breaks h1{font-size:32px}
-  #breaks .positive,#breaks .secondary{font-size:13px}
-  #breaks .overline{font-size:11px}
-  #scripture{font-size:var(--script-size)}
-  #backToBreaks{font-size:12px}
-}
-@media(max-width:380px){#breaks .wordmark{display:none}}
-#breaks #library #revisit{margin-top:-20px}
-#breaks #library button[aria-pressed=true]:not(#aboutBreaks){color:var(--accent)}
-#guidePanel p,#prayerPanel p,#interpretations p,#learn p{font:normal 15px/1.5 'Segoe UI',Arial,sans-serif;color:#c2cdc6}
-#guidePanel p{font-size:14px;color:var(--muted);margin-top:9px}
-#pray,#learnBody button{color:var(--accent);font-weight:550;font-size:14px;margin-top:12px}
-#outline{margin-top:10px;display:flex;flex-direction:column}
-#outline button{font-size:13px;padding:4px 2px;color:#cee5d6}
-#breaks #lesson{font-size:13px;text-overflow:ellipsis}
 .rangeHead,.learnHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.rangeHead{font:500 13px/1.5 Jet,monospace;color:var(--accent);margin:0 0 13px}
+.rangeHead{font:500 14px/1.5 Jet,monospace;color:var(--accent);margin:0 0 13px}
 .rangeHead button{padding:5px 0}
 .part+.part{margin-top:28px;padding-top:15px;border-top:1px solid var(--rule)}
 .part{scroll-margin:20px}
@@ -179,26 +160,70 @@ body.on-break > :not(#breaks),body:not(.on-break) #breaks{display:none!important
 #interpretations{border-top:1px solid var(--rule);margin-top:28px}
 #breaks .part .passageBody sup{white-space:nowrap}
 #breaks .part .passageBody sup::after{content:"\2060"}
-@media(max-height:760px){#breaks #library button:not(#aboutBreaks){padding-block:7px}}
-#shortMode{margin-left:auto;color:var(--accent)}
-#breaks .mast #studyMode{margin-left:0}
-#breaks #readInner{padding-top:clamp(26px,3.35vw,56px)}
-#breaks #readingCue{margin-top:15px}
-.readHead{align-items:flex-start}
-#breaks .readHead select{flex-shrink:0;margin-top:4px}
-#breaks .part+.part .rangeHead button:first-child{font-size:16px}
-#breaks #guidePanel select{max-width:100%}
-#breaks #settings #bookChoices{max-height:225px;overflow:auto}
-#breaks #settings section#breakBooks{padding-block:16px}
-#breaks #settings #bookChoices button{padding-block:7px}
-#breaks #settings #booksTitle{margin-bottom:6px}
-@media(max-width:950px){#breaks .mast #mobileSections{margin-left:auto}#shortMode{margin-left:0}}
-@media(max-width:610px){
-  #breaks .mast button{font-size:12px;padding:6px}
-  #breaks .mast{gap:5px;padding:9px 8px}
-  #breaks .mast #shortMode{display:none}
-  .wordmark span{display:none}
-  #breaks h1{font-size:29px}
-  #progress{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-}
+#learnBody select{margin:16px 0;position:sticky;top:0;font-size:16px}
+#learnBody summary:has(.reference){font:600 17px/1.5 var(--sans);color:var(--ink)}
+.reference{display:block;margin:5px 0 0 18px;font:14px/1.4 Jet,monospace;color:var(--accent)}
 #legalText{white-space:pre-wrap;font:12px/1.5 Jet,monospace;overflow-wrap:anywhere;user-select:text}
+#progress{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sizing{flex-shrink:0}
+#timerInfo{white-space:nowrap}
+@media(max-height:780px){
+  #breaks aside{padding-block:18px}
+  #groups h3{margin-top:15px}
+  #library{gap:15px}
+  #groups button{padding-block:7px}
+  #settings section{padding-block:16px}
+  #modeBar{padding-block:8px}
+  #readInner{padding-top:26px}
+}
+@media(max-width:1120px){
+  #readInner{padding-inline:26px}
+  .breakGrid{grid-template-columns:212px minmax(0,1fr) 228px}
+  #breaks aside{padding-inline:14px}
+  #groups button{font-size:14px}
+  body:not(.on-break) header{gap:10px}
+}
+@media(max-width:950px){
+  #breaks .breakGrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #drawerBar{display:flex;padding:7px var(--edge);align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule)}
+  #drawerBar button{border:1px solid #4c6056;border-radius:4px;padding:5px 13px;font-size:14px;color:var(--accent)}
+  #drawerTitle{color:var(--muted);font-size:14px}
+  #breaks aside,#reading{grid-area:1/1}
+  #breaks aside{display:none}
+  #breaks[data-drawer=mobileTimer] #settings,#breaks[data-drawer=mobileSections] #library{display:block;border:0;margin:0 auto;width:100%;padding:16px max(20px,calc(50% - 230px))}
+  #breaks[data-drawer=mobileTimer] #reading,#breaks[data-drawer=mobileSections] #reading{visibility:hidden}
+  #groups h3{margin-top:22px}
+  #groups h3:first-child{margin-top:18px}
+  #drawerBar button[aria-expanded=true]{background:#283b32;color:var(--accent)}
+  #mobileTimer.ready::before{content:'● ';color:var(--amber)}
+  #readInner{max-width:720px}
+  #aboutBreaks{margin-top:22px}
+}
+@media(max-width:910px){
+  body:not(.on-break) #modeBar{margin-inline:-8px}
+}
+@media(max-width:800px){
+  #modeBar{grid-template-columns:1fr auto;gap:9px;padding:8px 14px}
+  .wordmark{font-size:22px;gap:6px}
+  .wordmark svg{width:16px;height:22px}
+  #modes{grid-column:1/-1;grid-row:2}
+  #modes button{flex:1;padding:7px 4px;font-size:14px}
+  #backToBreaks,#revisit{padding:4px}
+}
+@media(max-width:570px){
+  #readInner{padding:23px 18px}
+  #breaks .breakFoot{padding-inline:10px;gap:6px}
+  #breaks h1{font-size:29px}
+  #breaks .positive,#breaks .secondary{font-size:13px}
+  #breaks .overline{font-size:11px}
+  #breaks select#breakVersion{font-size:13px;padding:5px}
+  #learn,#breakInfo{padding:16px}
+  #brand{display:none}
+  #learn h2{font-size:25px}
+}
+@media(max-width:385px){
+  #modeBar{padding-inline:8px}
+  #modes button{padding-inline:2px;font-size:13px}
+  .readHead{gap:6px}
+  #revisit span{display:none}
+}
