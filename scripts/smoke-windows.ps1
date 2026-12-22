@@ -62,7 +62,7 @@ $layout = {
         } while ([DateTime]::UtcNow -lt $end)
         throw "Missing control in Selah.exe: $name"
     }
-    function Select-Tab([string] $name) {
+    function Invoke-Control([string] $name) {
         $element = Find-Control $name
         $pattern = $null
         if ($element.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
@@ -88,10 +88,14 @@ $layout = {
     $tabs = 'What Jesus promises', 'Bible reader', 'Bookshelf'
     Test-Row $tabs
     Test-Row 'Help', 'Reminders', 'Saved'
-    Select-Tab 'Bookshelf'
+    Invoke-Control 'Bookshelf'
     Test-Row 'Find a book', 'Filter books'
-    Select-Tab 'Bible reader'
+    Invoke-Control 'Bible reader'
     Test-Row 'Search', 'History', 'Study', ('AKJV ' + [char]0x25BE)
+    Test-Row 'Bookmark', 'Color', 'Share'
+    Invoke-Control 'Color'
+    Test-Row 'Yellow', 'Coral', 'Blue', 'Purple', 'Pink', 'Orange'
+    Invoke-Control 'Close colors'
     Test-Row 'Bookmark', 'Color', 'Share'
     Test-Row 'Whole Chapter', 'One section'
     $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(710, 660)
