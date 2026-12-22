@@ -1,6 +1,7 @@
 ;(() => {
   'use strict'
   const $ = id => document.getElementById(id)
+  const place = Selah.place
   const P = SelahPlan, planKey = 'selah.breaks.v1', timerKey = 'selah.timer.v1'
   const native = !!window.chrome?.webview
   const active = () => document.body.classList.contains('on-break')
@@ -57,10 +58,15 @@
       const value = bible[b-1][c-1][n-1]
       const sup = document.createElement('sup')
       sup.textContent = n
+      sup.dataset.number = n
       const span = document.createElement('span')
-      span.textContent = value || '[No separate verse in '+edition+']'
-      if (!value) span.className = 'omission'
-      else words += value.trim().split(/\s+/).length
+      if (value) {
+        span.innerHTML = place.verse(value,edition,[b,c,n].join(':'))
+        words += value.trim().split(/\s+/).length
+      } else {
+        span.textContent = '[No separate verse in '+edition+']'
+        span.className = 'omission'
+      }
       parent.append(sup,span,' ')
     }
     return words
@@ -204,6 +210,9 @@
     $('keptCount').textContent = kept.length || ''
   }
   function syncModes() {
+    const before = active() ? $('timerInfo') : $('position')
+    before.before($('placeBar'))
+    put('selah.fullReader',!active())
     const pressed = !active() ? 'studyMode' : plan.guided ? 'journeyBtn' : 'shortMode'
     for (const id of ['journeyBtn','shortMode','studyMode']) {
       $(id).setAttribute('aria-pressed',String(id === pressed))
@@ -228,7 +237,7 @@
       const open = expanded === g.id
       const books = g.books.map(b => {
         const next = P.passage(plan,b)
-        const status = !next ? 'Read' : next.offset ? next.c+':'+next.start : ''
+        const status = !next ? 'Read' : next.offset ? next.c+':'+next.resumeVerse : ''
         const here = selected && b === plan.book
         return '<button data-book="'+b+'" aria-pressed="'+here+'">'+BOOKS[b-1]+'<small>'+status+'</small></button>'
       }).join('')
@@ -255,7 +264,7 @@
     $('finishLine').innerHTML = readingDone
       ? '<div class="doneLine"><span>✓ Read</span>'+button('undo','Undo')+'</div>'+
         (next ? button('continue', 'Next · '+reference+' →', 'positive') : button('continue',reference))
-      : button('full','Full chapter ↗','secondary')+button('read','Mark as read <span aria-hidden="true">✓</span>','positive')
+      : button('full','Open in Bible reader ↗','secondary')+button('read','Mark as read <span aria-hidden="true">✓</span>','positive')
   }
   async function paintPassage() {
     clearTimeout(scrollTimer)
@@ -318,9 +327,9 @@
         textBlock.className = 'part'
         const head = document.createElement('div')
         head.className = 'rangeHead'
-        const chapter = addText('button', (plan.guided ? rangeLabel(range) : 'Full chapter')+' ↗',head)
-        chapter.title = 'Open full chapter'
-        chapter.onclick = () => openReader(rangeId(range))
+        const chapter = addText('button', (plan.guided ? rangeLabel(range) : 'Open in Bible reader')+' ↗',head)
+        chapter.title = 'Open the chapter in Bible reader'
+        chapter.onclick = () => openReader(place.marked(textBlock) ? place.saved.ref : rangeId(range))
         const keep = addText('button',keptIndex(range) < 0 ? '+ Save' : '✓ Saved',head)
         keep.dataset.savedRange = range.join()
         keep.onclick = () => keepRange(range)
@@ -341,12 +350,18 @@
       const time = count/plan.speed
       $('estimate').textContent = count ? time < 0.72 ? '≈ '+Math.max(5,Math.round(time*12)*5)+' sec' : '≈ '+Math.round(time)+' min' : ''
       const position = get(scrollKey(current))
-      if (position?.id === current.id && position.end === current.end && position.ratio > 0 && position.ratio <= 1) {
-        const resume = () => {
-          if (serial === requestNumber) $('reading').scrollTop = position.ratio*($('reading').scrollHeight-$('reading').clientHeight)
+      // An explicit word takes priority over an approximate scroll percentage.
+      document.fonts.ready.then(() => {
+        if (serial !== requestNumber || !active()) return
+        const reader = $('reading')
+        if (place.reveal(reader,$('scripture'))) return
+        if (position?.id === current.id && position.end === current.end && position.ratio > 0 && position.ratio <= 1) {
+          reader.scrollTop = position.ratio*(reader.scrollHeight-reader.clientHeight)
+        } else if (current.resumeVerse > start) {
+          const target = $('scripture').querySelector('sup[data-number="'+current.resumeVerse+'"]')
+          if (target) reader.scrollTop += target.getBoundingClientRect().top-reader.getBoundingClientRect().top-40
         }
-        document.fonts.ready.then(resume)
-      }
+      })
       if (count) finishControls()
       else show('Select KJV to read these verse numbers.')
     } catch (error) {
@@ -399,11 +414,11 @@
     storePlan()
     paintPassage()
   }
-  function openReader(id) {
+  function openReader(id, version = edition) {
     if (!active()) return
     rememberScroll()
     drawer()
-    Selah.reader.open(id,edition)
+    Selah.reader.open(id,version)
     syncModes()
   }
   function openBreak(guided) {
@@ -423,12 +438,22 @@
   }
   $('journeyBtn').onclick = () => openBreak(true)
   $('shortMode').onclick = () => openBreak(false)
-  $('studyMode').onclick = () => openReader()
+  $('studyMode').onclick = () => openReader(place.marked($('scripture')) ? place.saved.ref : undefined)
+  $('resumeWord').onclick = () => {
+    if (!place.saved) return
+    const {ref,version} = place.saved
+    drawer()
+    if (active()) {
+      if (!place.reveal($('reading'),$('scripture'),true)) openReader(ref,version)
+    } else if (!place.reveal($('page'),$('page'),true) || !$('page').clientHeight) {
+      Selah.reader.open(ref,version)
+    }
+  }
   $('backToBreaks').onclick = () => openBreak(plan.guided)
   $('finishLine').onclick = e => {
     const cmd = e.target.closest('[data-break]')?.dataset.break
     if (busy) return
-    if (cmd === 'full' && current) openReader(current.id)
+    if (cmd === 'full' && current) openReader(place.marked($('scripture')) ? place.saved.ref : current.id)
     if (cmd === 'continue') paintPassage()
     if (cmd === 'mark') choose(41)
     if (cmd === 'again' && !current) {
@@ -440,6 +465,10 @@
     if (cmd === 'read' && !readingDone) {
       undo = structuredClone(plan)
       if (!P.finish(plan,current,data)) return
+      if (place.marked($('scripture'))) {
+        undo.word = place.saved
+        place.save(null)
+      }
       put(scrollKey(current),0)
       readingDone = true
       storePlan()
@@ -450,6 +479,7 @@
     } else if (cmd === 'undo' && undo) {
       const {book,positions,selected,guided,scene} = undo
       Object.assign(plan, {book,positions,selected,guided,scene})
+      if (undo.word && !place.saved) place.save(undo.word)
       storePlan()
       paintPassage()
     }
@@ -463,7 +493,7 @@
     if (e.key === 'Escape') drawer()
     if (e.key === 'b' && !e.target.matches('input,select,textarea')) {
       e.preventDefault()
-      openReader()
+      $('studyMode').click()
     }
   })
 
@@ -558,6 +588,9 @@
   })
   drawer()
   textSize()
+  if (active() && get('selah.fullReader') === true && place.saved) {
+    Selah.reader.open(place.saved.ref,place.saved.version)
+  }
   syncModes()
   if (active()) paintPassage()
   tick()
