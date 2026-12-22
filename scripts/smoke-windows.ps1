@@ -91,6 +91,7 @@ $layout = {
     Select-Tab 'Bookshelf'
     Test-Row 'Find a book', 'Filter books'
     Select-Tab 'Bible reader'
+    Test-Row 'Search', 'History', 'Study', ('AKJV ' + [char]0x25BE)
     Test-Row 'Bookmark', 'Color', 'Share'
     Test-Row 'Whole Chapter', 'One section'
     $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(710, 660)

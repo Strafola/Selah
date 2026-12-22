@@ -40,6 +40,18 @@ module.exports = async source => {
           const y=center(box(row[0]))
           if(row.some(id=>off(center(box(id)),y)))problems.push(row.join(' / '))
         }
+        if(innerWidth>=1000){
+          const version=box('#version')
+          for(const cmd of ['search','history','study']){
+            const button=document.querySelector('nav [data-cmd='+cmd+']')
+            const row=button.getBoundingClientRect(),cap=button.querySelector('kbd')
+            if(off(row.top,version.top) || off(row.height,version.height))problems.push(cmd+' button alignment')
+            if(document.body.classList.contains('keyboardMode') &&
+              (!cap.offsetWidth || off(center(cap.getBoundingClientRect()),center(row)) ||
+              parseFloat(getComputedStyle(cap).fontSize)>=parseFloat(getComputedStyle(button).fontSize)))
+              problems.push(cmd+' shortcut size or alignment')
+          }
+        }
         for(const name of ['saved','goto','compare','unit','save','read']){
           const dot=document.querySelector('.helpDot[data-help='+name+']')
           const a=dot.previousElementSibling.getBoundingClientRect(),b=dot.getBoundingClientRect()

@@ -122,16 +122,16 @@ body:not(.on-break) header{padding-block:9px 13px}
   [data-word]:hover{text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:.16em}
 }
 [data-word][aria-current=location]{
-  color:#251d0b;background:#f3cd80;box-shadow:0 0 0 1px #f3cd80;
+  color:#251d0b;background:var(--gold);box-shadow:0 0 0 1px var(--gold);
   border-radius:2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.1em
 }
 #placeBar{display:flex;align-items:center;gap:5px;min-width:0;margin-inline:auto;font:14px/1.35 var(--sans);white-space:nowrap}
 #wordHint{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
-#resumeWord,#clearWord{color:#f3cd80;border-radius:3px;padding:3px 6px;line-height:1.35}
+#resumeWord,#clearWord{color:var(--gold);border-radius:3px;padding:3px 6px;line-height:1.35}
 #resumeWord{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;min-width:0}
 #clearWord{font:20px/1 var(--sans);padding-inline:7px}
 #placeBar:has(#resumeWord:not([hidden]))::before{
-  content:'';width:8px;height:12px;background:#f3cd80;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);flex:none;
+  content:'';width:8px;height:12px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);flex:none;
 }
 @media(max-width:920px){
   footer #position{display:none}

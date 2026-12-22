@@ -12,14 +12,15 @@ async function contrast(node,kind) {
       })
       return .2126*r+.7152*g+.0722*b
     }
-    const fg = kind==='ring' ? style.outlineColor : kind==='placeholder' ?
-      getComputedStyle(el,'::placeholder').color : getComputedStyle(el.querySelector('b,small')).color
-    let bg = el
+    let fg = style.color, bg = el
+    if (kind==='row') fg=getComputedStyle(el.querySelector('b,small')).color
+    if (kind==='placeholder') fg=getComputedStyle(el,'::placeholder').color
     if (kind==='ring') {
       if (style.outlineStyle==='none' || parseFloat(style.outlineWidth)<2 || parseFloat(style.outlineOffset)<1) return 0
+      fg = style.outlineColor
       bg = el.parentElement
-      while (getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement
     }
+    while (getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)') bg=bg.parentElement
     const a=luminance(fg), b=luminance(getComputedStyle(bg).backgroundColor)
     return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
   },kind)
@@ -65,6 +66,44 @@ module.exports = async source => {
     assert.equal(await page.locator('#items .result').count(),1)
     await key('Enter')
     check(await page.textContent('#where')==='Genesis 1:1','Enter after filtering')
+
+    // Even in the narrow chapter list a check must leave room for three digits.
+    await page.setViewportSize({width:800,height:680})
+    await page.evaluate(()=>SelahPlan.mark(Selah.progress.plan,[
+      [19,117,1,1],[19,118,1,Selah.length(19,118)],[19,119,1,Selah.length(19,119)]
+    ]))
+    await page.click('#where')
+    await page.fill('#jumpBox','Psalm 119:1')
+    await page.press('#jumpBox','Enter')
+    await page.waitForSelector('#chapList .current[data-id="119"][data-progress=done]')
+    const done=page.locator('#chapList [data-progress=done]')
+    assert.equal(await done.count(),2)
+    const gold=await done.first().evaluate(el=>getComputedStyle(el).color)
+    const [red,green,blue]=gold.match(/\d+/g).map(Number)
+    check(red>green && green>blue+25,'gold completed chapter number')
+    for(const state of ['partial','']){
+      const other=page.locator('#chapList [data-progress="'+state+'"]').first()
+      check(await other.evaluate(el=>getComputedStyle(el).color)!==gold,'distinct completed chapter')
+    }
+    for(const chapter of await done.all()){
+      check(await contrast(chapter,'chapter')>=4.5,'completed chapter contrast')
+      check(await chapter.evaluate(el=>{
+        const mark=getComputedStyle(el,'::after'),text=document.createRange()
+        text.selectNodeContents(el)
+        const space=el.getBoundingClientRect().right-text.getBoundingClientRect().right
+        return mark.content.includes('✓') && mark.color!==mark.backgroundColor && parseFloat(mark.width)>0 &&
+          space>=parseFloat(mark.right)+parseFloat(mark.width)
+      }),'chapter check clears digits')
+    }
+    await done.first().hover()
+    assert.equal(await done.first().evaluate(el=>getComputedStyle(el).color),gold)
+    assert.equal(await page.locator('#readProgress').evaluate(el=>getComputedStyle(el).color),gold)
+    await page.click('#where')
+    await page.click('#choices [data-cmd=pick]')
+    const grid=page.locator('.numbers [data-progress=done]')
+    assert.equal(await grid.count(),2)
+    assert.equal(await grid.first().evaluate(el=>getComputedStyle(el).color),gold)
+    assert.equal(await grid.last().evaluate(el=>getComputedStyle(el).backgroundColor),gold)
     assert.deepEqual(issues,[])
   }finally{await page.context().close()}
 }

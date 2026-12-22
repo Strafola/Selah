@@ -67,6 +67,7 @@ function readingControls(){
   const count=Selah.length(book,ch)
   const complete=read.filter(n=>n>=start&&n<=end).length===end-start+1
   $('readProgress').textContent=progress.temporary?'Temporary progress':(read.length===count?'✓ ':'')+read.length+'/'+count+' read'
+  $('readProgress').classList.toggle('complete',!progress.temporary&&read.length===count)
   $('markRead').hidden=complete
   $('markRead').disabled=busy||!bible
   $('undoRead').hidden=!lastRead
@@ -181,7 +182,8 @@ function books(){
     const heading=!alpha&&group.books[0]===b?'<h3>'+name+'</h3>':''
     const count=COUNTS[b-1].length
     const done=!P.firstUnread(plan,b)
-    return heading+button('book',esc(BOOKS[b-1])+'<span>'+(done?'✓':count)+'</span>',b,b===pickBook?'current':'',
+    const status=done?'<span class="doneMark" aria-label="Complete">✓</span>':'<span>'+count+'</span>'
+    return heading+button('book',esc(BOOKS[b-1])+status,b,b===pickBook?'current':'',
       'title="'+group.name+' · '+(done?'Complete':count+' chapters')+'"')
   }).join('')
   const list=$('bookList'),chosen=list.querySelector('.current')
@@ -213,7 +215,7 @@ function paintShelf(){
     const info=esc(name+': '+progress)
     const resume=started&&!complete?'Continue at '+target.split(':').slice(1).join(':'):''
     const content='<span class="bookName">'+esc(name)+'</span>'+
-      '<span class="bookPlace">'+(complete?'✓':resume)+'</span>'+
+      '<span class="bookPlace'+(complete?' doneMark':'')+'">'+(complete?'✓':resume)+'</span>'+
       '<span class="bookTrack"></span><span class="bookCount">'+done+' / '+count+'</span>'
     return button('openBook',content,target,'spine',
       'data-book="'+b+'" data-tip="'+info+'" aria-label="'+info+(resume?', '+resume:'')+'" style="--fill:'+done/count*100+'%"')
