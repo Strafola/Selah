@@ -48,6 +48,25 @@ test('The ten sections and 66 introductions follow the reader’s book order', (
   assert.match(cues[65], /Patmos/)
 })
 
+test('The promise guide keeps each invitation in context and matches the written guide', () => {
+  const readings = globalThis.SelahPromises
+  const written = readFileSync(join(__dirname, '../docs/guide.md'), 'utf8')
+  assert.match(guide[0].question, /never turn away anyone who comes to Him .John 6:37/)
+  assert.match(kjv[42][5][36], /in no wise cast out/)
+  assert.equal(new Set(readings.map(r => r.group)).size, 6)
+  assert.equal(new Set(readings.map(r => String(r.ref))).size, readings.length)
+  for (const [b,c,v] of [[43,6,37],[66,3,20],[24,29,13],[24,32,40],[58,13,5],[40,28,20]]) {
+    assert.ok(readings.slice(0,6).some(({ref:[book,ch,start,end]}) =>
+      book === b && ch === c && start <= v && v <= end))
+  }
+  for (const {title,note,group,ref:[b,c,start,end]} of readings) {
+    assert.ok(group && title && note && end >= start && start >= 1)
+    const name = BOOKS[b-1].replace(/^Psalms$/, 'Psalm')
+    const label = name+' '+c+':'+start+'–'+end
+    assert.ok(written.replaceAll('Psalms ', 'Psalm ').includes('['+label+']'), label)
+  }
+})
+
 test('Every guided range is in bounds in every edition, including omitted verse slots', () => {
   assert.equal(guide.length, 12)
   assert.equal(new Set(guide.map(scene => scene.title)).size, guide.length)
@@ -56,6 +75,11 @@ test('Every guided range is in bounds in every edition, including omitted verse 
   let start = 1
   for (const {id} of VERSIONS) {
     const bible = id === 'KJV' ? kjv : unpack(id)
+    for (const {ref:[b,c,first,last]} of globalThis.SelahPromises) {
+      const verses = bible[b-1][c-1].slice(first-1,last)
+      assert.equal(verses.length, last-first+1)
+      assert.ok(verses.every(Boolean), id+' '+BOOKS[b-1]+' '+c+':'+first+'–'+last)
+    }
     // Switch edition between breaks in the same chapter.
     const next = P.reading(plan, bible)
     assert.deepEqual([next.b, next.c, next.start], [19,119,start])
