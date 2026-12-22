@@ -14,14 +14,19 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets OPTIONAL_COMPONENTS Te
 # integrity-checked database beside the executable, with no first-run setup.
 set(data_dir "${CMAKE_CURRENT_SOURCE_DIR}/data")
 set(bible_file "${CMAKE_CURRENT_BINARY_DIR}/selah.db")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${data_dir}/selah.db.001" "${data_dir}/selah.db.002" "${data_dir}/selah.db.sha256")
+foreach(part IN ITEMS selah.db.001 selah.db.002 selah.db.sha256)
+  if(NOT EXISTS "${data_dir}/${part}")
+    message(FATAL_ERROR "Missing data/${part}. Restore the data folder from this release.")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${data_dir}/${part}")
+endforeach()
 execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${data_dir}/selah.db.001" "${data_dir}/selah.db.002"
   OUTPUT_FILE "${bible_file}.tmp" COMMAND_ERROR_IS_FATAL ANY)
 file(STRINGS "${data_dir}/selah.db.sha256" expected LIMIT_COUNT 1)
 file(SHA256 "${bible_file}.tmp" actual)
 if(NOT actual STREQUAL expected)
-  message(FATAL_ERROR "Bible data checksum failed. Restore both files from the same release.")
+  file(REMOVE "${bible_file}.tmp")
+  message(FATAL_ERROR "Bible database checksum failed. Restore both parts and the checksum from the same release. See data/README.md.")
 endif()
 file(RENAME "${bible_file}.tmp" "${bible_file}")
 
