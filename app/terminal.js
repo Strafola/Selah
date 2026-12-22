@@ -373,6 +373,7 @@ function versions(compare=false){
 async function loadVersions(id,other=''){
   const serial=++requestNumber
   stopAudio()
+  Selah.listen.prepare(null)
   busy=true;notice='';status();readingControls()
   if(!bible)renderPage()
   else say('Opening '+[id,other].filter(Boolean).join(' / ')+'…')
@@ -420,6 +421,9 @@ function phrase(str,id,n){
 function renderPage(reposition=true){
   readingControls()
   const [,,start,end]=readingRange()
+  if(!playing && !busy && !body.classList.contains('on-break')){
+    Selah.listen.prepare(rows.find(r=>r.n>=v && r.n<=end && r.text?.trim()))
+  }
   const scroll=page.scrollTop
   $('columns').hidden=!second
   page.classList.toggle('parallel',!!second)
@@ -590,6 +594,21 @@ function share(){
     <p>Copy this passage for a friend. Personal notes are optional.</p>${button('copyShare','Copy passage','','primary')}`)
   if($('include'))$('include').onchange=e=>$('shareText').value=base+(e.target.checked?'\n\n'+active().note:'')
 }
+const voiceVolume=$('voiceVolume')
+function updateVolume(){
+  const percent=voiceVolume.valueAsNumber
+  $('voicePercent').textContent=percent+'%'
+  voiceVolume.setAttribute('aria-valuetext',percent+'%')
+  Selah.listen.setVolume(percent/100)
+}
+const savedVolume=read('voiceVolume',100)
+if(Number.isFinite(savedVolume))voiceVolume.valueAsNumber=savedVolume
+updateVolume()
+voiceVolume.oninput=()=>{
+  updateVolume()
+  write('voiceVolume',voiceVolume.valueAsNumber)
+}
+
 let cancelVoice
 function stopAudio(){
   if(!playing)return
@@ -606,11 +625,6 @@ function audio(){
   if(!verses.length)return say('No words to read in this passage.')
   playing=true
   status()
-  if(window.chrome?.webview){
-    clearTimeout(messageTimer)
-    $('message').textContent='Preparing voice…'
-    $('message').classList.add('feedback')
-  }
   const finish=message=>{stopAudio();say(message)}
   cancelVoice=Selah.listen.start(verses,n=>choose(n,true),
     ()=>finish(paperPassage?'End of passage':plan.unit==='section'?'End of section':'End of chapter'),finish)
@@ -757,6 +771,11 @@ function keyboard(e){
     return
   }
   if(e.target.matches('select')&&k!=='b')return
+  if(e.target===voiceVolume && k==='p' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault()
+    if(!e.repeat)audio()
+    return
+  }
   if(e.target.matches('textarea,input')){if(k==='Escape'){e.target.blur();if(small.matches)toggleStudy(false)}return}
   if(e.altKey&&(e.ctrlKey||e.metaKey))return
   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
@@ -813,7 +832,7 @@ Selah.reader={
   get ready(){return opening},
   run, modal, close, commands, quickKeys, paintShelf, toggleStudy, setKeyboardMode,
   refresh:readingControls, updateTitle,
-  hide(){close();stopAudio();body.classList.add('on-break')},
+  hide(){close();stopAudio();Selah.listen.prepare(null);body.classList.add('on-break')},
   directLink
 }
 if(directLink)Selah.reader.open()

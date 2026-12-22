@@ -188,11 +188,20 @@
   <section id="text" class="pane">
     <div class="caption"><button id="heading" data-cmd="goto"></button><div><button data-cmd="prev" aria-label="Previous chapter">← Previous</button><button data-cmd="next" aria-label="Next chapter">Next →</button></div></div>
     <div class="bar">
-      <button id="verseNo" data-cmd="verse"></button>
-      <button data-cmd="mark" id="mark">Bookmark</button>
-      <button data-cmd="color" id="colorBtn">Color</button>
-      <button data-cmd="share">Share</button>
-      <button data-cmd="audio" id="voice">Listen</button>
+      <div class="verseActions">
+        <button id="verseNo" data-cmd="verse"></button>
+        <button data-cmd="mark" id="mark">Bookmark</button>
+        <button data-cmd="color" id="colorBtn">Color</button>
+        <button data-cmd="share">Share</button>
+      </div>
+      <div class="voiceActions">
+        <button data-cmd="audio" id="voice">Listen</button>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M2 7h3l5-4v14l-5-4H2zM13 7q3 3 0 6M16 4q5 6 0 12"/>
+        </svg>
+        <input type="range" id="voiceVolume" aria-label="Reading volume" min="0" max="100" step="1" value="100">
+        <output id="voicePercent" for="voiceVolume" aria-hidden="true">100%</output>
+      </div>
       <button data-cmd="compare" id="compare">Compare</button>
     </div>
     <div id="paperContext" hidden><button data-cmd="promises">← What Jesus promises</button><span></span></div>

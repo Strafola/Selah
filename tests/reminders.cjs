@@ -19,7 +19,7 @@ module.exports = async source => {
     }
     window.messages = []
     window.chrome ??= {}
-    window.chrome.webview = {postMessage:cmd=>window.messages.push(cmd)}
+    window.chrome.webview = {postMessage:cmd=>{if (!cmd.startsWith('voice-prepare')) window.messages.push(cmd)}}
   })
   const click = selector => page.click(selector)
   const action = name => click('#timerControls [data-break="'+name+'"]')

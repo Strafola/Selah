@@ -22,7 +22,7 @@ module.exports = async source => {
         const bar = document.querySelector(selector)
         if (!bar?.offsetWidth) continue
         if (bar.scrollWidth > bar.clientWidth+1) problems.push(selector+' overflow')
-        const controls = [...bar.querySelectorAll('button,select')].filter(e => e.offsetWidth)
+        const controls = [...bar.querySelectorAll('button,select,input')].filter(e => e.offsetWidth)
         for (const [i,left] of controls.entries()) {
           const a = left.getBoundingClientRect()
           if (a.left < -1 || a.right > innerWidth+1) problems.push(selector+' clipped '+left.id)

@@ -55,7 +55,7 @@ module.exports = async source => {
     await key('Escape')
     assert.ok(await page.isVisible('#books'))
     // Check native Tab order and focus rings across the chapter and verse tools.
-    const buttons=await page.locator('#text .caption button:visible,#text .bar button:visible').all()
+    const buttons=await page.locator('#text .caption button:visible,#text .bar button:visible,#voiceVolume:visible').all()
     assert.ok(buttons.length>=8)
     await buttons[0].focus()
     for(const button of buttons.slice(1)){

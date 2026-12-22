@@ -50,7 +50,17 @@ button.current span{color:#323640!important}
 button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
 #text{flex:1}
 .bar{font-size:14px;padding:0 14px 9px;border-bottom:1px solid var(--rule);gap:clamp(6px,1.15vw,22px);color:var(--dim)}
-.bar button:first-child{color:var(--number);min-width:58px}
+.verseActions,.voiceActions{display:flex;align-items:center}
+.verseActions{gap:inherit}
+#verseNo{color:var(--number);min-width:58px}
+.voiceActions{gap:6px}
+#voice{width:3.6em;text-align:center}
+#voiceVolume{
+  width:clamp(72px,13cqw,115px);min-width:0;height:25px;padding:0;margin:0;border:0;
+  accent-color:var(--active);color-scheme:dark;cursor:pointer
+}
+#voiceVolume:focus-visible{outline:2px solid var(--number);outline-offset:1px}
+#voicePercent{font-size:13px;font-variant-numeric:tabular-nums;width:2.8em;text-align:right}
 #compare{margin-left:auto;color:var(--cyan)}
 #page{display:flex;flex-direction:column;padding:12px 13px 6px;font-size:var(--size)}
 #page>div{flex:none}
@@ -170,7 +180,7 @@ dialog .swatch+span{margin-right:auto}
   body.showStudy #text{display:none}
   #version{padding:4px 6px;font-size:13px}
   .bar{gap:2px;justify-content:space-between;overflow-x:auto}
-  .bar button:first-child{min-width:0}
+  #verseNo{min-width:0}
   #compare{margin-left:0}
   #page .line{gap:9px;padding-inline:0 4px}
   #page .line .n{font-size:14px}
@@ -279,7 +289,6 @@ mark{background:#62552a;color:#fff6b7}
 @media(max-width:360px){
   header nav{display:flex}
   .bar button{padding-inline:2px}
-  #voice{display:none}
   .jump{font-size:12px}
 }
 
@@ -354,6 +363,16 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 #readActions{grid-column:7;margin-left:8px}
 @media(max-width:1250px){#compare{margin-right:0}}
 @media(max-width:1120px){header .jump,nav [data-cmd=study]{margin-right:0}}
+@container (max-width:660px){
+  .bar{gap:6px;padding-inline:9px}
+  #compare{margin-right:0}
+}
+@container (max-width:590px){
+  .bar{flex-wrap:wrap;gap:2px 4px}
+  .verseActions{flex-basis:100%;justify-content:space-between}
+  .voiceActions{flex:1;min-width:0}
+  #voiceVolume{flex:1;max-width:155px}
+}
 @container (max-width:585px){
   #readingStrip{padding:7px 10px 3px;grid-template-columns:auto auto auto auto 1fr auto}
   #readActions{grid-column:1/-1;margin-left:0;justify-content:flex-end}
@@ -428,7 +447,6 @@ body:not(.keyboardMode) #text .caption div{gap:8px}
 }
 @media(max-width:380px){
   #page .line{gap:4px}
-  body:not(.keyboardMode) .bar button[data-cmd=share]{display:none}
   #text .caption div button{font-size:12px}
   body:not(.keyboardMode) #text .caption div{gap:0}
 }

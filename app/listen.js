@@ -22,14 +22,44 @@
     return parts
   }
 
+  // Only prepare the selected opening clip. Scrolling through verses should
+  // never queue a chapter of work or open an audio device.
+  let warmTimer, warmText = '', sent = false
+  function prepare(verse) {
+    const host = window.chrome?.webview
+    if (!host) return
+    const text = verse ? clips(verse)[0].text : ''
+    if (warmText === text) return
+    clearTimeout(warmTimer)
+    if (sent) host.postMessage('voice-prepare-stop')
+    warmText = text
+    sent = false
+    if (!text) return
+    warmTimer = setTimeout(() => {
+      host.postMessage('voice-prepare:'+text)
+      sent = true
+    },350)
+  }
+  let volume = 1, adjust
+  function setVolume(level) {
+    if (!Number.isFinite(level)) return
+    volume = Math.min(1,Math.max(0,level))
+    adjust?.(volume)
+  }
+
   function start(verses,onVerse,onEnd,onError) {
     cancelActive?.()
+    // The native request for the same text takes over the pending render.
+    clearTimeout(warmTimer)
+    warmText = ''
+    sent = false
     const queue = verses.filter(row=>row.text?.trim())
     let stopped = false, cleanup
     function finish(error,cancelled=false) {
       if (stopped) return
       stopped = true
       cancelActive = null
+      adjust = null
       cleanup?.()
       if (!cancelled) error ? onError(error) : onEnd()
     }
@@ -52,6 +82,10 @@
       const pieces = queue.flatMap(clips)
       let selected
       const context = new AudioContext()
+      const gain = context.createGain()
+      gain.gain.value = volume
+      gain.connect(context.destination)
+      adjust = value => gain.gain.setTargetAtTime(value,context.currentTime,0.008)
       let source, pending, buffered, timeout, index = 0
       cleanup = () => {
         clearTimeout(timeout)
@@ -60,6 +94,7 @@
           source.onended = null
           source.stop()
         }
+        gain.disconnect()
         context.close().catch(()=>{})
         if (pending || source) host.postMessage('voice-stop')
       }
@@ -74,7 +109,7 @@
             buffered = null
             source = context.createBufferSource()
             source.buffer = audio
-            source.connect(context.destination)
+            source.connect(gain)
             source.onended = () => {
               source.disconnect()
               source = null
@@ -130,6 +165,8 @@
         return
       }
       let voice, utterance, timer, index = 0
+      // Installed voices may apply a change only at the next utterance.
+      adjust = value => { if (utterance) utterance.volume = value }
       function stopWaiting() {
         clearTimeout(timer)
         speech.removeEventListener('voiceschanged',select)
@@ -153,6 +190,7 @@
         if (!row) return finish()
         try {
           const line = utterance = new SpeechSynthesisUtterance(row.text)
+          line.volume = volume
           line.voice = voice
           line.lang = voice.lang
           line.onstart = () => { if (!stopped && utterance===line) onVerse(row.n) }
@@ -170,5 +208,5 @@
       select()
     }
   }
-  Selah.listen = {start}
+  Selah.listen = {start,prepare,setVolume}
 })()
