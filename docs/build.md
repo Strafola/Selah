@@ -18,7 +18,7 @@ For Windows, install the .NET 10 SDK version in `global.json`. The first restore
 npm run windows
 ```
 
-This writes `release/windows/Selah.exe`. The build embeds the standalone reader in a single compressed Windows x64 executable. The [Windows workflow](../.github/workflows/windows.yml) runs the tests, builds from the locked packages and smoke-tests startup, the extracted HTML and single-instance behavior on a fresh runner. Its artifact includes a SHA-256 checksum. Check focus, Alt-Tab, the optional shortcut, reminders, notes and backup dialogs on a Windows desktop before marking a release stable.
+This writes `release/windows/Selah.exe`. The build embeds the standalone reader in a single compressed Windows x64 executable. The [Windows workflow](../.github/workflows/windows.yml) runs the tests, builds from the locked packages and smoke-tests startup, the extracted HTML and single-instance behavior on a fresh runner. It also checks alignment in the packaged window at its initial size and after resizing. Its artifact includes a SHA-256 checksum. Check focus, Alt-Tab, the optional shortcut, reminders, notes and backup dialogs on a Windows desktop before marking a release stable.
 
 ## Optional module rebuild
 

@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.13/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.14/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -25,7 +25,7 @@ Below the text, select either side of the switch or use the arrow keys while it 
 - **Whole Chapter** is the default. A chapter opens at its first unread verse. An exact reference takes you straight to the verse you chose.
 - **One section** shows a shorter passage around your selected verse. For example, Mark 1:9 opens verses 9–13. Use **Page Up** and **Page Down** to move back and forward. Switch back to **Whole Chapter** to see the surrounding text. Selah remembers your choice.
 
-![One section of Mark 1 with reading controls below the text](bible-reader.png)
+![Psalm 23 with Whole Chapter selected and the word “shepherd” marked in gold](bible-reader.png)
 
 ## Keep track of what you read
 
@@ -156,5 +156,7 @@ Open **Study → Backup → Save study file** before moving to another device or
 The Windows edition writes the offline reader to `%LOCALAPPDATA%\Selah\reader` and keeps its WebView2 profile in `%LOCALAPPDATA%\Selah\profile`. The browser edition has separate storage. Reading needs no login or network. Opening reference links or updating WebView2 can contact external services.
 
 ## About the texts
+
+In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people.
 
 The bundled KJV uses some modern spellings. Compare your preferred print edition when exact wording matters. The [source notes](../SOURCES.txt) give the origins and terms for each edition, including details about distributing the KJV in the United Kingdom.

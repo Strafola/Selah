@@ -1,67 +1,72 @@
 # Selah
 
-> **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).**
->
-> Thank you, Cody, for the book, chapter and verse layout, keyboard navigation, reference shortcuts and side-by-side comparison that shaped Selah’s reader. Your design also guided how bookmarks and highlights follow a verse across translations. All bible-tui code used or adapted in Selah is credited to Cody under the MIT license.
->
-> **bible-tui © 2026 Cody Sechelski** · [Full MIT license](app/bible-tui-LICENSE.txt) · [Original project](https://github.com/codysechelski/bible-tui) · [Contributing to bible-tui](https://github.com/codysechelski/bible-tui/blob/main/CONTRIBUTING.md)
+Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Windows and remembers the exact word where you stopped.
 
-An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
+> **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).** All code used or adapted from bible-tui is credited to Cody Sechelski © 2026 under the [MIT license](app/bible-tui-LICENSE.txt). [Full credits](#credits-and-licenses)
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.13/Selah.exe)
+## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.14/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 13** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.13) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.13/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 14** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.14) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.14/Selah.exe.sha256)
 
-Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
+Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
 
-This preview is unsigned, so Windows may show a warning. Selah needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). If it’s missing, install the Evergreen Runtime and reopen Selah.
+[Reading guide](docs/reading.md) · [Keyboard shortcuts](docs/reading.md#reading-and-comparing) · [Use Selah in a browser](docs/reading.md#open-the-browser-edition)
 
-[Use Selah in a browser](docs/reading.md#open-the-browser-edition) · [Reading guide](docs/reading.md) · [Build from source](docs/build.md)
+![Psalm 23 in Bible reader with “shepherd” marked in gold and Resume at the bottom.](docs/bible-reader.png)
 
-## Start with What Jesus promises
+## Where to start
 
-Selah opens **What Jesus promises** on your first visit. Choose a question or read from the beginning. Select a Bible reference to read the passage, then choose **← What Jesus promises** to return to your place. Point to a **(?)** to read a note.
+| Open this tab | What you can do |
+| --- | --- |
+| **What Jesus promises** | Start with a question. Click a Bible reference to read the passage, then choose **← What Jesus promises** to return. |
+| **Bible reader** | Press **Alt+G**, type `Psalm 23` and press **Enter**. Read the **Whole Chapter** or choose **One section** for a shorter passage. |
+| **Bookshelf** | Choose **In progress** and select a book to open its first unread verse. |
 
-![What Jesus promises with a list of questions and links to John 3:16 and John 17:3](docs/what-jesus-promises.png)
+<details>
+<summary>See the opening page, What Jesus promises</summary>
 
-## Bible reader and Bookshelf
+![The opening question and John 3:16, with a list of questions on the left.](docs/what-jesus-promises.png)
 
-**Bible reader** opens a whole chapter by default. Choose **One section** for a shorter passage. Press **Alt+S** to search Scripture or **Alt+G** to go to a reference. Turn on **Help → Keyboard mode** to see the [shortcut buttons](docs/reading.md#reading-and-comparing) below the text.
+Choose [Learn to pray](docs/guide.md#learn-to-pray) to begin with the Lord’s Prayer in Matthew 6, or [God’s promises](docs/guide.md#where-god-promises-to-be-with-us) to find passages by topic.
 
-![Bible reader showing Mark 1 verses 9–13 with One section selected and 8 of 45 verses read](docs/bible-reader.png)
+</details>
 
-**[Bookshelf](docs/reading.md#bookshelf)** is the tab to the right of **Bible reader**. Look up a book by name or choose **In progress** to find one you’ve started. Select a book to open its first unread verse. Press **b** to switch between the reader and the page you came from.
+<details>
+<summary>See how Bookshelf tracks your reading</summary>
 
-## Listen or set a reminder
+![Books grouped by Testament, with progress bars and chapter counts.](docs/bible-shelf.png)
 
-In **Bible reader**, select a verse and choose **Listen** or press **p**. The slider beside **Listen** changes the reading volume and remembers your setting. The Windows app loads the voice when Selah opens and prepares the selected verse in the background.
+Here, **3 / 16** beside Mark means you’ve finished three chapters. Select Mark to continue at chapter 4, verse 1.
 
-Selah includes Heart, a female voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). It reads on your computer with no account, voice download or internet connection. The browser edition uses a local English voice if one is installed.
+</details>
 
-Open **Reminders** to choose a reading interval. Select **Preview** to hear the gentle two-note chime. You can turn sound and desktop alerts on or off separately.
+## Save your place
 
-## Keep your place
+- **Pause mid-verse.** Click a word to mark it in gold. Choose **Resume** or reopen Selah to return to that word in the same translation.
+- **Finish a passage.** Choose **Mark as read** to update Bookshelf. Read chapters in any order. Use **Undo** if you marked one by mistake.
+- **Keep a passage for later.** Choose **+ Save**. Open **Saved** to find your passages, bookmarks, highlights and notes.
 
-- **Click a word** to mark it in gold. Selah opens to that exact word in the same translation next time. Choose **Resume** to jump back while you read.
-- **Mark as read** records the verses you finished in Bible reader. Read chapters in any order. **Undo** keeps your earlier progress.
-- **Saved** brings passages, bookmarks, highlights and notes together. Use **+ Save** to keep a passage.
+## Useful controls
 
-## Draw closer to God
+| Action | How |
+| --- | --- |
+| Change translations | Select **AKJV** (American King James Version) at the top right. Choose **Compare** to see two versions side by side. |
+| Listen offline | Select a verse, then choose **Listen**. Adjust the volume with the slider. |
+| Set a reading reminder | Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open. |
+| Show keyboard shortcuts | Turn on **Help → Keyboard mode**. |
 
-Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://www.biblegateway.com/passage/?search=John+6%3A35-40&version=KJV)). On **What Jesus promises**, open **[God’s promises](docs/guide.md#where-god-promises-to-be-with-us)** to read His words in context, including Revelation 3:20 and Jeremiah 29:12–14. **[Learn to pray](docs/guide.md#learn-to-pray)** begins with the Lord’s Prayer in Matthew 6.
+![Shortcut buttons for Go to, Search, Previous, Next, Bookmark, Highlight, Note and Menu.](docs/keyboard-shortcuts.png)
 
-In the [1611 preface](https://sites.pitt.edu/~hunter3/KJVbible/Preface.html), [Miles Smith](https://academic.oup.com/book/44145/chapter-abstract/372323260) explained that the King James translators wanted Scripture to keep its own voice and be understood by ordinary people.
+## Help
 
-Choose from 12 offline translations, including the American Standard Version (ASV) and English Revised Version (ERV). The American King James Version (AKJV) is the default. Selah remembers your choice when you upgrade.
+**Moving to another computer?** Your notes and progress stay on this device. Open **Bible reader → Study → Backup → Save study file**. On the new computer, choose **Merge a study file**. [What’s included in a backup](docs/reading.md#notes-and-privacy)
 
-If a verse is hard to follow, hold its number to see it in modern English. In **Bible reader**, you can also hold **e** for the selected verse, or use **Compare** to read two translations side by side. The study notes and prayers are separate from Scripture.
+**Missing WebView2?** Install Microsoft’s [Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and reopen Selah.
 
-## Your notes and privacy
+## Credits and licenses
 
-Your progress and notes stay on your device. To save a copy of your reading progress, passages, notes, bookmarks and highlights, open **Bible reader → Study → Backup**. [See what a backup includes](docs/reading.md#notes-and-privacy).
+Thank you to [Cody Sechelski](https://github.com/codysechelski) for [bible-tui](https://github.com/codysechelski/bible-tui). Its book, chapter and verse layout, keyboard navigation, passage shortcuts, side-by-side reading and handling of bookmarks and highlights across translations shaped Selah’s reader. [Contribute to bible-tui](https://github.com/codysechelski/bible-tui/blob/main/CONTRIBUTING.md)
 
-## Open source
+Selah’s original code and guides use the [MIT license](LICENSE). The [Bible texts and commentaries](SOURCES.txt), [Kokoro Heart voice](app/voice-licenses.txt) and [font](app/OFL.txt) have their own terms.
 
-[MIT license](LICENSE) · [Bible and commentary sources](SOURCES.txt) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt) · [Voice licenses](app/voice-licenses.txt) · [Font license](app/OFL.txt)
-
-Selah’s original code and guides are open source. The included translations, commentaries and other components have their own terms. Review [the source notes](SOURCES.txt) before redistributing them.
+[Build from source](docs/build.md) · [How the books are grouped](docs/reading.md#how-the-books-are-grouped) · [Third-party notices](app/NOTICES.txt)
