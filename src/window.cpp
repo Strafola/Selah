@@ -191,10 +191,8 @@ void Window::applyTheme() {
 bool Window::nativeEvent(const QByteArray &type, void *message, qintptr *result) {
   return (bar && bar->native(message, result)) || QMainWindow::nativeEvent(type, message, result);
 }
-// Search, Saved and the other windows keep a normal title bar in Selah's colors.
 bool Window::eventFilter(QObject *o, QEvent *e) {
-  // One press, one action. If a shortcut just used this key, holding it down does
-  // nothing more, even when the shortcut moved you into a note or a search box.
+  // Suppress key repeats even when a shortcut moves focus into an editor.
   if (e->type() == QEvent::ShortcutOverride || e->type() == QEvent::KeyPress) {
     auto *k = static_cast<QKeyEvent *>(e);
     if (!k->isAutoRepeat()) {
@@ -232,13 +230,13 @@ void Window::updateStatus() {
   resume->setEnabled(w.ok());
   resume->setToolTip(w.ok() ? "Go back to “" + w.word + "” in " + bible.label(w.ref) + " · " + w.edition + " (Shift+K).\nSelah opens to this word next time, in the same translation.\nPress K on it to clear it." : QString());
   if (reader->where().ok()) place->setText(bible.label(reader->where()) + " · " + bible.editions[reader->edition()].id + "  ");
-  // When space is short, shorten Resume, then drop the place (the title shows it too).
+  // Keep Resume visible before allocating space to the current reference.
   const QString full = w.ok() ? "Resume " + bible.label(w.ref) + " · " + w.edition : "Point at a word and press K to save your place";
   const int room = width() - smaller->parentWidget()->sizeHint().width() - 30 - QFontMetrics(statusBar()->font()).horizontalAdvance(statusBar()->currentMessage());
   const int here = reading ? place->sizeHint().width() : 0;
   resume->setText(full);
   resume->setAccessibleName(full);
-  // The Hold E hint comes before the K hint, but never pushes out a place you saved.
+  // A saved place takes priority over both keyboard hints.
   const int hint = reading && reader->offersModern() && statusBar()->currentMessage().isEmpty() ? modernHint->sizeHint().width() + 8 : 0;
   bool fits = resume->sizeHint().width() + here <= room;
   if (!fits && w.ok()) { resume->setText("Resume"); fits = resume->sizeHint().width() <= room; }
@@ -411,8 +409,7 @@ void Window::importBackup() {
   if (f.size() > 256000000 || !f.open(QIODevice::ReadOnly) || !study.importBackup(f.readAll(), &error)) QMessageBox::warning(this, "Selah", error);
   else statusBar()->showMessage("Your notes, highlights and progress are here", 6000);
 }
-// Remember the ordinary size by itself. Qt's figure for it is a few pixels off
-// while a window with its own title bar is maximized, and that adds up.
+// Preserve the last unmaximized size to avoid rounding drift with the custom title bar.
 void Window::rememberSize() {
   if (isVisible() && !(windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen | Qt::WindowMinimized))) normalSize = saveGeometry();
 }

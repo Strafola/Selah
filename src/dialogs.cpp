@@ -137,7 +137,7 @@ SavedWindow::SavedWindow(Bible &b, Study &s, QWidget *parent) : QDialog(parent),
   connect(openBtn, &QPushButton::clicked, this, [this] { if (auto *i = list->selected()) emit chosen(i->ref); });
   connect(removeBtn, &QPushButton::clicked, this, &SavedWindow::removeSelected);
   connect(undoBtn, &QPushButton::clicked, this, [this] { if (auto f = std::exchange(undo, nullptr)) { f(); refresh(); } });
-  // Holding Delete removes one item, not the whole list.
+  // Ignore key repeats when deleting saved items.
   (new QShortcut(QKeySequence::Delete, list, this, &SavedWindow::removeSelected, Qt::WidgetShortcut))->setAutoRepeat(false);
 }
 void SavedWindow::open(int tab, int e) {
@@ -182,7 +182,7 @@ void SavedWindow::removeSelected() {
   else if (kind == "highlight") m.highlight.clear();
   else m.note.clear();
   undo = [this, r, old, kind] {
-    // Bring it back beside anything you have made since, not over it.
+    // Preserve edits made after deletion when undoing it.
     Mark now = study.mark(r);
     if (kind == "bookmark") now.bookmark = true;
     else if (kind == "highlight") { if (now.highlight.isEmpty()) now.highlight = old.highlight; }

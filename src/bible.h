@@ -1,6 +1,5 @@
 #pragma once
-// Scripture, commentary and the rules for finding a passage. Reads data/selah.db
-// and never writes to it. Only the most recently opened books stay in memory.
+// Read-only access to selah.db. Books are decompressed on demand.
 #include <QHash>
 #include <QJsonArray>
 #include <QList>

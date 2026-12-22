@@ -9,7 +9,7 @@
 namespace {
 enum Role { Number = Qt::UserRole, Heading, Count, Done, Started };
 
-// The row you're on is solid in the list you're using, and quiet in the others.
+// Only the focused list uses the active selection color.
 bool lit(const QStyleOptionViewItem &o) { return o.state & QStyle::State_Selected && o.widget && o.widget->hasFocus(); }
 QColor rowText(const QStyleOptionViewItem &o, const QColor &normal) { return lit(o) ? Theme::now().onSelection : normal; }
 void rowBackground(QPainter *p, const QStyleOptionViewItem &o) {
@@ -184,7 +184,7 @@ class PassageDelegate : public QStyledItemDelegate {
 public:
   using QStyledItemDelegate::QStyledItemDelegate;
   QSize sizeHint(const QStyleOptionViewItem &, const QModelIndex &) const override {
-    // Fixed height keeps thousands of results instant to scroll.
+    // Uniform row heights avoid measuring every search result.
     return {100, QFontMetrics(Theme::ui()).height() * 3 + 16};
   }
   void paint(QPainter *p, const QStyleOptionViewItem &o, const QModelIndex &i) const override {

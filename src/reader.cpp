@@ -233,7 +233,7 @@ Reader::Reader(Bible &bi, Study &st, QWidget *parent) : QWidget(parent), bible(b
   connect(view, &VerseView::penClicked, this, [this] { toggleHighlight(); });
   connect(view, &VerseView::menuRequested, this, &Reader::verseMenu);
   connect(authorBox, &QComboBox::activated, this, [this] { study.setSetting("author", authorBox->currentData().toString()); updateStudy(); });
-  // Undo brings the old place back only if you haven’t chosen or cleared one since.
+  // A later marker change invalidates the one held for Undo.
   connect(&study, &Study::goldChanged, this, [this] { undoGold = {}; });
   connect(note, &QPlainTextEdit::textChanged, this, &Reader::saveNote);
   connect(&study, &Study::marksChanged, this, [this] {
@@ -361,7 +361,7 @@ void Reader::resumeGold() {
 void Reader::updateStrip() {
   if (!b) return;
   const bool section = study.setting("unit") == "section";
-  // A linked passage is neither, so clear both.
+  // A citation can span part of a section or several sections.
   for (auto *x : {wholeBtn, sectionBtn}) { x->setAutoExclusive(false); x->setChecked(!cited && section == (x == sectionBtn)); x->setAutoExclusive(true); }
   const int total = bible.length(b, c);
   const auto read = study.read(b, c);
@@ -387,8 +387,7 @@ void Reader::updateStrip() {
   if (need > view->width()) { wholeBtn->setText("Chapter"); sectionBtn->setText("Section"); }
 }
 void Reader::markRead() {
-  // Ctrl+R can still be pressed when the button has switched to Next.
-  // Keep the previous Undo and any newly saved place intact.
+  // Ignore repeated Ctrl+R after marking a passage to preserve Undo.
   if (readBtn->isHidden()) return;
   undo = {b, c, study.markRead({b, c, shown.first, qMin(shown.last, bible.length(b, c))})};
   const GoldWord w = study.gold();
@@ -398,7 +397,7 @@ void Reader::markRead() {
     undoGold = w;
   }
   updateStrip();
-  // Next appears where Mark as read was. Wait a moment so a double-click can't press both.
+  // Guard against a double-click advancing to the next passage.
   nextBtn->setEnabled(false);
   QTimer::singleShot(600, this, [this] { updateStrip(); });
   view->setFocus();
@@ -437,12 +436,12 @@ void Reader::saveNote() {
   study.setMark(noteRef, m);
 }
 void Reader::toggleStudy(bool on) {
-  // In a narrow window this opens it for now, without changing your usual layout.
+  // Opening a note in a narrow window should preserve the saved pane layout.
   if (narrow) narrowStudy = on;
   else study.setSetting("study", on ? "1" : "0");
   placeStudy();
 }
-// Wide: beside the text. Narrow: under it, so the note box is never out of reach.
+// Dock the study pane below the text when the window is narrow.
 void Reader::placeStudy() {
   const bool on = narrow ? narrowStudy : study.setting("study", "1") == "1";
   const bool hadFocus = note->hasFocus();
@@ -487,7 +486,7 @@ void Reader::editNote() {
   note->moveCursor(QTextCursor::End);
 }
 
-// Your place: one gold word that Selah opens to next time.
+// Pressing K on the current marker clears it.
 void Reader::togglePlace() {
   const GoldWord w = view->wordHere(), old = study.gold();
   if (!w.ok()) return;

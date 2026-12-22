@@ -55,15 +55,14 @@ bool Study::run(const char *sql, const QVariantList &values) {
   return ok;
 }
 
-// Everything inside happens, or none of it does. A crash or a full disk in the
-// middle leaves the file exactly as it was.
+// Roll back the transaction if a write or the commit fails.
 bool Study::write(const std::function<bool()> &steps) {
   if (!run("begin immediate")) return false;
   if (steps() && run("commit")) return true;
   sqlite3_exec(db, "rollback", nullptr, nullptr, nullptr);
   return false;
 }
-// When a save fails, what you made stays on screen and Selah keeps trying.
+// Keep unsaved changes in memory until the retry succeeds.
 void Study::settle(bool ok) {
   // A successful incremental write must also flush any earlier failed writes.
   setSaved(ok && (saved || saveAll()));
@@ -98,7 +97,7 @@ bool Study::writePassages() {
 }
 
 namespace {
-// Runs a query to its end. Anything but SQLITE_OK means some of it was not read.
+// Propagate errors from both statement preparation and iteration.
 int each(sqlite3 *db, const char *sql, const std::function<void(sqlite3_stmt *)> &row) {
   sqlite3_stmt *s = nullptr;
   int code = sqlite3_prepare_v2(db, sql, -1, &s, nullptr);
@@ -109,8 +108,7 @@ int each(sqlite3 *db, const char *sql, const std::function<void(sqlite3_stmt *)>
 }
 }
 
-// Reads everything and checks it. Nothing is written over until all of it has been
-// read, because saving again from an incomplete picture would lose the rest.
+// A partial read must never become the source for saveAll().
 int Study::load(const QString &path) {
   settings.clear(); marks.clear(); chapters.clear(); passages.clear(); damaged.clear();
   int code = sqlite3_open(path.toUtf8().constData(), &db);
@@ -163,7 +161,7 @@ bool Study::open(const QString &path, QString *error) {
   };
   int code = load(path) & 0xff;
   if (code == SQLITE_CORRUPT || code == SQLITE_NOTADB) {
-    // The file itself is broken. Put it aside whole, then go on with whatever could be read.
+    // Preserve the damaged database before recovering its readable rows.
     const auto s = settings; const auto m = marks; const auto c = chapters; const auto p = passages;
     sqlite3_close(db);
     db = nullptr;
@@ -189,7 +187,7 @@ bool Study::open(const QString &path, QString *error) {
   } else if (code != SQLITE_OK) {
     return fail("Another program may be using the file with your notes, or Selah can’t read it right now. Nothing was changed.");
   } else if (!damaged.isEmpty()) {
-    // Single entries make no sense. Move the originals to their own table, in one step.
+    // Move invalid rows to the damaged table in a single transaction.
     QStringList names;
     for (const auto &d : damaged) if (!names.contains(d.name)) names << d.name;
     const bool ok = write([this] {
@@ -308,7 +306,7 @@ void Study::visit(const Ref &r) {
   setSetting("history", json(a));
 }
 
-// The same file the current Selah saves and opens (format 5).
+// Backup format 5 is shared with Selah v1.0.
 QByteArray Study::exportBackup() const {
   QJsonObject m, read;
   for (auto it = marks.begin(); it != marks.end(); ++it) {
@@ -325,7 +323,7 @@ QByteArray Study::exportBackup() const {
   return QJsonDocument(QJsonObject{{"selah", 5}, {"marks", m}, {"progress", QJsonObject{{"chapters", read}}}, {"passages", p}}).toJson();
 }
 
-// Check the whole file before changing anything. What is already here wins.
+// Validate the entire backup before merging. Local notes and colors take precedence.
 bool Study::importBackup(const QByteArray &data, QString *error) {
   *error = "Choose a valid Selah study backup.";
   const auto root = QJsonDocument::fromJson(data).object();
@@ -374,7 +372,7 @@ bool Study::importBackup(const QByteArray &data, QString *error) {
       if (!newPassages.contains(r)) newPassages << r;
     }
   }
-  // Build the result beside what you have. Swap it in only once it is safely on disk.
+  // Restore the original in-memory state if saveAll() fails.
   const auto oldMarks = marks;
   const auto oldChapters = chapters;
   const auto oldPassages = passages;

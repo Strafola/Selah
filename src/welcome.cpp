@@ -17,8 +17,6 @@
 using Phantom::lerpQColor;
 
 namespace {
-// Calm colors: a raised, slightly tinted panel. Nothing bright, and no strong color
-// behind the words. The dimmed window around it is what makes it stand out.
 struct Look { QColor back, band, edge, text, soft, head, key, keyEdge, button; };
 Look look() {
   const Theme &t = Theme::now();
@@ -46,7 +44,6 @@ Look look() {
   }
   return l;
 }
-// A small drawing of a key.
 class Keycap : public QWidget {
 public:
   explicit Keycap(const QString &t) : text(t) {
@@ -71,7 +68,7 @@ protected:
     static const QStringList arrows{"Right", "Down", "Left", "Up"};
     const int way = arrows.indexOf(text);
     if (way < 0) { p.drawText(QRect(0, 0, width(), height() - 2), Qt::AlignCenter, text); return; }
-    // Draw arrows, because not every font has them.
+    // Some fonts lack arrow glyphs.
     p.translate(width() / 2.0, (height() - 2) / 2.0);
     p.rotate(way * 90);
     const qreal a = fontMetrics().height() * .3;
@@ -88,7 +85,6 @@ public:
 protected:
   void paintEvent(QPaintEvent *) override { QPainter(this).fillRect(rect(), QColor(0, 0, 0, Theme::now().dark ? 135 : 95)); }
 };
-// The colored strip at the top. Drag it to move the window.
 class Band : public QWidget {
 protected:
   void paintEvent(QPaintEvent *) override { QPainter(this).fillRect(rect(), look().band); }
@@ -117,7 +113,6 @@ protected:
     p.drawLine(c - QPointF(5, -5), c + QPointF(5, -5));
   }
 };
-// One thing worth knowing: a short name, then a sentence or two.
 QLayout *tip(const QString &name, const QString &words) {
   auto *v = new QVBoxLayout;
   v->setSpacing(3);
@@ -171,7 +166,7 @@ Welcome::Welcome(Study &study, QWidget *parent) : QDialog(parent, Qt::Dialog | Q
   outer->setContentsMargins(1, 1, 1, 1);       // room for the outline
   outer->setSpacing(0);
 
-  // The top and bottom always stay in view. Only the middle scrolls, and only on a small screen.
+  // Keep the title and buttons outside the scrolling area.
   band = new Band;
   auto *top = new QHBoxLayout(band);
   top->setContentsMargins(26, 14, 12, 14);
@@ -254,7 +249,7 @@ Welcome::Welcome(Study &study, QWidget *parent) : QDialog(parent, Qt::Dialog | Q
   bottom->setContentsMargins(26, 12, 26, 16);
   auto *never = new QCheckBox("Don’t show this again");
   never->setChecked(!wanted(study));
-  // Save as soon as it changes, so it counts however this window is closed.
+  // Persist the preference even when the dialog closes with Escape.
   connect(never, &QCheckBox::toggled, this, [&study](bool on) { study.setSetting("welcome", on ? "0" : "1"); });
   more = new QLabel("Find this again under Help.");
   more->setObjectName("dim");
@@ -281,7 +276,7 @@ Welcome::Welcome(Study &study, QWidget *parent) : QDialog(parent, Qt::Dialog | Q
   never->setPalette(p);
   fit();
 }
-// As large as its words need, but never larger than the screen. One column if two don't fit.
+// Use one column if two would exceed the available screen width.
 void Welcome::fit() {
   QScreen *on = isVisible() ? screen() : parentWidget()->screen();
   const QRect area = on->availableGeometry().adjusted(12, 12, -12, -12);

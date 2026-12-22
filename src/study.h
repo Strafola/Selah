@@ -1,6 +1,5 @@
 #pragma once
-// Everything the reader makes: notes, highlights, bookmarks, saved passages,
-// verses read, the gold word and settings. Each change is written straight away.
+// Local study data and settings. Each edit is saved in a transaction.
 #include "bible.h"
 #include <QMap>
 #include <QObject>
@@ -30,8 +29,8 @@ public:
   explicit Study(const Bible &bible, QObject *parent = nullptr) : QObject(parent), bible(bible) {}
   ~Study() override;
   bool open(const QString &path, QString *error);
-  QString notice;                                   // something to tell the reader once, after opening
-  // False while something you made exists only in memory because the disk refused it.
+  QString notice;                                   // recovery message shown once on startup
+  // False while the profile has pending writes.
   bool allSaved() const { return saved; }
   void retryNow() { if (!saved) setSaved(saveAll()); }
 

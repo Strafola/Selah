@@ -18,7 +18,6 @@
 #include <QVBoxLayout>
 
 namespace {
-// List rows with a little room at the left.
 class Inset : public QStyledItemDelegate {
 public:
   using QStyledItemDelegate::QStyledItemDelegate;
@@ -64,7 +63,7 @@ void Page::resizeEvent(QResizeEvent *e) {
   fitTitle = false;
   resizeEvent(e);
 }
-// Up and Down scroll. Left and Right are for whoever uses the page.
+// Forward horizontal arrows to the parent view for navigation.
 void Page::keyPressEvent(QKeyEvent *e) {
   auto *bar = verticalScrollBar();
   if (e->modifiers() & ~Qt::KeypadModifier) return QTextBrowser::keyPressEvent(e);
@@ -168,7 +167,7 @@ Paper::Paper(const Bible &b, Study &s, QWidget *parent) : QWidget(parent), bible
 
 void Paper::focusText() { page->setFocus(); }
 
-// Turn "John 3:16" into a link that opens just those verses.
+// Link the exact passage cited in the paper.
 QString Paper::references(const QString &text, const QString &url) {
   static const QRegularExpression re = [this] {
     QStringList names;

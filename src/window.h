@@ -45,7 +45,7 @@ private:
   bool exportBackup();
   Bible &bible;
   Study &study;
-  TitleBar *bar = nullptr;           // null when you prefer the standard one
+  TitleBar *bar = nullptr;           // null with the system title bar
   QTabBar *tabs;
   QStackedWidget *pages;
   QLineEdit *box;

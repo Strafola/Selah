@@ -24,7 +24,7 @@ QColor shift(const QColor &c, qreal lightness) {
 }
 struct Base { const char *id; bool dark; const char *window, *base, *text, *accent, *selection, *heading, *subheading, *link, *gold; };
 const Base bases[] = {
-  // Slate blue with amber, its opposite: a lamp in a dark room.
+  // Slate blue with amber
   {"lamplight", true, "#202a33", "#172028", "#e7e4db", "#7fbbe6", "#2d6288", "#f3bd78", "#e79f7f", "#8fc6f0", "#f5c66b"},
   // Olive green with clay red
   {"olive", true, "#232c26", "#19201b", "#e8e6da", "#92cb9c", "#386b48", "#eea68f", "#e2bd85", "#9ccfe0", "#f0c86f"},

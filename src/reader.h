@@ -80,7 +80,7 @@ private:
   Range shown;
   bool cited = false;
   struct { int b = 0, c = 0; QList<int> verses; } undo;
-  GoldWord undoGold;                       // only until you choose another place
+  GoldWord undoGold;                       // cleared when the marker changes
   int editionAt(int column) const { return column && other >= 0 ? other : main; }
   Ref noteRef;
   bool savingNote = false;

@@ -1,6 +1,5 @@
 #pragma once
-// The page of Scripture. One widget draws every verse itself, and only the
-// verses you can see are painted.
+// One scroll area paints the visible verses in one or two translations.
 #include "study.h"
 #include <QAbstractScrollArea>
 #include <QTextLayout>
@@ -21,7 +20,7 @@ public:
   void setCurrent(int verse, bool center = false, bool scroll = true);
   // The verse a shortcut should act on: under the mouse if it moved last.
   int target() const;
-  int targetColumn() const;                // the translation you pointed at, or last clicked
+  int targetColumn() const;                // hovered or last clicked translation
   // The word a shortcut should mark: under the mouse, or the first word of the verse.
   GoldWord wordHere() const;
   QString selectedText() const;
@@ -63,7 +62,7 @@ private:
     bool operator<(const Spot &o) const { return row != o.row ? row < o.row : at < o.at; }
   };
   void relayout();
-  void trackPointer();                  // find what is under the mouse after anything moves
+  void trackPointer();                  // refresh the target after scrolling
   QPointF layoutPos(const Row &r, int col) const;
   int rowAt(qreal y) const;
   Spot spotAt(const QPoint &pos, bool nearest) const;

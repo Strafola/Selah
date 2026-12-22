@@ -81,7 +81,7 @@ void VerseView::relayout() {
   const qreal full = width - gutter - em * 1.5;
   const qreal wanted = hasOther() ? full : qMin(full, fm.averageCharWidth() * 78);
   margin = qMax(em * .35, (width - gutter - em * .8 - wanted) / 2);
-  // Two columns need room for real words. Without it, put one translation under the other.
+  // Stack translations when the columns would be too narrow.
   stacked = hasOther() && (full - gap) / 2 < fm.averageCharWidth() * 20;
   colWidth = qMax<qreal>(em * 3, hasOther() && !stacked ? (wanted - gap) / 2 : wanted);
   const qreal lead = em * 1.26, pad = em * .26;
@@ -269,8 +269,7 @@ void VerseView::resizeEvent(QResizeEvent *e) {
   if (i >= 0 && verticalScrollBar()->value() > 0) verticalScrollBar()->setValue(int(rows[i].y + offset * rows[i].height));
 }
 void VerseView::scrollContentsBy(int, int) { trackPointer(); viewport()->update(); }
-// The page can move while the mouse stays still. Look again, so a shortcut
-// always acts on the verse that is under the mouse now.
+// Recompute the shortcut target when text scrolls under a stationary pointer.
 void VerseView::trackPointer() {
   if (!pointer) return;
   const Spot s = viewport()->rect().contains(mouse) ? spotAt(mouse, false) : Spot{};
@@ -402,7 +401,6 @@ void VerseView::mouseReleaseEvent(QMouseEvent *e) {
   curCol = s.col;
   setCurrent(r.n, false, false);   // don't move the page under the mouse
 }
-// Double-click selects a word to copy.
 void VerseView::mouseDoubleClickEvent(QMouseEvent *e) {
   doubled = true;
   const Spot s = spotAt(e->pos(), false);

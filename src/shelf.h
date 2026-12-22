@@ -6,7 +6,7 @@ class QLabel;
 class QLineEdit;
 class QTreeWidget;
 
-// Bookshelf: every book with how many chapters you've read.
+// Chapter completion by book, grouped by testament.
 class Shelf : public QWidget {
   Q_OBJECT
 public:
