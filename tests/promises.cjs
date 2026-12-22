@@ -37,6 +37,23 @@ module.exports = async source => {
     assert.equal(colors[1]>colors[0],light)
     assert.ok((Math.max(...colors)+.05)/(Math.min(...colors)+.05)>=4.5)
     assert.ok(await page.locator('#paperScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    assert.ok(await page.locator('#paperIndex').evaluate(index=>{
+      const theme=index.querySelector('#paperTheme').getBoundingClientRect()
+      const jump=index.querySelector('#paperJump').getBoundingClientRect()
+      if(index.scrollWidth>index.clientWidth+1)return false
+      if(jump.width)return jump.top===theme.top && jump.bottom===theme.bottom && jump.right<theme.left
+      const textBox=el=>{
+        const range=document.createRange()
+        range.selectNodeContents(el.firstChild)
+        return range.getBoundingClientRect()
+      }
+      const label=textBox(index.querySelector('label'))
+      const link=index.querySelector('#paperLinks button')
+      const row=link.getBoundingClientRect()
+      return Math.abs(label.left-textBox(link).left)<1 &&
+        Math.abs((label.left-row.left)-(row.right-theme.right))<1 &&
+        Math.abs(label.top+label.height/2-theme.top-theme.height/2)<=1
+    }),'Appearance aligns with the questions and its dropdown')
   }
   async function read(name){
     await paper.waitFor({state:'hidden'})

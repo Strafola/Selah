@@ -299,10 +299,11 @@ body:not(.on-break) header{padding-block:9px 13px}
 }
 #paperLinks button[aria-current]{font-weight:600}
 #paperLinks button:focus-visible{outline-offset:-2px}
-#paperIndex label{display:flex;align-items:center;justify-content:space-between;gap:6px;
-  margin-top:20px;padding:18px 3px 0 12px;border-top:1px solid var(--rule);font-size:14px}
+#paperIndex label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-top:20px;padding:18px 14px 0;border-top:1px solid var(--rule);font:14px var(--sans)}
 #paperIndex select{font:14px var(--sans);border:1px solid var(--rule);background:var(--paper);color:var(--print);
-  padding:6px 8px;border-radius:4px;min-width:0;cursor:pointer}
+  height:36px;padding:0 8px;border-radius:4px;min-width:0;cursor:pointer}
+#paperTheme{width:clamp(88px,10vw,108px)}
 #paperJump{display:none}
 #promisesPaper{max-width:80ch}
 #modeBar{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
