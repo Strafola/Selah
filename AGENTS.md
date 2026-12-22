@@ -44,4 +44,4 @@ Exclude these paths from every search.
 ## Before you say you are done
 - Run: npm test, npm run standalone, node tests/browser.cjs
 - Add a test for each bug you fix.
-- Report in under 150 words: what changed, test results, anything unfinished.
+- Keep the final report short: what changed, test results, anything unfinished.
