@@ -1,0 +1,10 @@
+Selah uses these open source parts.
+
+Qt 6.8.3 (Qt6Core, Qt6Gui, Qt6Widgets, qwindows): LGPL 3. Used unmodified. You can swap in your
+own copies of these DLL files. Source: https://download.qt.io/archive/qt/6.8/6.8.3/
+
+PhantomStyle by cancel: LGPL 2.1. Changed in December 2026 to work with Qt 6. The changed source
+comes with Selah's own source code. Original: https://github.com/randrew/phantomstyle
+
+hsluv-c: MIT. bible-tui by Cody Sechelski: MIT. SQLite: public domain.
+GCC runtime (libgcc, libstdc++): GPL 3 with the GCC Runtime Library Exception. winpthreads: MIT and BSD. See the accompanying notices.

@@ -1,4 +1,7 @@
 * text=auto eol=lf
-*.woff binary
+*.db.* binary
+*.sha256 text eol=lf
 *.ico binary
-*.cmd text eol=crlf
+*.png binary
+third_party/** linguist-vendored
+tests/fixtures.json linguist-generated
