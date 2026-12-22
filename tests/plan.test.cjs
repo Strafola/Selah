@@ -71,7 +71,7 @@ test('Every guided range is in bounds in every edition, including omitted verse 
   assert.equal(guide.length, 12)
   assert.equal(new Set(guide.map(scene => scene.title)).size, guide.length)
   const plan = P.restore({mode:'reader', unit:'section', chapters:{}})
-  let start = 1
+  let psalm = 119, start = 1
   for (const {id} of VERSIONS) {
     const bible = id === 'KJV' ? kjv : unpack(id)
     for (const {ref:[b,c,first,last]} of globalThis.SelahPromises) {
@@ -80,10 +80,15 @@ test('Every guided range is in bounds in every edition, including omitted verse 
       assert.ok(verses.every(Boolean), id+' '+BOOKS[b-1]+' '+c+':'+first+'–'+last)
     }
     // Changing edition leaves the next verse and section boundaries intact.
-    assert.equal(P.firstUnread(plan,19,119), '19:119:'+start)
-    const section = P.range(plan,19,119,start)
+    if (start>kjv[18][psalm-1].length) {
+      assert.equal(P.firstUnread(plan,19,psalm),null)
+      psalm++
+      start=1
+    }
+    assert.equal(P.firstUnread(plan,19,psalm), '19:'+psalm+':'+start)
+    const section = P.range(plan,19,psalm,start)
     assert.equal(section[2], start)
-    assert.ok(bible[18][118][section[3]-1], id)
+    assert.ok(bible[18][psalm-1][section[3]-1], id)
     P.mark(plan,[section])
     start = section[3]+1
     for (const {title, context, ranges, question} of guide) {
@@ -409,7 +414,7 @@ test('An old study file adds annotations while preserving local progress and not
   const old = {selah:1,marks:{'41:1:3':{note:'Earlier',highlight:'Green'},'64:1:15':{note:'Legacy'}}}
   const merged = P.mergeBackup(old,marks,plan)
   assert.deepEqual(merged.marks, {
-    '41:1:3':{note:'Keep this',bookmark:true,highlight:'Green'},'64:1:15':{note:'Legacy'}
+    '41:1:3':{note:'Keep this',bookmark:true,highlight:'Coral'},'64:1:15':{note:'Legacy'}
   })
   assert.equal(merged.plan.scene, 3)
   assert.deepEqual(merged.plan.chapters, {'41:1':through(8)})

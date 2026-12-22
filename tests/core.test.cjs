@@ -133,7 +133,7 @@ function unpack(id){
   return JSON.parse(zlib.gunzipSync(Buffer.from(sandbox.SelahChunks[id],'base64')))
 }
 test('Every translation contains all 66 books, with stable verse numbering and clean text',()=>{
-  assert.deepEqual(VERSIONS.map(v=>v.id),['KJV','ASV','BSB','YLT','DARBY','BBE','RV','NHEB','GENEVA','COV'])
+  assert.deepEqual(VERSIONS.map(v=>v.id),['AKJV','ASV','ERV','KJV','BSB','YLT','DARBY','BBE','RV','NHEB','GENEVA','COV'])
   let total=0
   for(const {id} of VERSIONS){
     const bible=unpack(id)
@@ -151,7 +151,7 @@ test('Every translation contains all 66 books, with stable verse numbering and c
     if(id==='KJV')assert.equal(count,31102)
     total+=count
   }
-  assert.equal(total,310912)
+  assert.equal(total,373100)
 })
 test('Missing verse positions do not shift either translation or lose a study entry',()=>{
   const kjv=unpack('KJV'),asv=unpack('ASV')

@@ -22,7 +22,7 @@ This writes `release/windows/Selah.exe`. The build embeds the standalone reader 
 
 ## Optional module rebuild
 
-This step is needed only to regenerate the packaged data. Use Python 3.11 or newer with SQLite deserialization and run the following from the project root. Downloading contacts the two repositories listed in `SOURCES.txt`. Each converter checks its input against the archive digests used in this release. If an upstream archive changes, inspect that revision before accepting new digests.
+This step is needed only to regenerate the packaged data. Use Python 3.11 or newer with SQLite deserialization and run the following from the project root. Downloading contacts OpenBible.com and the two repositories listed in `SOURCES.txt`. Each converter checks its inputs against the digests used in this release. If a source file changes, inspect that revision before accepting new digests.
 
 ```sh
 python scripts/convert_bibles.py --download
@@ -34,4 +34,4 @@ npm run build
 npm run standalone
 ```
 
-To rebuild offline, place the original Bible archives in `raw/` and commentary archives in `zips/` with their original filenames, then omit both `--download` flags. The converters use the Python standard library. The resulting JSON is indexed by canonical book, chapter and verse numbers. See `SOURCES.txt` for module filenames, rights references, formatting changes and cross-reference attribution.
+To rebuild offline, place `akjv.txt`, `asv.txt`, `erv.txt` and the original Bible archives in `raw/` and commentary archives in `zips/` with their original filenames, then omit both `--download` flags. The converters use the Python standard library. The resulting JSON is indexed by canonical book, chapter and verse numbers. See `SOURCES.txt` for module filenames, rights references, formatting changes and cross-reference attribution.

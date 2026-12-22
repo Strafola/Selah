@@ -2,6 +2,7 @@
 
 Requires Python 3.11+ with sqlite3.deserialize. Place each unmodified archive in
 raw/ under its original source name, or rename it to the catalog ID with .zip.
+For the three OpenBible texts put akjv.txt, asv.txt and erv.txt in raw/.
 Run python3 scripts/convert_bibles.py from the project root. Pass IDs to rebuild only those.
 """
 from pathlib import Path
@@ -15,8 +16,10 @@ import sys
 import zipfile
 
 catalog = {
+    'AKJV': ('American King James Version', 'King James wording with updated spelling and vocabulary.', 'akjv.txt'),
+    'ASV': ('American Standard Version', 'The American revision published in 1901.', 'asv.txt'),
+    'ERV': ('English Revised Version', 'The English revision of the King James Bible published in 1885.', 'erv.txt'),
     'KJV': ('King James Version', 'Traditional English with the familiar phrasing of the 1611 translation.', 'KJV'),
-    'ASV': ('American Standard Version', 'An American revision of the English Revised Version, published in 1901.', 'ASV'),
     'BSB': ('Berean Study Bible', 'Contemporary English for reading aloud and studying Scripture.', 'BSB'),
     'YLT': ('Young’s Literal Translation', 'Robert Young’s close rendering of Hebrew and Greek word order.', 'YLT'),
     'DARBY': ('Darby Bible', 'John Nelson Darby’s translation from the original languages.', 'Darby'),
@@ -29,7 +32,9 @@ catalog = {
 
 digests = {
     'KJV': 'd43fac0c28ab9cbef153a01d76c738667fd2bbcebb0ef72e4a150de52d3bda4d',
-    'ASV': 'eb6d65ad1ac5ea1936365edc0414d925ed63e01650ef9440341b3b4039b7f992',
+    'AKJV': '3678696ed111c20f3347f303ce0cffcd9bcb209cc6ea2394ccff67cbc504018c',
+    'ASV': 'aecff150eb9cadb2b178bc1a9bc67690c5d726401531d8d6a113ba82db7108cc',
+    'ERV': 'ea90f0b6caf99686cab456f297989be2a7f383a011b45f2521fd80c4adc0feac',
     'BSB': '0e353fc87df86de2bb175274ad8df5d485d449213802957e08a73e74e44ec3b1',
     'YLT': '775b004486827a42666c79e54d178af33a0de9c8ede7b69cb657fbb589739a16',
     'DARBY': 'c5a2fc74c4d48656496c4d123551807f89979fd86b14a4192a11e1216cf57eeb',
@@ -40,20 +45,52 @@ digests = {
     'COV': '4b82a614a48f810f5a3abb445d6620d5a3b3bd5f44e57751d832db39a682d1bf',
 }
 
+def verified(id, file, url):
+    if not file.exists() and '--download' in sys.argv:
+        with urllib.request.urlopen(url, timeout=90) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != digests[id]:
+            raise ValueError(f'Unexpected source digest from {url}')
+        file.parent.mkdir(exist_ok=True)
+        file.write_bytes(data)
+    data = file.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digests[id]:
+        raise ValueError(f'Integrity check failed for {file}')
+    return data
+
+
+def openbible(id, base):
+    name, _, source = catalog[id]
+    data = verified(id, Path('raw', source), 'https://openbible.com/textfiles/' + source)
+    lines = iter(data.decode('utf-8-sig').splitlines())
+    if next(lines) != id or next(lines) != name:
+        raise ValueError(f'Unexpected heading in {source}')
+    # These files have a row for each KJV address, including blank verses.
+    books_js = (Path(__file__).resolve().parents[1] / 'app/BOOKS.js').read_text(encoding='utf-8')
+    books = json.loads(books_js.split('=', 1)[1].split(';', 1)[0])
+    result = []
+    for b, chapters in enumerate(base):
+        book = []
+        for c, verses in enumerate(chapters, 1):
+            chapter = []
+            for v in range(1, len(verses) + 1):
+                address, text = next(lines).split('\t')
+                title = 'Psalm' if books[b] == 'Psalms' else books[b]
+                if address != f'{title} {c}:{v}':
+                    raise ValueError(f'Unexpected address in {source}: {address}')
+                chapter.append(text)
+            book.append(chapter)
+        result.append(book)
+    if next(lines, None) is not None:
+        raise ValueError(f'Unexpected extra lines in {source}')
+    return result
+
+
 def read_db(id):
     file = Path('raw', id + '.zip')
     if not file.is_file():
         file = Path('raw', catalog[id][2] + '.bible.zip')
-    if not file.exists() and '--download' in sys.argv:
-        url = 'https://raw.githubusercontent.com/otseng/UniqueBible_Bibles/main/' + file.name
-        with urllib.request.urlopen(url, timeout=90) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != digests[id]:
-            raise ValueError(f'Unexpected archive digest from {url}')
-        file.parent.mkdir(exist_ok=True)
-        file.write_bytes(data)
-    if hashlib.sha256(file.read_bytes()).hexdigest() != digests[id]:
-        raise ValueError(f'Archive integrity check failed for {file}')
+    verified(id, file, 'https://raw.githubusercontent.com/otseng/UniqueBible_Bibles/main/' + file.name)
     with zipfile.ZipFile(file) as archive:
         db = sqlite3.connect(':memory:')
         db.deserialize(archive.read(next(x for x in archive.namelist() if x.endswith('.bible'))))
@@ -74,7 +111,6 @@ bsb_headers = {
 
 # Keep punctuation edits local to confirmed duplicate marks in specific modules.
 punctuation_repairs = {
-    ('ASV', 1, 25, 22): (';.', ';'),
     ('COV', 2, 33, 9): ('..', '.'),
     ('COV', 11, 1, 20): ('.,', ','),
     ('COV', 21, 8, 15): ('.+', '.'),
@@ -98,7 +134,7 @@ def clean(s, id, reference):
         s = s.replace(before, after, 1)
     if id == 'BSB' and reference in bsb_headers:
         s = s.replace(bsb_headers[reference], '')
-    if id in ('KJV', 'ASV'):
+    if id == 'KJV':
         s = s.replace('[', '').replace(']', '')
     if id == 'DARBY':
         s = s.replace('*', '').replace('+', '')
@@ -142,7 +178,10 @@ if __name__ == '__main__':
     Path('final').mkdir(exist_ok=True)
     base = convert('KJV')
     for id in ([arg for arg in sys.argv[1:] if arg != '--download'] or catalog):
-        data = base if id == 'KJV' else convert(id)
+        if catalog[id][2].endswith('.txt'):
+            data = openbible(id, base)
+        else:
+            data = base if id == 'KJV' else convert(id)
         assert len(base) == len(data)
         for base_book, book in zip(base, data):
             assert len(base_book) == len(book)

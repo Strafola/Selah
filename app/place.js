@@ -18,15 +18,29 @@
     return null
   }
   let saved = read(), temporary = false
-  function matches(version,ref,at,word) {
-    return saved && saved.version === version && saved.ref === ref && saved.at === at && saved.word === word
+  function markerOffset(text,version,ref) {
+    if (!saved || saved.version !== version || saved.ref !== ref) return
+    // OpenBible's ASV has spacing and punctuation changes. Resolve the nearest
+    // identical word in this verse without rewriting the user's saved position.
+    let nearest, distance = Infinity
+    for (const {0:word,index} of text.matchAll(tokens)) {
+      if (word !== saved.word) continue
+      if (index === saved.at) return index
+      const gap = Math.abs(index-saved.at)
+      if (version === 'ASV' && gap < distance) {
+        nearest = index
+        distance = gap
+      }
+    }
+    return nearest
   }
   // The text, punctuation and whitespace copy exactly as they appear in the edition.
   function verse(text,version,ref) {
     let last = 0, html = ''
+    const at = markerOffset(text,version,ref)
     for (const {0:word,index} of text.matchAll(tokens)) {
       html += escapeText(text.slice(last,index))
-      const selected = matches(version,ref,index,word) ? ' aria-current="location"' : ''
+      const selected = index === at ? ' aria-current="location"' : ''
       html += '<span data-word="'+index+'"'+selected+'>'+word+'</span>'
       last = index+word.length
     }
@@ -43,9 +57,10 @@
   function paint() {
     for (const el of document.querySelectorAll(flagged)) el.removeAttribute('aria-current')
     if (saved) {
-      const selector = '[data-verse="'+saved.ref+'"][data-edition="'+saved.version+'"] [data-word="'+saved.at+'"]'
+      const selector = '[data-verse="'+saved.ref+'"][data-edition="'+saved.version+'"]'
       for (const el of document.querySelectorAll(selector)) {
-        if (el.textContent === saved.word) el.setAttribute('aria-current','location')
+        const at = markerOffset(el.textContent,saved.version,saved.ref)
+        if (at !== undefined) el.querySelector('[data-word="'+at+'"]')?.setAttribute('aria-current','location')
       }
     }
     controls()
@@ -71,7 +86,7 @@
     if (!target) return
     const {edition:version,verse:ref} = verse.dataset
     const at = Number(target.dataset.word), word = target.textContent
-    save(matches(version,ref,at,word) ? null : {version,ref,at,word})
+    save(target.matches(flagged) ? null : {version,ref,at,word})
   }, true)
   clear.onclick = () => save(null)
   window.addEventListener('storage',event => {

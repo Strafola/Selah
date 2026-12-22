@@ -10,7 +10,8 @@ const read=(path,id)=>JSON.parse(readFileSync(resolve(path,id+'.json'),'utf8'))
 const [texts,study]=process.argv.slice(2)
 if(!texts||!study)throw Error('Specify two converted JSON directories')
 const versions=read(texts,'catalog'),authors=read(study,'catalog')
-if(versions[0]?.id!=='KJV'||!authors.length)throw Error('Check the two catalogs and KJV order')
+if(versions[0]?.id!=='AKJV'||!versions.some(v=>v.id==='KJV')||!authors.length)throw Error('Check both catalogs and the default edition')
+// Keep the historical KJV verse counts as the shared addresses for all editions.
 const counts=read(texts,'KJV').map(book=>book.map(verses=>verses.length))
 const limits=structuredClone(counts)
 limits[63][0]=15 // Keep marks made using the longer numbering of 3 John.

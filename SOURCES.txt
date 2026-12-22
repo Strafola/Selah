@@ -2,14 +2,17 @@ SELAH • KING JAMES BIBLE AND PARALLEL EDITIONS
 
 English Bible texts
 
-All ten texts come from the UniqueBible.app modules available at
+AKJV, ASV and ERV come from the tab-separated files at
+https://openbible.com/textfiles/
+The converter verifies each reference and copies its verse text as supplied.
+The other nine editions come from UniqueBible.app modules at
 https://github.com/otseng/UniqueBible_Bibles
 
-The reading view covers the 66 books from Genesis to Revelation. It uses
-the modules’ Verses tables and omits the additional books in RV1895,
-commentary, note links, and styling. It preserves wording and historical
-spelling, with spacing and duplicated punctuation cleaned up. Empty strings
-mark references omitted or left blank in a source. They keep verse numbers
+The reading view covers the 66 books from Genesis to Revelation. For the
+nine modules it uses the Verses tables and omits the additional books in
+RV1895, commentary, note links, and styling. It preserves wording and
+historical spelling, with spacing and duplicated punctuation cleaned up.
+Empty strings mark references omitted or left blank in a source. They keep verse numbers
 aligned across all 1,189 chapters. No missing verse was filled from another
 translation.
 
@@ -17,6 +20,13 @@ Rights references below concern the underlying translations. The King
 James Version is in the public domain in the United States. Different
 publication rules apply in the United Kingdom. The BSB module uses the
 earlier title Berean Study Bible for the Berean Bible text.
+
+AKJV — American King James Version
+Michael Peter (Stone) Engelbrite
+31,102 verse texts
+https://openbible.com/textfiles/akjv.txt
+SHA-256 3678696ed111c20f3347f303ce0cffcd9bcb209cc6ea2394ccff67cbc504018c
+https://engelbrite.com/inspiredidea.com/home/akj/index.html
 
 KJV — King James Version
 31,102 verse texts
@@ -26,9 +36,14 @@ https://guides.library.yale.edu/newtestament/kjv
 
 ASV — American Standard Version
 31,086 verse texts
-https://github.com/otseng/UniqueBible_Bibles/blob/main/ASV.bible.zip
-Git blob 56d3c51af3c830a2ef698412f5e738ca182645bb
+https://openbible.com/textfiles/asv.txt
+SHA-256 aecff150eb9cadb2b178bc1a9bc67690c5d726401531d8d6a113ba82db7108cc
 https://www.ebible.org/details.php?id=eng-asv
+
+ERV — English Revised Version
+31,086 verse texts
+https://openbible.com/textfiles/erv.txt
+SHA-256 ea90f0b6caf99686cab456f297989be2a7f383a011b45f2521fd80c4adc0feac
 
 BSB — Berean Study Bible
 31,086 verse texts
@@ -141,7 +156,7 @@ JetBrains Mono, Latin subset, SIL Open Font License 1.1
 https://github.com/google/fonts/tree/main/ofl/jetbrainsmono
 License text in app/OFL.txt and the standalone HTML stylesheet.
 
-Scripture breaks and Meet Jesus
+Scripture breaks and Importance of Jesus Christ
 
 Section membership follows Lifeway, Explore the Bible: Younger Kids,
 Summer 2023, session 6, PDF page 33 (the Bible Bookshelf). Cru's
@@ -170,7 +185,7 @@ chapter boundaries, and subdivides the standard passages for quick breaks.
 See app/sections.js for the resulting inclusive verse ends and app/plan.js
 for adjustable pacing. The reading sequence and estimates are Selah's.
 
-Meet Jesus and Learn to pray are original devotional materials. References
+Importance of Jesus Christ and Learn to pray are original devotional materials. References
 are rendered from the reader's chosen local Bible module. These study
 notes and prompts are separate from the text of Scripture. For the
 interpretations of 1 Peter 3:18–22 and 4:1–6, compare the following.
