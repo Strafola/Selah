@@ -2,9 +2,9 @@
 
 An offline Bible reader for Windows. Get to know Jesus through Scripture, learn to pray, and pick up where you left off.
 
-## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe)
+## [↓ Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 5** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.5) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe.sha256)
+**Windows x64** · **4.0.0 Preview 6** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.6) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe.sha256)
 
 Download **Selah.exe** and double-click it to start. The Bible texts are included. You can read offline without an account.
 
@@ -31,6 +31,8 @@ This preview is unsigned, so Windows may show a warning. Selah needs the [Micros
 - Open **Shelf** to see how many chapters you’ve read in each book. Choose a book to go to its first unread verse.
 
 ## Draw closer to God
+
+Open **What Jesus promises** from **Meet Jesus** or **Bible reader → Menu**. Select a Bible reference to read the passage, then choose **← What Jesus promises** to return to your place. Point to a **(?)** to read a note.
 
 Jesus says He will never turn away anyone who comes to Him ([John 6:37](https://www.biblegateway.com/passage/?search=John+6%3A35-40&version=KJV)). In **Meet Jesus**, open **[God’s promises](docs/guide.md#where-god-promises-to-be-with-us)** to read His words in context, including Revelation 3:20 and Jeremiah 29:12–14. **Learn to pray** begins with the Lord’s Prayer in Matthew 6.
 

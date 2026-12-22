@@ -21,6 +21,8 @@
 <script defer src="progress.js"></script>
 <script defer src="place.js"></script>
 <script defer src="saved.js"></script>
+<script defer src="paper.js"></script>
+<script defer src="promises.js"></script>
 <script defer src="terminal.js"></script>
 <script defer src="breaks.js"></script>
 <script defer src="help.js"></script>
@@ -72,6 +74,7 @@
         <h2>Meet Jesus</h2>
         <label class="wholeChoice"><input id="wholeStudy" type="checkbox"> Show the whole study</label>
         <div id="outline" aria-label="Passages in this study"></div>
+        <button id="guidePromises" data-cmd="promises" aria-haspopup="dialog">What Jesus promises →</button>
         <button id="promises">God’s promises →</button>
         <p>We’ll save your place as you read.</p>
       </section>
@@ -154,10 +157,12 @@
       <button data-cmd="audio" id="voice">Listen</button>
       <button data-cmd="compare" id="compare">Compare</button>
     </div>
+    <div id="paperContext" hidden><button data-cmd="promises" aria-haspopup="dialog">← What Jesus promises</button><span></span></div>
     <div id="columns" hidden></div>
     <div id="page" class="scroll" aria-label="Bible reading pane"></div>
     <div id="readingStrip" role="group" aria-label="Reading progress">
       <select id="readingUnit" aria-label="How much to show">
+        <option value="passage" disabled hidden>Passage</option>
         <option value="chapter">Whole chapter</option>
         <option value="section">One section</option>
       </select>
@@ -175,6 +180,7 @@
     <div class="caption"><span>Study</span><button data-cmd="study" aria-label="Close study">×</button></div>
     <div id="studyScroll" class="scroll">
       <h2 id="studyTitle"></h2>
+      <button id="studyPromises" data-cmd="promises" aria-haspopup="dialog">What Jesus promises →</button>
       <section id="commentPanel">
         <h3>Commentary<button data-cmd="authors" id="author"></button></h3>
         <button data-cmd="comment" id="excerpt"></button>
@@ -191,7 +197,7 @@
 </main>
 <div id="commands"><button data-cmd="goto"><kbd>:</kbd> Go to</button><button data-cmd="search"><kbd>/</kbd> Find</button><button data-cmd="prev"><kbd>[</kbd> Prev</button><button data-cmd="next"><kbd>]</kbd> Next</button><button data-cmd="mark"><kbd>m</kbd> Bookmark</button><button data-cmd="color"><kbd>c</kbd> Highlight</button><button data-cmd="note"><kbd>i</kbd> Note</button><button data-cmd="menu"><kbd>^P</kbd> Commands</button><button id="shareSmall" data-cmd="share">Share</button></div>
 <footer><b id="state">NORMAL</b><span role="status" id="message"></span><span id="position"></span><button data-cmd="help">? help</button></footer>
-<dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
+<dialog id="dialog" aria-labelledby="title"><div class="caption"><span id="title"></span><select id="paperTheme" aria-label="Page appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button data-cmd="close" aria-label="Close">×</button></div><div id="content"></div><div id="feedback" role="status"></div></dialog>
 <input type="file" hidden id="file" accept="application/json,.json">
 <noscript>Enable JavaScript to use the reader.</noscript>
 </body>

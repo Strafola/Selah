@@ -449,3 +449,81 @@ header nav #shelf{display:inline-block}
   #shelfTotal{font-size:20px}
   .shelves{column-gap:9px}
 }
+
+/* What Jesus promises uses the system palette unless the reader chooses one. */
+#paperTheme{display:none}
+#studyPromises,#paperContext button[data-cmd=promises]{font:600 14px/1.4 var(--sans);color:var(--active)}
+#studyPromises{margin:6px 0 2px}
+#paperContext{flex:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}
+#paperContext span{display:flex;gap:8px}
+#dialog[data-kind=promises],#paperTip{
+  color-scheme:dark;--paper:#19211e;--print:#f3f1e7;--link:#a6dcbb;--rule:#45594f;--wash:#222e28;
+  background:var(--paper);color:var(--print);border:1px solid var(--rule);--line:var(--rule)
+}
+@media(prefers-color-scheme:light){
+  #dialog[data-kind=promises][data-paper-theme=system],#paperTip[data-paper-theme=system]{
+    color-scheme:light;--paper:#fcfbf6;--print:#202c26;--link:#165b43;--rule:#b8c8bd;--wash:#eef2eb
+  }
+}
+#dialog[data-kind=promises][data-paper-theme=light],#paperTip[data-paper-theme=light]{
+  color-scheme:light;--paper:#fcfbf6;--print:#202c26;--link:#165b43;--rule:#b8c8bd;--wash:#eef2eb
+}
+#dialog[data-kind=promises]{width:min(920px,96vw);height:94dvh;max-height:94dvh;padding:0;overflow:visible;border-radius:6px}
+#dialog[data-kind=promises] .caption{
+  position:static;transform:none;display:flex;flex:none;gap:12px;border-bottom:1px solid var(--rule);
+  color:var(--link);padding:10px clamp(12px,2.3vw,24px);font-size:15px
+}
+#dialog[data-kind=promises] .caption>*{background:transparent;color:inherit;padding:0}
+#dialog[data-kind=promises] .caption button{font-size:24px;text-align:center;width:30px;line-height:30px}
+#dialog[data-kind=promises] .caption button:hover{background:var(--wash)}
+#dialog[data-kind=promises] #paperTheme{
+  display:block;font:14px var(--sans);margin-left:auto;color:var(--print);background:var(--paper);
+  padding:5px 6px;border:1px solid var(--rule);border-radius:4px;cursor:pointer
+}
+#dialog[data-kind=promises] #content{padding:0;overscroll-behavior:contain;scroll-padding-block:18px;flex:1}
+#promisesPaper{
+  margin:0 auto;max-width:80ch;padding:clamp(22px,4vw,46px) clamp(16px,4vw,44px) 60px;
+  font:normal clamp(18px,2.05vw,21px)/1.64 Georgia,'Times New Roman',serif;
+  color:var(--print);background:var(--paper);overflow-wrap:anywhere
+}
+#promisesPaper h1,#promisesPaper h2,#promisesPaper h3{color:inherit;text-wrap:balance}
+#promisesPaper h1{font:normal clamp(32px,4.3vw,46px)/1.13 Georgia,serif;letter-spacing:-.025em;margin-bottom:.65em}
+#promisesPaper h2{font:normal 1.5em/1.24 Georgia,serif;border-top:1px solid var(--rule);margin:1.2em 0 .45em;padding-top:.86em}
+#promisesPaper h3{font:600 1.02em/1.4 var(--sans);margin:1.4em 0 .5em}
+#promisesPaper p{color:inherit;font:inherit;margin:0 0 .95em}
+#promisesPaper blockquote{border-left:3px solid var(--link);background:var(--wash);padding:.8em 1.15em;margin:1em 0}
+#promisesPaper ul{padding-left:1.25em}
+#promisesPaper ul li{margin-bottom:.62em}
+#promisesPaper a,#paperTip a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+#promisesPaper a:hover,#paperTip a:hover{text-decoration-thickness:2px}
+#promisesPaper table{border-collapse:collapse;width:100%;margin:.8em 0 1.3em;font-size:.87em;line-height:1.5}
+#promisesPaper :is(th,td){padding:10px .55em;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+#promisesPaper th{background:var(--wash);font:600 .9em/1.4 var(--sans)}
+#promisesPaper td:first-child{min-width:5.4em}
+#promisesPaper bdi{display:block;font:normal 1.28em/1.45 'Times New Roman',serif;white-space:nowrap}
+#promisesPaper ol{display:flex;flex-wrap:wrap;gap:12px 18px;font:14px/1.4 var(--sans);list-style:none;padding:0;counter-reset:notes}
+#promisesPaper ol li{counter-increment:notes;min-width:42px;text-align:right}
+#promisesPaper ol li::before{content:counter(notes);margin-right:3px}
+button.paperNote{
+  display:inline-grid;place-items:center;vertical-align:middle;margin:0 .19em;width:19px;height:19px;
+  border-radius:50%;border:1px solid currentColor;font:600 13px/1 var(--sans);cursor:help;
+  color:var(--link,var(--active));position:relative
+}
+button.paperNote::after{content:'';position:absolute;inset:-3px}
+button.paperNote:is(:hover,[aria-expanded=true]):not(:disabled){color:var(--paper,var(--bg));background:var(--link,var(--active))}
+#dialog[data-kind=promises] :focus-visible,#paperTip a:focus-visible,button.paperNote:focus-visible{
+  outline:2px solid var(--link,var(--active));outline-offset:3px
+}
+#paperTip{
+  position:fixed;z-index:1100;width:min(365px,calc(100vw - 16px));overflow:auto;overflow-wrap:anywhere;
+  padding:13px 16px;border-radius:7px;box-shadow:0 6px 28px #0004;font:15px/1.5 var(--sans)
+}
+#paperTip sup{font-weight:700;color:var(--link);margin-right:.5em}
+@media(max-width:580px){
+  #dialog[data-kind=promises]{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;border:0;border-radius:0}
+  #promisesPaper :is(td,th){padding:8px 4px}
+  #promisesPaper td:first-child{min-width:3em}
+  #promisesPaper table{font-size:15px}
+  #promisesPaper th{font-size:13px}
+  #promisesPaper bdi{font-size:18px}
+}

@@ -43,13 +43,16 @@ const line=()=>rows[v-1]?.text||''
 const citation=()=>label(key())+' ('+version+')'+(line()?'\n'+line():'')
 const peak=()=>rows.length||Selah.length(book,ch)
 
-const readingRange=()=>P.range(plan,book,ch,v)
+// A citation can cross a section boundary. Keep it separate from the saved reading unit.
+let paperPassage=null
+const readingRange=()=>paperPassage?.range||P.range(plan,book,ch,v)
 let lastRead=null
 function readingControls(){
   const [,,start,end]=readingRange()
   const section=plan.unit==='section'
-  const reference=section?label(chapter()+':'+start)+(start===end?'':'–'+end):label(chapter())
-  $('readingUnit').value=plan.unit
+  const reference=paperPassage||section?label(chapter()+':'+start)+(start===end?'':'–'+end):label(chapter())
+  $('readingUnit').value=paperPassage?'passage':plan.unit
+  Selah.promises.context(paperPassage,key())
   $('heading').textContent=reference+' · '+version+(second?' / '+second:'')
   for(const [cmd,name] of [['prev','Previous'],['next','Next']]){
     const control=document.querySelector('#text [data-cmd="'+cmd+'"]')
@@ -85,6 +88,7 @@ function stepReading(delta){
 $('readingUnit').onchange=e=>{
   stopAudio()
   lastRead=null
+  paperPassage=null
   plan.unit=e.target.value
   progress.save()
   e.target.blur()
@@ -358,8 +362,9 @@ async function loadVersions(id,other=''){
 function reloadRows(){
   rows=bible?Selah.chapterRows(book,ch,bible,parallel,v):[]
 }
-function go(id,push=true){
+function go(id,push=true,passage=null){
   if(!valid(id))return
+  paperPassage=passage
   close();stopAudio()
   lastRead=null
   const [b,c,verse]=parse(id)
@@ -375,7 +380,7 @@ function choose(n,fromVoice=false){
   if(!fromVoice)stopAudio()
   const [,,start,end]=readingRange()
   const moved=n<start||n>end
-  if(moved)lastRead=null
+  if(moved){lastRead=null;paperPassage=null}
   v=n;savePosition();remember();status();study();renderPage(moved)
 }
 function phrase(str,id,n){
@@ -569,7 +574,7 @@ function credits(){
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. Listen uses your browser’s speech synthesis.</p>`)
 }
 const commands=[
-  ['breaks','Meet Jesus','b'],['read','Mark as read',''],['undo','Undo last reading',''],
+  ['breaks','Meet Jesus','b'],['promises','What Jesus promises',''],['read','Mark as read',''],['undo','Undo last reading',''],
   ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
   ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
@@ -588,7 +593,7 @@ function resize(delta){
 }
 function openNote(){close();toggleStudy(true);$('note').focus()}
 const handlers={
-  breaks:()=>$('journeyBtn').click(),
+  breaks:()=>$('journeyBtn').click(),promises:Selah.promises.open,
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
   close,menu,help,credits,share,audio,backup,shelf,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
   go,book:id=>{go(P.firstUnread(plan,+id)||id+':1:1');focus('chapters')},
@@ -702,10 +707,10 @@ phone.addEventListener('change',()=>{body.classList.remove('showStudy');focus('t
 small.addEventListener('change',()=>{body.classList.remove('showStudy');focus('text')})
 let initialized=false, opening=Promise.resolve()
 Selah.reader={
-  open(id,edition){
+  open(id,edition,passage){
     body.classList.remove('on-break')
     resize(0)
-    go(id||key(),false)
+    go(id||key(),false,passage)
     if(!initialized||edition&&edition!==version)opening=loadVersions(edition||version)
     if(!initialized)loadAuthor(author)
     initialized=true

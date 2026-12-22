@@ -376,11 +376,16 @@
     put('selah-terminal.version',edition)
     paintPassage()
   }
-  function openReader(id, version = edition) {
+  Selah.openCitation = citation => {
+    const id = citation.range.slice(0,3).join(':')
+    if (active()) openReader(id,edition,citation)
+    else Selah.reader.open(id,undefined,citation)
+  }
+  function openReader(id, version = edition, citation) {
     if (!active()) return
     rememberScroll()
     drawer()
-    Selah.reader.open(id,version)
+    Selah.reader.open(id,version,citation)
     syncModes()
   }
   $('journeyBtn').onclick = () => {

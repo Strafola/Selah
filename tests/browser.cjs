@@ -33,6 +33,7 @@ const run=async (browser,edition)=>{
      await Promise.all(group.map(name=>require('./'+name+'.cjs')(page)))
    }
  }
+ await require('./promises.cjs')(page)
  await page.check('#wholeStudy')
  await page.waitForSelector('#scripture [data-verse="58:1:14"]')
  assert.equal(await count('.part'),4)

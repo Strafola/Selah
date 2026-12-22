@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.5/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.6/Selah.exe) · [Meet Jesus](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -11,6 +11,14 @@ Use **Meet Jesus** and **Bible reader** at the top of the window, or press **b**
 Choose **Mark as read** after each passage. Stop for now or continue to the next passage. The last step is a question for reflection. Choose **Show the whole study** to see all its passages and the question together. Selah remembers your choice.
 
 If you finish study 12 with gaps, the guide takes you back to the first unfinished study. Once you’ve read all twelve, **Read Mark** opens Mark 1 in Bible reader. **Read again** returns to the first study and keeps your progress.
+
+## What Jesus promises
+
+Open **What Jesus promises** from **Meet Jesus** or **Bible reader → Menu**. On smaller screens, the Meet Jesus link is under **Options**. The page follows your system appearance. Choose **Light** or **Dark** at the top to change it.
+
+Select a Bible reference to open the cited verses in your current translation. Choose **← What Jesus promises** to return to the same spot. The paper, notes and Bible passages work offline. Only the original links to outside sources need an internet connection.
+
+Point to a **(?)**, Tab to it, or tap it to see a numbered note. Move away, press **Esc** or tap elsewhere to hide it.
 
 ## Read a chapter or a section
 

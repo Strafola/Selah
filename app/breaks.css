@@ -120,6 +120,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 .wholeChoice{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 .wholeChoice input{flex:none}
 #breaks #promises{margin:5px 0 0}
+#breaks #guidePromises{display:block;color:var(--accent);font-weight:600;font-size:15px;margin-top:8px}
 #learn:has(#reminders){width:min(400px,94vw)}
 #learn #reminders{padding:12px 0}
 #learn #reminders h2{display:none}
