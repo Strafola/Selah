@@ -28,13 +28,18 @@ module.exports = async source => {
     await page.waitForSelector('#page .chosen')
     assert.ok(await bar.isHidden())
 
-    // Don't intercept browser commands or the Windows tray shortcut.
-    const swallowed=await page.evaluate(()=>{
+    // Leave retired shortcuts, browser commands and the Windows tray key alone.
+    const retired=['t','x','r','v','f','o','a','u','h','j','k','l','[',']',':','Shift+G','+','-','=','Ctrl+P','Ctrl+S','Ctrl+G','Alt+M']
+    const swallowed=await page.evaluate(retired=>{
       const combinations=['g','f','s','p'].map(key=>({key,ctrlKey:true,shiftKey:true}))
       combinations.push({key:'PageUp',shiftKey:true},{key:'PageDown',shiftKey:true},{key:'s',ctrlKey:true,altKey:true},{key:'g',ctrlKey:true,metaKey:true})
+      for(const name of retired)combinations.push({
+        key:name.at(-1),ctrlKey:name.startsWith('Ctrl+'),altKey:name.startsWith('Alt+'),
+        shiftKey:name.startsWith('Shift+')||name===':'||name==='+'
+      })
       return combinations.filter(init=>!document.body.dispatchEvent(
         new KeyboardEvent('keydown',{...init,bubbles:true,cancelable:true})))
-    })
+    },retired)
     assert.deepEqual(swallowed,[])
     assert.ok(await page.isHidden('#dialog'))
 
@@ -50,7 +55,7 @@ module.exports = async source => {
     await key('Alt+s')
     assert.equal(await page.inputValue('#scope'),'all')
     await page.fill('#q','love')
-    await key('Alt+m')
+    await key('Alt+g')
     await key('PageDown')
     assert.equal(await page.inputValue('#q'),'love')
     await at('Mark 1:1')
@@ -149,13 +154,16 @@ module.exports = async source => {
     await color(8,'Coral')
     const beforeBookmark=await scroll()
     await key('m')
-    await page.waitForSelector('#page .chosen em:not(:empty)')
+    await page.waitForSelector(verse(8)+' em:not(:empty)',{state:'attached'})
+    assert.equal(await page.textContent(verse(8)+' em'),'*')
+    assert.equal(await page.textContent(verse(1)+' em'),'')
+    await at('Mark 1:1')
     assert.equal(await scroll(),beforeBookmark)
     await key('C') // Uppercase key value without Shift, as with Caps Lock.
     await color(8,'')
     await color(1,'')
     await key('m')
-    await page.waitForSelector('#page .chosen em:empty',{state:'attached'})
+    await page.waitForSelector(verse(8)+' em:empty',{state:'attached'})
     assert.equal(await word(1).getAttribute('aria-current'),'location')
 
     // Clicking a verse selects it. Scrolling with the mouse then brings a
@@ -294,36 +302,46 @@ module.exports = async source => {
     await page.click('#readingUnit [value=section]')
     await key('PageDown')
     await at('Mark 1:9')
-    await key('[')
+    await key('PageUp')
     await at('Mark 1:1')
-    for(const shortcut of ['o','Alt+m','Control+p']){
-      await key(shortcut)
-      await page.waitForSelector('#dialog[open][data-kind=menu]')
-      await close()
-    }
+    await page.click('#brand')
+    await page.waitForSelector('#dialog[open][data-kind=menu]')
+    await close()
 
     await key('?')
     await page.check('#keyboardMode')
-    const shortcuts = ['g','/','PageUp','PageDown','m','c','i','o']
-    const aliases = ['Alt+G','Alt+S','','','Alt+B','Alt+H','Alt+N','Alt+M']
+    const shortcuts = ['c','m','i','yy']
+    const aliases = ['Alt+H','Alt+B','Alt+N']
     const helpKeys=await page.locator('#helpKeys kbd').allTextContents()
     assert.equal(new Set(helpKeys).size,helpKeys.length,'No duplicate shortcuts in Help')
     assert.match(await page.locator('.helpEntry[data-topic=highlight]').innerText(),/point.*verse.*1–6/is)
-    for(const hint of [...shortcuts,'Shift+M','Shift+C','Shift+I','Shift+H']){
+    for(const hint of [...shortcuts,'g','/','PageUp','PageDown','Shift+M','Shift+C','Shift+I','Shift+H','Ctrl+F']){
       assert.ok(helpKeys.includes(hint),'Shortcut in Help: '+hint)
     }
+    assert.deepEqual(helpKeys.filter(k=>retired.includes(k)),[])
     // One-key actions can be switched off independently of showing keyboard hints.
     await page.uncheck('#singleKeys')
     await close()
     await page.reload()
     await page.waitForSelector('#page .chosen')
-    assert.deepEqual(await bar.locator('button:visible kbd').allTextContents(),
-      ['Alt+G','Alt+S','PgUp','PgDn','Alt+B','Alt+H','Alt+N','Alt+M'])
-    for(const k of ['b','g','/','c','1','m','o','i','Shift+C','?'])await key(k)
+    assert.deepEqual(await page.locator('header kbd:visible').allTextContents(),['Alt+G','Alt+S'])
+    assert.deepEqual(await bar.locator('kbd:visible').allTextContents(),aliases)
+    const copy=bar.locator('[data-cmd=copyVerse]')
+    assert.equal(await copy.locator('kbd:visible').count(),0)
+    await page.evaluate(()=>{
+      window.copies=[]
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copies.push(text)}})
+    })
+    for(const k of ['b','g','/','c','1','m','i','y','y','Shift+C','?'])await key(k)
     assert.ok(await page.isVisible('#page .chosen'))
     assert.ok(await page.isHidden('#dialog'))
     await color(1,'')
     assert.equal(await page.textContent('#mark'),'Bookmark')
+    assert.deepEqual(await page.evaluate(()=>window.copies),[])
+    await copy.click()
+    assert.equal(await page.evaluate(()=>window.copies.length),1)
+    assert.match(await page.evaluate(()=>window.copies[0]),/^Mark 1:1\b/)
+    await page.waitForSelector('#message.feedback')
     await key('Alt+g')
     await page.waitForSelector('#jumpBox')
     await close()
@@ -335,13 +353,15 @@ module.exports = async source => {
     await key('/')
     await page.waitForSelector('#q')
     await close()
-    const actions = ['goto','search','prev','next','mark','color','note','menu']
-    const caps = bar.locator('button:visible kbd')
-    const bindings=await caps.evaluateAll(nodes=>nodes.map(k=>k.closest('button').getAttribute('aria-keyshortcuts').split(' ')))
-    assert.deepEqual(bindings.map(keys=>keys[0]),shortcuts)
+    const actions = ['color','mark','note','copyVerse']
+    assert.deepEqual(await bar.locator('button').evaluateAll(nodes=>nodes.map(b=>b.dataset.cmd)),actions)
+    assert.deepEqual(await bar.locator('kbd:visible').allTextContents(),shortcuts)
+    const bindings=await bar.locator('button[aria-keyshortcuts]').evaluateAll(nodes=>nodes.map(b=>b.getAttribute('aria-keyshortcuts').split(' ')))
+    assert.deepEqual(bindings.map(keys=>keys[0]),shortcuts.slice(0,3))
     assert.equal(new Set(bindings.flat()).size,bindings.flat().length,'No repeated shortcuts')
-    aliases.forEach((alias,i)=>{if(alias)assert.ok(bindings[i].includes(alias),alias)})
-    assert.deepEqual(await caps.allTextContents(),shortcuts.map(k=>({PageUp:'PgUp',PageDown:'PgDn'})[k]||k))
+    aliases.forEach((alias,i)=>assert.ok(bindings[i].includes(alias),alias))
+    assert.equal(await copy.getAttribute('aria-keyshortcuts'),null)
+    assert.match(await copy.getAttribute('aria-description'),/yy|y twice|y then y/i)
     for (const width of [1366,1280,1024,768,580,420,320]) {
       await page.setViewportSize({width,height:720})
       const pensFit=await page.locator('#page .verseRow').evaluateAll(rows=>rows.length>0 && rows.every(row=>{

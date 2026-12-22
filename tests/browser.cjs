@@ -46,7 +46,7 @@ const run=async (browser,edition)=>{
  assert.equal(await page.getAttribute('#homeBtn','aria-pressed'),'true')
  assert.match(await page.title(),/What Jesus promises/)
  if(edition==='app/index.html'){
-   for(const group of [['help','resume','lists'],['saved','simple','modern','shelf'],['search','fades','shortcuts'],['reminders','listen']]){
+   for(const group of [['help','resume','lists'],['saved','simple','modern','shelf'],['search','fades','shortcuts'],['reminders','listen','verse-actions']]){
      await Promise.all(group.map(name=>require('./'+name+'.cjs')(page)))
    }
  }

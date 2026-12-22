@@ -169,7 +169,7 @@ module.exports = async source => {
     }
     for (const name of ['read','save']) { await checkTip(name); await away() }
     await checkTip('compare')
-    assert.equal(await tip.locator('kbd').innerText(),'x')
+    assert.equal(await tip.locator('kbd:visible').count(),0)
     await away()
     await page.hover('#voice')
     await page.waitForTimeout(220)

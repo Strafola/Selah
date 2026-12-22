@@ -6,10 +6,10 @@ const { join } = require('node:path')
 const { gunzipSync } = require('node:zlib')
 const { runInNewContext } = require('node:vm')
 
-for (const file of ['BOOKS','catalog','core','introductions','sections','references','plan']) {
+for (const file of ['BOOKS','catalog','core','sections','references','plan']) {
   require('../app/' + file + '.js')
 }
-const { SelahPlan: P, SelahIntroductions: cues, BOOKS, VERSIONS } = globalThis
+const { SelahPlan: P, BOOKS, VERSIONS } = globalThis
 const through = n => Array.from({length:n}, (_,i) => i+1)
 function unpack(id) {
   const chunks = {}
@@ -20,7 +20,7 @@ function unpack(id) {
 const kjv = unpack('KJV')
 const serialize = plan => P.restore(JSON.parse(JSON.stringify(plan)))
 
-test('The ten sections and 66 introductions follow the reader’s book order', () => {
+test('The ten sections cover all 66 books in the reader’s book order', () => {
   const expected = [
     ['The Law', 'Genesis', 'Deuteronomy', 5],
     ['History', 'Joshua', 'Esther', 12],
@@ -40,12 +40,6 @@ test('The ten sections and 66 introductions follow the reader’s book order', (
     assert.equal(group.id, i)
     for (const b of group.books) assert.equal(P.groupOf(b), group)
   }
-  assert.equal(cues.length, 66)
-  assert.equal(new Set(cues).size, 66)
-  for (const cue of cues) assert.ok(typeof cue === 'string' && cue.trim())
-  assert.match(cues[0], /Genesis/)
-  assert.match(cues[40], /Mark/)
-  assert.match(cues[65], /Patmos/)
 })
 
 test('The promise guide keeps each invitation in context and matches the written guide', () => {

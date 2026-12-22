@@ -85,7 +85,7 @@ module.exports = async source => {
     assert.equal(await page.textContent('#where'),'Acts 8:37')
     await hold('#page',null,/no separate verse|doesn.t have|not listed separately|not numbered separately/i)
     await page.click('#openHelp')
-    assert.ok((await page.innerText('#dialog')).includes('Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back.'))
+    assert.ok((await page.innerText('#dialog')).includes('Hold down a verse number to see it in modern English. You can also point at the verse and hold e. Let go to return.'))
     assert.deepEqual(errors,[])
   }finally{await page.context().close()}
 }

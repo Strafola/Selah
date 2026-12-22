@@ -11,9 +11,10 @@ module.exports = async source => {
   const font=selector=>page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily)
   const checkMode=async on=>{
     assert.equal(await page.locator('body.keyboardMode').count(),Number(on))
-    for(const selector of ['#commands','#state','#message','#position','footer [data-cmd=help]','header kbd','header .hint']){
-      assert.equal(await page.locator(selector).first().isVisible(),on,selector)
-    }
+    assert.equal(await page.isVisible('#commands'),on)
+    assert.deepEqual(await page.locator('header kbd:visible').allTextContents(),on?['g','/']:[])
+    assert.equal(await page.locator('#state,#position,footer [data-cmd=help]').count(),0)
+    assert.ok(await page.isHidden('#message'))
     assert.ok(await page.isVisible('#placeBar'))
   }
   const checkFit=async(page,hasMarker)=>{
@@ -46,8 +47,8 @@ module.exports = async source => {
             const button=document.querySelector('nav [data-cmd='+cmd+']')
             const row=button.getBoundingClientRect(),cap=button.querySelector('kbd')
             if(off(row.top,version.top) || off(row.height,version.height))problems.push(cmd+' button alignment')
-            if(document.body.classList.contains('keyboardMode') &&
-              (!cap.offsetWidth || off(center(cap.getBoundingClientRect()),center(row)) ||
+            if(cmd==='search' && document.body.classList.contains('keyboardMode') &&
+              (!cap?.offsetWidth || off(center(cap.getBoundingClientRect()),center(row)) ||
               parseFloat(getComputedStyle(cap).fontSize)>=parseFloat(getComputedStyle(button).fontSize)))
               problems.push(cmd+' shortcut size or alignment')
           }
@@ -69,18 +70,18 @@ module.exports = async source => {
     await page.setViewportSize(viewport)
   }
   const checkKeys=async()=>{
-    await key('h')
+    await key('ArrowLeft')
     assert.ok(await page.isVisible('#chapters.active'))
-    await key('l')
+    await key('ArrowRight')
     assert.ok(await page.isVisible('#text.active'))
-    await key(']')
+    await key('PageDown')
     assert.equal(await page.textContent('#where'),'John 2:1')
-    await key('[')
+    await key('PageUp')
     assert.equal(await page.textContent('#where'),'John 1:1')
-    await key('t')
+    await page.click('#version')
     await page.waitForSelector('#dialog[open][data-kind=versions]')
     await key('Escape')
-    await key('f')
+    await page.click('#legal [data-cmd=focus]')
     assert.ok(await page.isHidden('#books'))
     assert.ok(await page.isVisible('#resumeWord'))
     await key('Escape')
@@ -126,7 +127,7 @@ module.exports = async source => {
       await checkKeys()
       await key('?')
       await page.waitForSelector('#keyboardMode')
-      assert.match(await page.innerText('#dialog'),/Keyboard mode/)
+      assert.match(await page.innerText('#dialog'),/Show shortcuts/i)
       assert.match(await page.innerText('#dialog'),/\bTab\b/)
       assert.equal(await page.isChecked('#keyboardMode'),keyboard)
       await page.locator('#keyboardMode').setChecked(!keyboard)
