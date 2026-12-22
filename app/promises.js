@@ -172,11 +172,10 @@
   // Only show paper notes beside directly related verses. They stay separate
   // from the reader's personal notes and from Scripture itself.
   const verseNotes = new Map([
-    ['47:4:4','2'],['66:12:9','3'],['43:3:18','4'],['40:25:46','4'],
+    ['43:3:18','4'],['40:25:46','4'],
     ['45:5:19','6'],['42:1:35','7'],['42:24:39','8'],['58:10:14','9'],
     ['62:1:9','10'],['40:18:22','12'],['42:22:32','13'],['47:7:10','14'],['66:22:4','15']
   ])
-  for (let i=1;i<=5;i++) verseNotes.set('1:3:'+i,'3')
   for (let i=9;i<=11;i++) verseNotes.set('44:1:'+i,'8')
 
   function context(passage,id) {

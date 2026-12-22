@@ -1,4 +1,4 @@
-// Original Markdown, including the notes and source links.
+// Supplied paper with the requested Revelation references in the serpent passage.
 Selah.paperText = String.raw`# What Jesus promises those who believe
 
 If you are unsure what it means to be saved, the short answer is this: Jesus Christ has done everything needed to bring you to God, and He asks you to trust Him. The rest of this paper explains that answer, one question at a time.[^1]
@@ -15,7 +15,7 @@ The Bible’s word for our problem is sin, which means going our own way instead
 
 > The god of this age has blinded the minds of unbelievers so they cannot see the light of the gospel of the glory of Christ, who is the image of God. (2 Corinthians 4:4)
 
-“The god of this age” is Satan.[^2] In Genesis 3 the serpent questions what God said, tells Eve that nothing bad will happen, and hints that God is keeping something good from her.[^3] People still hear the same three ideas today: the Bible can’t be trusted, there is no judgment, and God only wants to hold you back. We are responsible for our own part, too. Jesus said that people “loved the darkness rather than the Light” (John 3:19).
+“The god of this age” is Satan. In Genesis 3 the serpent (Revelation 12:9, Revelation 20:2) questions what God said, tells Eve that nothing bad will happen, and hints that God is keeping something good from her. People still hear the same three ideas today: the Bible can’t be trusted, there is no judgment, and God only wants to hold you back. We are responsible for our own part, too. Jesus said that people “loved the darkness rather than the Light” (John 3:19).
 
 ### What if I say no?
 
@@ -129,7 +129,7 @@ Christians agree that salvation is God’s gift through Jesus. You may meet beli
 
 [^1]: Scripture is from the Berean Standard Bible as included in Selah ([public domain](https://berean.bible/terms.htm)) unless marked. Other printings may differ slightly.
 [^2]: Ellicott, Barnes, Meyer, Poole and Gill all read it this way. See the [collected commentaries](https://biblehub.com/commentaries/2_corinthians/4-4.htm).
-[^3]: Genesis 3:1–5. Genesis says only “the serpent”; Revelation 12:9 identifies him as Satan. [Gerhard von Rad](https://www.olivetree.com/blog/?p=55282) doubts that the writer of Genesis had Satan in view.
+[^3]: Genesis 3:1–5. Revelation 12:9 and Revelation 20:2 identify the serpent as the Devil and Satan.
 [^4]: Matthew Henry calls unbelief “the great damning sin” ([on John 3:18](https://ccel.org/h/henry/mhc2/MHC43003.HTM)).
 [^5]: Augustine, [Confessions 1.1](https://www.gutenberg.org/cache/epub/3296/pg3296.html), trans. Pusey.
 [^6]: R.C. Sproul, [“Jesus, Our Righteousness”](https://www.ligonier.org/posts/jesus-our-righteousness).

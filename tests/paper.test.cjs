@@ -6,10 +6,10 @@ const {readFileSync} = require('node:fs')
 const {join} = require('node:path')
 const vm = require('node:vm')
 
-test('The full Markdown source of What Jesus promises matches the supplied paper', () => {
+test('The full Markdown source of What Jesus promises preserves the paper with its revised serpent references', () => {
   const Selah = {}
   vm.runInNewContext(readFileSync(join(__dirname,'../app/paper.js'),'utf8'),{Selah})
-  // Digest of the original UTF-8 attachment, including the final newline.
+  // Digest after adding Revelation 12:9 and 20:2, including the final newline.
   assert.equal(createHash('sha256').update(Selah.paperText).digest('hex'),
-    '522b228bb6af4112a9b1c3e8d12d2b26b0b502af4ab03f083b96fb985c5418f5')
+    '580381247fa5e259e13a82e3a2c90b670e3633da5ba5374b8ec48dd9684d2cfe')
 })

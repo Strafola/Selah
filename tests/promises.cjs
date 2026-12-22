@@ -58,7 +58,7 @@ module.exports = async source => {
     assert.deepEqual(await paper.locator('bdi[dir=rtl]').allTextContents(),['תמים','מתן','בית לחם'])
     assert.ok(await paper.locator('bdi').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).direction==='rtl')))
     const refs=await paper.locator('.paperRef[data-ref]').allTextContents()
-    assert.equal(refs.length,73)
+    assert.equal(refs.length,75)
     for(const title of ['Genesis 3','Gospel of John','2 Corinthians 4:4','Matthew 18:22','Hebrews 10:26–31']){
       assert.ok(refs.includes(title),title)
     }
@@ -97,6 +97,15 @@ module.exports = async source => {
     await tip.waitFor({state:'hidden'})
     assert.ok(await paper.isVisible())
 
+    const paragraph=paper.locator('p').filter({hasText:'is Satan. In Genesis 3'})
+    assert.equal(await paragraph.locator('.paperNote').count(),0)
+    for(const name of ['Revelation 12:9','Revelation 20:2']){
+      await paragraph.getByText(name,{exact:true}).click()
+      await read(name)
+      assert.equal(await page.locator('#paperContext .paperNote').count(),0)
+      assert.match(await page.textContent('#page .chosen'),/old serpent.*Devil.*Satan/)
+      await back()
+    }
     await ref('John 3:16').click()
     await read('John 3:16')
     await page.waitForSelector('#page .chosen [data-edition=AKJV]')
