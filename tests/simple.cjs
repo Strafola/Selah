@@ -75,7 +75,7 @@ module.exports = async source => {
     await page.goto(url)
     await page.waitForSelector('#promisesPaper')
     assert.deepEqual(await page.locator('#modes button').evaluateAll(nodes=>nodes.map(el=>el.id)),
-      ['homeBtn','journeyBtn','studyMode'])
+      ['homeBtn','journeyBtn','studyMode','shelf'])
     assert.equal(await page.getAttribute('#homeBtn','aria-pressed'),'true')
     assert.match(await page.innerText('#journeyBtn'),/Importance of Jesus Christ/)
     await page.click('#journeyBtn')

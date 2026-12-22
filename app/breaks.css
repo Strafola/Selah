@@ -1,13 +1,13 @@
-/* One fixed set of controls for both reading surfaces. */
+/* Shared navigation for every reading page. */
 :root{
   --ink:var(--fg);--muted:var(--dim);--accent:var(--active);--amber:var(--lilac);
   --edge:clamp(16px,2.2vw,40px);--sans:'Segoe UI',Arial,sans-serif;
 }
 body.on-break{padding:0;background:#151a27}
-body.on-break > :not(#breaks,#promiseHome,#modeBar,#helpTip,#paperTip,#modernVerse,#dialog),
-body:not(.showPaper) #promiseHome,body:not(.on-break) #breaks > :not(dialog),
-body.showPaper #breaks > :not(dialog),body.on-break:not(.showPaper) #readerReminders{display:none!important}
-body.showPaper #breaks{display:contents}
+body.on-break > :not(#breaks,#bookshelf,#promiseHome,#modeBar,#helpTip,#paperTip,#modernVerse,#dialog),
+body:not(.showShelf) #bookshelf,body:not(.showPaper) #promiseHome,body:not(.on-break) #breaks > :not(dialog),
+body:is(.showPaper,.showShelf) #breaks > :not(dialog),body.on-break:not(.showPaper,.showShelf) #readerReminders{display:none!important}
+body:is(.showPaper,.showShelf) #breaks{display:contents}
 body:not(.on-break) #breaks{display:contents}
 .utilities{display:flex;justify-self:end;align-items:center;gap:clamp(4px,1vw,20px)}
 #modeBar{
@@ -313,7 +313,7 @@ body:not(.on-break) header{padding-block:9px 13px}
   #modeBar .utilities{gap:4px}
   .wordmark{font-size:23px;gap:6px}
 }
-@media(max-width:920px){
+@media(max-width:1060px){
   #modeBar{grid-template-columns:1fr auto;padding-block:7px}
   #modes{grid-column:1/-1;grid-row:2}
   #modes button{flex:1;padding-inline:4px}
@@ -326,11 +326,15 @@ body:not(.on-break) header{padding-block:9px 13px}
   #paperJump{display:block;flex:1}
   #paperIndex label{padding:0;margin:0;border:0;font-size:0;gap:0}
 }
-@media(max-width:530px){
+@media(max-width:645px){
   #modes button{white-space:normal;line-height:1.2;text-wrap:balance;flex:1 1 0;padding:6px 4px;font-size:13px}
   #modes button:nth-child(2){flex-grow:1.26}
   #modes button:last-child{flex-grow:.75}
   #paperScroll{scrollbar-gutter:auto}
   #promisesPaper :is(h1,h2){text-wrap:pretty}
   #breaks .breakFoot #progress{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:460px){
+  #modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #modes button{min-height:34px}
 }

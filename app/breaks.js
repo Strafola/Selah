@@ -6,7 +6,8 @@
   const native = !!window.chrome?.webview
   const active = () => document.body.classList.contains('on-break')
   const onPaper = () => document.body.classList.contains('showPaper')
-  const inStudy = () => active() && !onPaper()
+  const onShelf = () => document.body.classList.contains('showShelf')
+  const inStudy = () => active() && !onPaper() && !onShelf()
   const button = (action, title, className = '') => '<button class="'+className+'" data-break="'+action+'">'+title+'</button>'
   const get = key => { try { return JSON.parse(localStorage.getItem(key)) } catch { return null } }
   let temporary = false
@@ -16,7 +17,7 @@
     if (temporary) $('progress').textContent = 'Storage unavailable · progress is temporary'
   }
   let edition = VERSIONS.some(v => v.id === get('selah-terminal.version')) ? get('selah-terminal.version') : 'AKJV'
-  let studyLast = get('selah.studyLast') === true
+  let lastPage = get('selah.lastPage') || (get('selah.studyLast') === true ? 'study' : 'paper')
   let font = Math.max(17, Math.min(32, Number(get('selah.breaks.font')) || 22))
   let current, undo, requestNumber = 0, busy, readingDone = false
   const storePlan = shared.save
@@ -214,6 +215,7 @@
     }
     $('homeBtn').setAttribute('aria-pressed',String(onPaper()))
     $('journeyBtn').setAttribute('aria-pressed',String(inStudy()))
+    $('shelf').setAttribute('aria-pressed',String(onShelf()))
     $('studyMode').setAttribute('aria-pressed',String(!active()))
     progress()
   }
@@ -228,7 +230,7 @@
   }
   function title() {
     const due = seconds === 0
-    if (active()) document.title = (due ? 'Break ready' : onPaper() ? 'What Jesus promises' : current?.label || $('passageTitle').textContent)+' · Selah'
+    if (active()) document.title = (due ? 'Break ready' : onShelf() ? 'Bookshelf' : onPaper() ? 'What Jesus promises' : current?.label || $('passageTitle').textContent)+' · Selah'
     else Selah.reader.updateTitle()
     $('readerReminders').textContent = due ? '● Reading ready' : 'Reminders'
   }
@@ -393,36 +395,39 @@
       Selah.promises.leave()
       document.body.classList.remove('showPaper')
     }
+    document.body.classList.remove('showShelf')
     Selah.reader.open(id,version,citation)
     syncModes()
   }
-  function openPage(study) {
+  Selah.openBook = id => openReader(id)
+  function openPage(page) {
     if (onPaper()) Selah.promises.leave()
     if (inStudy()) rememberScroll()
     if (!active()) edition = Selah.reader.version
     drawer()
     Selah.reader.hide()
     try { history.replaceState({},'',location.pathname+location.search) } catch { /* Restricted local file URL. */ }
-    studyLast = study
-    put('selah.studyLast',study)
-    document.body.classList.toggle('showPaper',!study)
-    if (study) paintPassage()
-    else {
-      syncModes()
-      Selah.promises.open()
-      title()
-    }
+    lastPage = page
+    put('selah.lastPage',page)
+    document.body.classList.toggle('showShelf',page === 'shelf')
+    document.body.classList.toggle('showPaper',page === 'paper')
+    if (page === 'study') return paintPassage()
+    syncModes()
+    if (page === 'shelf') Selah.reader.paintShelf()
+    else Selah.promises.open()
+    title()
   }
-  $('homeBtn').onclick = () => { if (!onPaper()) openPage(false) }
-  $('journeyBtn').onclick = () => { if (!inStudy()) openPage(true) }
-  Selah.returnToPage = () => openPage(studyLast)
+  $('homeBtn').onclick = () => { if (!onPaper()) openPage('paper') }
+  $('journeyBtn').onclick = () => { if (!inStudy()) openPage('study') }
+  $('shelf').onclick = () => { if (!onShelf()) openPage('shelf') }
+  Selah.returnToPage = () => openPage(lastPage)
   $('studyMode').onclick = () => openReader(inStudy() && place.marked($('scripture')) ? place.saved.ref : undefined)
   $('resumeWord').onclick = () => {
     if (!place.saved) return
     const {ref,version} = place.saved
     drawer()
     if (active()) {
-      if (onPaper() || !place.reveal($('reading'),$('scripture'),true)) openReader(ref,version)
+      if (onShelf() || onPaper() || !place.reveal($('reading'),$('scripture'),true)) openReader(ref,version)
     } else if (!place.reveal($('page'),$('page'),true) || !$('page').clientHeight) {
       Selah.reader.open(ref,version)
     }
@@ -613,6 +618,7 @@
   document.addEventListener('selah-progress', () => {
     if (seconds === -1) timerMode = ''
     if (inStudy()) paintPassage()
+    if (onShelf()) Selah.reader.paintShelf()
   })
   window.addEventListener('storage', e => {
     if (e.key === chimeKey) chime.checked = get(chimeKey) === true
@@ -635,7 +641,7 @@
     if (shared.start) Selah.reader.open(shared.start)
     else Selah.reader.open()
   }
-  if (active()) openPage(studyLast)
+  if (active()) openPage(lastPage)
   else {
     syncModes()
     Selah.reader.refresh()

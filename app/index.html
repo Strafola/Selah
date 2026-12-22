@@ -39,6 +39,7 @@
     <button id="homeBtn" aria-pressed="true">What Jesus promises</button>
     <button id="journeyBtn" aria-pressed="false">Importance of Jesus Christ</button>
     <button id="studyMode" aria-pressed="false">Bible reader</button>
+    <button id="shelf" aria-pressed="false" aria-controls="bookshelf">Bookshelf</button>
   </div>
   <div class="utilities">
     <button id="openHelp" data-cmd="help" aria-haspopup="dialog">Help</button>
@@ -46,6 +47,24 @@
     <button id="revisit"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h10v14l-5-3-5 3z"/></svg>Saved <small id="keptCount"></small></button>
   </div>
 </div>
+<section id="bookshelf" aria-labelledby="shelfTitle">
+  <div class="shelfHead">
+    <div><h1 id="shelfTitle">Bookshelf</h1><p id="shelfTotal"></p></div>
+    <div class="shelfTools">
+      <input type="search" id="shelfSearch" placeholder="Find a book" aria-label="Find a book" autocomplete="off" spellcheck="false">
+      <select id="shelfFilter" aria-label="Filter books">
+        <option value="all">All books</option>
+        <option value="old">Old Testament</option>
+        <option value="new">New Testament</option>
+        <option value="started">In progress</option>
+        <option value="finished">Finished</option>
+        <option value="unread">Not started</option>
+      </select>
+    </div>
+  </div>
+  <div id="shelfBooks"></div>
+  <div id="shelfEmpty" role="status" hidden>No books match. <button id="showBooks">Show all books</button></div>
+</section>
 <section id="promiseHome" aria-label="What Jesus promises">
   <aside id="paperIndex" aria-label="On this page">
     <div id="paperLinks"></div>
@@ -131,7 +150,7 @@
       <h3>Where to pause</h3>
       <p>Selah weighs section breaks from <a href="https://www.openbible.info/labs/bible-section-sankeys/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> across twenty English Bibles (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Choose One section to read a shorter passage within the chapter. Selah combines or splits sections and provides the book introductions.</p>
       <h3>Your place</h3>
-      <p>Start with What Jesus promises. Open Importance of Jesus Christ for twelve studies. Press <kbd>b</kbd> to switch between Bible reader and the page you came from. Click a word to mark your place in gold. Choose Resume to jump back, or click the word again to clear it.</p>
+      <p>Start with What Jesus promises. Open Importance of Jesus Christ for twelve studies. Bookshelf shows how many chapters you’ve read in each book. Choose a book to continue at its first unread verse. Press <kbd>b</kbd> to switch between Bible reader and the page you came from. Click a word to mark your place in gold. Choose Resume to jump back, or click the word again to clear it.</p>
       <p>Mark as read saves the verses you finished in either view. Undo keeps any verses you had already read. Study → Backup saves your reading progress, notes, bookmarks and highlights.</p>
       <h3>Bible reader</h3>
       <p>Bible reader is inspired by <a href="https://github.com/codysechelski/bible-tui" target="_blank" rel="noopener noreferrer">bible-tui</a> by Cody Sechelski. Thank you, Cody, for the layout, keyboard shortcuts, parallel verses and the way bookmarks and highlights follow each verse across translations.</p>
@@ -151,7 +170,6 @@
   <button data-cmd="menu" id="brand" aria-label="Selah menu">Menu</button>
   <button data-cmd="goto" class="jump"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
   <nav>
-    <button id="shelf" data-cmd="shelf" aria-haspopup="dialog">Shelf</button>
     <button data-cmd="search"><kbd>/</kbd> Search</button>
     <button data-cmd="history"><kbd>H</kbd> History</button>
     <button data-cmd="study"><kbd>u</kbd> Study</button>

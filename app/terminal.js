@@ -188,29 +188,60 @@ function books(){
   }
   chapters()
 }
-function shelf(){
+function paintShelf(){
+  const query=$('shelfSearch').value.trim().toLowerCase(), filter=$('shelfFilter').value
   let total=0, read=0
-  function spine(b){
-    const name=esc(BOOKS[b-1]), chapters=COUNTS[b-1]
-    const done=chapters.filter((count,i)=>plan.chapters[b+':'+(i+1)]?.length===count).length
+  function bookRow(b){
+    const name=BOOKS[b-1], chapters=COUNTS[b-1]
+    let done=0, started=false
+    chapters.forEach((count,i)=>{
+      const verses=plan.chapters[b+':'+(i+1)]?.length || 0
+      if(verses)started=true
+      if(verses===count)done++
+    })
     const count=chapters.length, complete=done===count
     total+=count
     read+=done
-    const info=name+': '+done+' of '+count+(count===1?' chapter':' chapters')+' read'
-    const content='<span>'+name+'</span><small>'+(complete?'✓':done+'/'+count)+'</small>'
-    return button('go',content,P.firstUnread(plan,b)||b+':1:1','spine',
-      `data-book="${b}" data-tip="${info}" aria-label="${info}" style="--fill:${done/count*100}%"`)
+    if(!name.toLowerCase().includes(query))return ''
+    const status=complete?'finished':started?'started':'unread'
+    if(filter!=='all' && filter!==(b<40?'old':'new') && filter!==status)return ''
+    const target=P.firstUnread(plan,b)||b+':1:1'
+    const progress=done+' of '+count+(count===1?' chapter':' chapters')+' read'
+    const info=esc(name+': '+progress)
+    const resume=started&&!complete?'Continue at '+target.split(':').slice(1).join(':'):''
+    const content='<span class="bookName">'+esc(name)+'</span>'+
+      '<span class="bookPlace">'+(complete?'✓':resume)+'</span>'+
+      '<span class="bookTrack"></span><span class="bookCount">'+done+' / '+count+'</span>'
+    return button('openBook',content,target,'spine',
+      'data-book="'+b+'" data-tip="'+info+'" aria-label="'+info+(resume?', '+resume:'')+'" style="--fill:'+done/count*100+'%"')
   }
   function testament(title,groups){
-    return '<h2>'+title+'</h2><div class="shelves">'+groups.map(({books})=>
-      '<section class="shelfGroup" style="--books:'+books.length+'"><h3>'+groupTitle(books[0])+'</h3>'+
-      '<div>'+books.map(spine).join('')+'</div></section>'
-    ).join('')+'</div>'
+    const sections=groups.map(({books})=>{
+      const rows=books.map(bookRow).join('')
+      return rows?'<section class="shelfGroup"><h3>'+groupTitle(books[0])+'</h3>'+rows+'</section>':''
+    }).join('')
+    return sections?'<div class="testament"><h2>'+title+'</h2>'+sections+'</div>':''
   }
   const rows=testament('Old Testament',P.groups.filter(g=>g.books[0]<40))+
     testament('New Testament',P.groups.filter(g=>g.books[0]>=40))
-  modal('shelf','Bible shelf','<div class="shelfHead"><strong id="shelfTotal">'+read.toLocaleString('en-US')+
-    ' of '+total.toLocaleString('en-US')+' chapters read</strong><span>Choose a book to open its first unread verse.</span></div>'+rows)
+  $('shelfTotal').textContent=read.toLocaleString('en-US')+' of '+total.toLocaleString('en-US')+' chapters read'
+  $('shelfBooks').innerHTML=rows
+  $('shelfEmpty').hidden=!!rows
+}
+function filterShelf(){
+  paintShelf()
+  $('bookshelf').scrollTop=0
+}
+$('shelfSearch').oninput=filterShelf
+$('shelfFilter').onchange=filterShelf
+$('shelfSearch').onkeydown=e=>{
+  if(e.key==='Enter')$('shelfBooks').querySelector('.spine')?.click()
+}
+$('showBooks').onclick=()=>{
+  $('shelfSearch').value=''
+  $('shelfFilter').value='all'
+  filterShelf()
+  $('shelfSearch').focus()
 }
 function chapterButton(b,c,grid=false){
   const ref=b+':'+c, n=plan.chapters[ref]?.length||0
@@ -612,7 +643,7 @@ function credits(){
     <h3>Reader</h3><p>Bible reader is inspired by ${anchor('https://github.com/codysechelski/bible-tui','bible-tui')} by Cody Sechelski. ${anchor('https://github.com/codysechelski/bible-tui/blob/main/LICENSE','MIT license © 2026 Cody Sechelski')}. The full notice is also in About Selah. JetBrains Mono · ${anchor('https://openfontlicense.org/','SIL OFL 1.1')}. The Windows app reads aloud offline with Kokoro’s Heart voice. The browser edition uses an installed English voice.</p>`)
 }
 const commands=[
-  ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['read','Mark as read',''],['undo','Undo last reading',''],
+  ['promises','What Jesus promises',''],['breaks','Importance of Jesus Christ',''],['shelf','Bookshelf',''],['read','Mark as read',''],['undo','Undo last reading',''],
   ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
   ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
@@ -633,7 +664,7 @@ function openNote(){close();toggleStudy(true);$('note').focus()}
 const handlers={
   breaks:()=>$('journeyBtn').click(),promises:()=>$('homeBtn').click(),backToPage:()=>Selah.returnToPage(),
   read:()=>$('markRead').click(),undo:()=>$('undoRead').click(),
-  close,menu,help,credits,share,audio,backup,shelf,goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
+  close,menu,help,credits,share,audio,backup,shelf:()=>$('shelf').click(),openBook:id=>Selah.openBook(id),goto:gotoBox,verse:verseBox,allbooks:()=>pick(0),pick:id=>pick(+id),
   go,book:id=>{go(P.firstUnread(plan,+id)||id+':1:1');focus('chapters')},
   chapter:id=>go(pickBook+':'+id),select:id=>{close();choose(+id);focus('text')},
   prev:()=>stepReading(-1),next:()=>stepReading(1),
@@ -755,7 +786,7 @@ Selah.reader={
   },
   get version(){return version},
   get ready(){return opening},
-  run, modal, close, commands, toggleStudy, setKeyboardMode,
+  run, modal, close, commands, paintShelf, toggleStudy, setKeyboardMode,
   refresh:readingControls, updateTitle,
   hide(){close();stopAudio();body.classList.add('on-break')},
   directLink

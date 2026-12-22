@@ -19,7 +19,7 @@
     ['Find something', [
       ["goto", "Go to a verse", "Ctrl+G", "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
       ["search", "Search", "/", "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
-      ["shelf", "Bible shelf", "", "See how many chapters you’ve read in each book. Pick a book to open its first unread verse. A check means you’ve finished the book."],
+      ["shelf", "Bookshelf", "", "Find a book by name or choose In progress to see what you’ve started. Pick a book to open its first unread verse. A check means you’ve finished the book."],
       ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. A–Z puts the books in alphabetical order."],
       ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
     ]],
@@ -145,7 +145,7 @@
   const actions = {
     promises:['Open What Jesus promises'],guide:['Open Importance of Jesus Christ'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
     saved:['Open Saved'],unit:['Choose how much to read'],reminders:['Set reminders'],
-    goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open the shelf','shelf'],
+    goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],shelf:['Open Bookshelf'],
     history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
     refs:['See cross-references'],compare:['Compare translations','compare'],note:['Write a note','note'],
     bookmarks:['View bookmarks','saved'],highlight:['Choose a color','color'],listen:['Listen','audio'],
@@ -155,7 +155,7 @@
     global:'search',local:'search',shelf:'shelf',history:'history',sort:'books',study:'study',authors:'commentary',comment:'commentary',
     compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',audio:'listen',
     share:'share',focus:'focus',backup:'backup',read:'read',breaks:'guide'}
-  const ids = {homeBtn:'promises',journeyBtn:'guide',studyMode:'reader',fontUp:'size',fontDown:'size',resumeWord:'word',
+  const ids = {homeBtn:'promises',journeyBtn:'guide',studyMode:'reader',shelf:'shelf',fontUp:'size',fontDown:'size',resumeWord:'word',
     markRead:'read',readerReminders:'reminders'}
   function feature(el) {
     if (!el) return
@@ -197,7 +197,7 @@
   document.addEventListener('close',hide,true)
   window.addEventListener('resize',place)
   window.addEventListener('scroll',e => {
-    if (owner?.matches('.spine:focus-visible,.spine:hover') && e.target.id==='content') {
+    if (owner?.matches('.spine:focus-visible,.spine:hover') && e.target.id==='bookshelf') {
       const r = owner.getBoundingClientRect(), bounds = e.target.getBoundingClientRect()
       if (r.bottom>bounds.top && r.top<bounds.bottom) return place()
     }
@@ -219,6 +219,7 @@
   async function activate(key) {
     reader.close()
     if (key==='promises') return $('homeBtn').click()
+    if (key==='shelf') return $('shelf').click()
     if (key==='guide') return $('journeyBtn').click()
     if (key==='saved') return $('revisit').click()
     if (key==='reminders') return $('readerReminders').click()

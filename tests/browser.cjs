@@ -53,7 +53,7 @@ const run=async (browser,edition)=>{
  assert.equal(await count('.part'),4)
  assert.match(await page.title(),/John 1:1–18/)
  assert.equal(await count('#scripture sup'),72)
- assert.deepEqual(await page.locator('#modes button').allTextContents(),['What Jesus promises','Importance of Jesus Christ','Bible reader'])
+ assert.deepEqual(await page.locator('#modes button').allTextContents(),['What Jesus promises','Importance of Jesus Christ','Bible reader','Bookshelf'])
  assert.equal(await count('#modes [aria-pressed=true]'),1)
  assert.match(await text('#reflect'),/comes to Him .*John 6:37/)
  await click('#promises')
