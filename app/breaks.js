@@ -203,7 +203,6 @@
     $('studyName').textContent = $('lesson').selectedOptions[0]?.textContent || 'Choose a study'
     $('outline').replaceChildren()
     $('breakVersion').value = edition
-    $('breakVersion').title = VERSIONS.find(v => v.id === edition).name
     $('crumb').textContent = 'Study '+Math.min(SelahJourney.length,plan.scene+1)+' of '+SelahJourney.length
   }
   function title() {
@@ -219,6 +218,7 @@
       ? '<div class="doneLine"><span>✓ Read</span>'+button('undo','Undo')+'</div>'+
         (next ? button('continue', 'Next · '+reference+' →', 'positive') : button('continue',reference))
       : button('full','Open in Bible reader ↗','secondary')+button('read','Mark as read <span aria-hidden="true">✓</span>','positive')
+    Selah.help?.decorateGuide()
   }
   async function paintPassage() {
     clearTimeout(scrollTimer)
@@ -315,7 +315,7 @@
     } finally { if (serial === requestNumber) busy = false }
   }
 
-  $('breakVersion').innerHTML = VERSIONS.map(m => '<option value="'+m.id+'" title="'+m.name+'">'+m.id+'</option>').join('')
+  $('breakVersion').innerHTML = VERSIONS.map(m => '<option value="'+m.id+'">'+m.id+'</option>').join('')
   $('breakVersion').onchange = e => {
     rememberScroll()
     edition = e.target.value
@@ -386,7 +386,7 @@
   $('aboutBreaks').onclick = () => $('breakInfo').showModal()
   $('infoClose').onclick = () => $('breakInfo').close()
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || !active() || $('breakInfo').open || $('learn').open || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.defaultPrevented || $('dialog').open || !active() || $('breakInfo').open || $('learn').open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.key === 'Escape') drawer()
     if (e.key === 'b' && !e.target.matches('input,select,textarea')) {
       e.preventDefault()

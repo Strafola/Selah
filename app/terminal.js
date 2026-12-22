@@ -51,10 +51,8 @@ function readingControls(){
   const count=Selah.length(book,ch)
   const complete=read.filter(n=>n>=start&&n<=end).length===end-start+1
   $('readProgress').textContent=progress.temporary?'Temporary progress':(read.length===count?'✓ ':'')+read.length+'/'+count+' read'
-  $('readProgress').title=read.length+' of '+count+' verses read in '+label(chapter())
   $('markRead').hidden=complete
   $('markRead').disabled=busy||!bible
-  $('markRead').title='Mark '+reference+' as read'
   $('undoRead').hidden=!lastRead
   $('nextUnread').hidden=!complete
   if(complete){
@@ -124,7 +122,6 @@ function status(){
   $('verseNo').textContent=`v.${v}/${peak()}`
   $('mark').textContent=active().bookmark?'Bookmarked':'Bookmark'
   $('colorBtn').dataset.color=active().highlight||''
-  $('colorBtn').title=active().highlight||'Highlight this verse'
   $('colorBtn').textContent=active().highlight||'Color'
   $('mark').style.color=active().bookmark?'var(--number)':''
   $('version').textContent=version+' ▾'
@@ -132,7 +129,6 @@ function status(){
   $('voice').textContent=playing?'Stop':'Listen'
   $('compare').textContent=second?'Single':'Compare'
   $('compare').dataset.cmd=second?'single':'compare'
-  $('compare').title=second?'Return to one version':'Read two versions (x)'
   updateTitle()
 }
 function updateTitle(){
@@ -203,7 +199,6 @@ function paintComment(){
   excerpt.disabled=!item
   excerpt.textContent=commentError||(!commentary?'Loading '+name+'…':item?item[2]:
     author==='burkitt'&&book<40?'Burkitt covers the New Testament.':'No entry for this verse.')
-  excerpt.title=item?'Open full commentary':''
   links.innerHTML=commentError?button('setAuthor','Retry',author):
     !commentary?'':(item?'<span>'+coverage(item)+'</span>'+button('comment','Read more'):
       (entries().length?button('comment','Chapter entries'):'')+button('authors','Choose another'))
@@ -456,9 +451,9 @@ function searchPage(n){
 }
 
 function savedList(type){
-  const [title,prop]={saved:['Marks','bookmark'],colors:['Highlights','highlight'],notes:['Notes','note'],history:['History','']}[type]
+  const [title,prop]={saved:['Bookmarks','bookmark'],colors:['Highlights','highlight'],notes:['Notes','note'],history:['History','']}[type]
   const entries=prop?Object.keys(marks).filter(id=>marks[id][prop]).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):recent
-  modal(type,title+' · '+entries.length,`<div class="pair">${button('saved','Marks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
+  modal(type,title+' · '+entries.length,`<div class="pair">${button('saved','Bookmarks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
   const paint=()=>{
     const term=fold($('filter').value.trim())
     $('items').innerHTML=entries.filter(id=>fold(label(id)+' '+(marks[id]?.note||'')+' '+(marks[id]?.highlight||'')).includes(term)).map(id=>{
@@ -545,16 +540,13 @@ const commands=[
   ['goto','Go to passage','Ctrl G'],['global','Search Bible','/ or Ctrl S'],['local','Find in chapter','Ctrl F'],
   ['versions','Bible versions','t'],['compare','Compare versions','x'],['single','Close comparison',''],
   ['study','Toggle study pane','u'],['authors','Choose commentary',''],['comment','Read commentary','r'],
-  ['verse','Select verse','v'],['mark','Toggle mark','m'],['saved','View marks','M'],['color','Highlight','c'],['colors','View highlights','C'],
+  ['verse','Select verse','v'],['mark','Toggle bookmark','m'],['saved','View bookmarks','M'],['color','Highlight','c'],['colors','View highlights','C'],
   ['note','Edit verse note','i'],['notes','View notes','I'],['history','Reading history','H'],['share','Share passage','s'],['audio','Start or stop reading aloud','p'],
-  ['focus','Toggle focus','f'],['sort','Sort books','a'],['smaller','Smaller text','-'],['larger','Larger text','+'],['backup','Study backup',''],['credits','Sources and editions',''],['help','Keyboard shortcuts','?']
+  ['focus','Toggle focus','f'],['sort','Sort books','a'],['smaller','Smaller text','-'],['larger','Larger text','+'],['backup','Study backup',''],['credits','Sources and editions',''],['help','Help','?']
 ]
 
 function menu(){modal('menu','Commands',commands.filter(([cmd])=>cmd==='read'?!$('markRead').hidden:cmd!=='undo'||lastRead).map(([cmd,name,hint])=>row(cmd,name,hint)).join(''))}
-function help(){
-  const extra=[['','Switch panes','h/l or Tab'],['','Move selection','j/k or ↑/↓'],['','Select','Enter'],['','Start / end','gg / G'],['','Previous / next reading','[ / ]'],['','Jump to cross-reference','1–6'],['','Next / previous match','n / N'],['','Copy verse','yy'],['','Close or cancel','Esc']]
-  modal('help','Keyboard shortcuts',extra.concat(commands.filter(c=>c[2])).map(([cmd,name,hint])=>cmd?row(cmd,name,hint):`<div class="row">${name}<kbd>${hint}</kbd></div>`).join('')+'<p>Press : and enter a reference or a command such as find hope. Press t to switch versions, x to compare and r for commentary.</p>')
-}
+function help(){Selah.help.open()}
 function resize(delta){
   size=Math.max(14,Math.min(26,size+delta))
   body.style.setProperty('--size',size+'px');write('size',size)
@@ -641,7 +633,7 @@ function keyboard(e){
   if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
   const shortcuts={b:'breaks',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
   if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
-  if(k==='Tab'&&e.target.closest('#modeBar,#readingStrip'))return
+  if(k==='Tab'&&e.target.closest('#modeBar,#readingStrip,button,a,select'))return
   if(k==='Tab'&&!phone.matches&&!body.classList.contains('zen')){e.preventDefault();movePane(e.shiftKey?-1:1);return}
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){
     e.preventDefault()
@@ -665,17 +657,19 @@ window.addEventListener('hashchange',()=>{if(valid(hash()))go(hash(),false)})
 window.addEventListener('pagehide',stopAudio)
 phone.addEventListener('change',()=>{body.classList.remove('showStudy');focus('text')})
 small.addEventListener('change',()=>{body.classList.remove('showStudy');focus('text')})
-let initialized=false
+let initialized=false, opening=Promise.resolve()
 Selah.reader={
   open(id,edition){
     body.classList.remove('on-break')
     resize(0)
     go(id||key(),false)
-    if(!initialized||edition&&edition!==version)loadVersions(edition||version)
+    if(!initialized||edition&&edition!==version)opening=loadVersions(edition||version)
     if(!initialized)loadAuthor(author)
     initialized=true
   },
   get version(){return version},
+  get ready(){return opening},
+  run, modal, close, commands, toggleStudy,
   refresh:readingControls, updateTitle,
   hide(){close();stopAudio();body.classList.add('on-break')},
   directLink

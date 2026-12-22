@@ -1,0 +1,285 @@
+;(() => {
+  'use strict'
+  const groups = [
+    ['Start here', [
+      ["guide", "Meet Jesus", "", "Twelve studies about who Jesus is, starting in John 1. Each one puts a few Bible passages together and ends with a question to think about. Go in order or pick any study from the list."],
+      ["reader", "Bible reader", "b", "The whole Bible, all 66 books. Look up verses, compare translations and write notes here. Press b to go back and forth between this and Meet Jesus."],
+      ["translation", "Translation", "t", "Same Bible, different English. KJV is the old one, with words like “lighteth” and “cometh”. If that slows you down, try BSB. It’s in the English people speak today."],
+      ["size", "Text size", "+ or −", "Makes the Bible text bigger or smaller. Meet Jesus and Bible reader each remember their own size."],
+    ]],
+    ['Keep your place', [
+      ["word", "The gold word", "", "Click the last word you read and it turns gold. You can close Selah and come back next week. Click Resume at the bottom and you’ll land on that same word."],
+      ["read", "Mark as read", "", "Click this when you finish reading. Selah counts those verses as read, and a chapter gets a ✓ when you’ve read all of it. Clicked too soon? Undo shows up right away."],
+      ["save", "+ Save", "", "Keeps this whole passage in Saved passages so you can find it again. If you only want one verse, use Bookmark in Bible reader."],
+      ["saved", "Saved passages", "", "Every passage you’ve clicked + Save on. Open one to read it again, or remove it when you’re done with it."],
+      ["unit", "Whole chapter or one section", "", "A full chapter can feel like a lot. Choose One section and you’ll only see a few verses that belong together. The [ and ] keys move to the next bit."],
+      ["reminders", "Reading reminders", "", "Pick a number of minutes and Selah will tell you when it’s time to read. It just changes the window’s title, so it won’t interrupt a game. Check the desktop alert box if you want a pop-up too. That one can show over other apps."],
+    ]],
+    ['Find something', [
+      ["goto", "Go to a verse", "Ctrl+G", "Know where you’re headed? Type it, like “John 3:16” or “Ps 23”, and press Enter. Short names work."],
+      ["search", "Search", "/", "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
+      ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. A–Z puts the books in alphabetical order."],
+      ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
+    ]],
+    ['Study a verse', [
+      ["study", "Study", "u", "Click a verse, then look here. You get an explanation of it, other verses like it and a place for your own notes."],
+      ["commentary", "Commentary", "r", "A Bible teacher from an earlier time explains the passage. It’s his opinion, not Scripture. Click his name to hear from someone else."],
+      ["refs", "Cross-references", "1 to 6", "Other verses that connect to the one you picked. Click one to go there. To come back, open History."],
+      ["compare", "Compare", "x", "Puts a second translation beside this one, verse by verse. Good for when a line in the King James makes no sense to you."],
+      ["note", "Verse note", "i", "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
+      ["bookmark", "Bookmark", "m", "Marks one verse so you can find it later. Click it again to take the bookmark off."],
+      ["bookmarks", "Bookmarks list", "M", "All the verses you’ve bookmarked. Your highlights and notes are in the same window."],
+      ["highlight", "Highlight", "c", "Colors the verse you picked, like a highlighter pen. There are six colors. The color stays when you change translations."],
+    ]],
+    ['Extras', [
+      ["listen", "Listen", "p", "Your computer reads out loud, starting from the verse you picked. It’s a computer voice, so some names will sound odd. Click again to stop."],
+      ["share", "Share", "s", "Gets the verse ready to paste into a message, with the reference on it. Your note stays out unless you check the box."],
+      ["focus", "Focus", "f", "Hides the lists and side panels so it’s just you and the text. Press Esc to bring everything back."],
+      ["backup", "Backup", "", "Nothing you write leaves this computer, so nobody else has a copy. Save a backup file before you get a new PC. It has your notes, highlights, bookmarks and what you’ve read. Saved passages aren’t in it yet."],
+    ]],
+  ]
+  const $ = id => document.getElementById(id)
+  const guide = () => document.body.classList.contains('on-break')
+  const reader = Selah.reader
+  const topics = Object.fromEntries(groups.flatMap(([,items]) => items.map(([key,...data]) => [key,data])))
+  const preference = 'selah.help.enabled'
+  let enabled = true
+  try { enabled = localStorage.getItem(preference) !== 'false' } catch {}
+  const tip = document.createElement('div')
+  tip.id = 'helpTip'
+  tip.role = 'tooltip'
+  tip.hidden = true
+  document.body.append(tip)
+  let owner, delay, leave, fade
+  function hide() {
+    clearTimeout(delay)
+    clearTimeout(leave)
+    if (!owner) return
+    owner.removeAttribute('aria-describedby')
+    owner = null
+    tip.classList.remove('visible')
+    fade = setTimeout(() => { tip.hidden = true },150)
+  }
+  function place() {
+    if (!owner) return
+    if (!owner.isConnected || !owner.getClientRects().length) return hide()
+    const r = owner.getBoundingClientRect(), gap = 7
+    const w = tip.offsetWidth, h = tip.offsetHeight
+    const fit = (x,limit) => Math.max(gap,Math.min(x,limit-gap))
+    let x = fit(r.left+(r.width-w)/2,innerWidth-w), y = fit(r.top,innerHeight-h)
+    if (r.right+w+2*gap <= innerWidth) x = r.right+gap
+    else if (r.left >= w+2*gap) x = r.left-w-gap
+    else {
+      const below = innerHeight-r.bottom >= r.top
+      tip.style.maxHeight = Math.max(1,(below?innerHeight-r.bottom:r.top)-2*gap)+'px'
+      y = below?r.bottom+gap:r.top-tip.offsetHeight-gap
+    }
+    tip.style.left = x+'px'
+    tip.style.top = y+'px'
+  }
+  function element(tag,text,parent) {
+    const el = document.createElement(tag)
+    el.textContent = text
+    parent.append(el)
+    return el
+  }
+  function explain(parent,key,showKey) {
+    const [title,hint,text] = topics[key]
+    element('strong',title,parent)
+    if (hint && showKey) element('kbd',hint,parent)
+    element('p',text,parent)
+  }
+  function show(el,key) {
+    hide()
+    if (!enabled || !el.isConnected) return
+    clearTimeout(fade)
+    owner = el
+    el.setAttribute('aria-describedby',tip.id)
+    const dialog = el.closest('dialog')
+    ;(dialog || document.body).append(tip)
+    tip.replaceChildren()
+    explain(tip,key,!dialog && (!guide() || key==='reader'))
+    tip.hidden = false
+    tip.style.maxHeight = ''
+    place()
+    tip.classList.add('visible')
+  }
+  function dot(el,key,location='afterend',wrap=false) {
+    if (!el) return
+    if (wrap) {
+      const pair = document.createElement('div')
+      pair.className = 'helpPair'
+      el.replaceWith(pair)
+      pair.append(el)
+    }
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'helpDot'
+    b.dataset.help = key
+    b.textContent = '?'
+    b.hidden = !enabled
+    b.setAttribute('aria-label','Help for '+topics[key][0])
+    el.insertAdjacentElement(location,b)
+  }
+  function decorateGuide() {
+    const save = document.querySelector('#scripture [data-saved-range]')
+    if (save && !save.closest('.helpPair')) dot(save,'save','afterend',true)
+    dot(document.querySelector('#finishLine [data-break="read"]'),'read','afterend',true)
+  }
+  dot(document.querySelector('#guidePanel h2'),'guide','beforeend')
+  dot($('breakVersion'),'translation','afterend',true)
+  dot($('timerLight'),'reminders','beforebegin')
+  dot($('wordHint'),'word')
+  dot($('revisit'),'saved')
+  dot(document.querySelector('.jump'),'goto')
+  dot(document.querySelector('#books .caption button'),'books')
+  dot($('compare'),'compare')
+  dot($('readingUnit'),'unit')
+  dot($('saveRange'),'save')
+  dot($('readProgress'),'read')
+  dot(document.querySelector('nav [data-cmd=study]'),'study')
+  dot($('author'),'commentary','beforebegin')
+  dot($('refsHeading'),'refs','beforeend')
+  dot(document.querySelector('label[for=note]'),'note')
+  decorateGuide()
+  const actions = {
+    guide:['Open Meet Jesus'],reader:['Open Bible reader'],translation:['Choose a translation','versions'],
+    saved:['Open saved passages'],unit:['Choose how much to read'],reminders:['Set reminders'],
+    goto:['Go to a verse','goto'],search:['Search the Bible','search'],books:['Choose a book','allbooks'],
+    history:['Open history','history'],study:['Open Study'],commentary:['Read commentary','comment'],
+    refs:['See cross-references'],compare:['Compare translations','compare'],note:['Write a note','note'],
+    bookmarks:['View bookmarks','saved'],highlight:['Choose a color','color'],listen:['Listen','audio'],
+    share:['Share a verse','share'],focus:['Open Focus','focus'],backup:['Open Backup','backup']
+  }
+  const commands = {versions:'translation',larger:'size',smaller:'size',goto:'goto',search:'search',
+    global:'search',local:'search',history:'history',sort:'books',study:'study',authors:'commentary',comment:'commentary',
+    compare:'compare',note:'note',mark:'bookmark',saved:'bookmarks',color:'highlight',audio:'listen',
+    share:'share',focus:'focus',backup:'backup',read:'read',breaks:'guide'}
+  const ids = {journeyBtn:'guide',studyMode:'reader',fontUp:'size',fontDown:'size',resumeWord:'word',
+    markRead:'read',readerReminders:'reminders'}
+  function feature(el) {
+    if (!el) return
+    return el.dataset.help || ids[el.id] || commands[el.dataset.cmd] ||
+      (el.hasAttribute('data-saved-range')?'save':undefined)
+  }
+  document.addEventListener('pointerover',e => {
+    if (!enabled || e.pointerType==='touch') return
+    if (tip.contains(e.target)) { clearTimeout(leave);return }
+    const el = e.target.closest('button')
+    if (!el || el.contains(e.relatedTarget)) return
+    const key = feature(el)
+    if (!key) return
+    if (el===owner) { clearTimeout(leave);return }
+    if (el.classList.contains('helpDot')) show(el,key)
+    else {
+      clearTimeout(delay)
+      delay = setTimeout(() => show(el,key),500)
+    }
+  })
+  document.addEventListener('pointerout',e => {
+    if (e.pointerType==='touch') return
+    const el = e.target.closest('button,#helpTip')
+    if (!el || el.contains(e.relatedTarget)) return
+    clearTimeout(delay)
+    if (el===owner || el===tip) leave = setTimeout(hide,100)
+  })
+  document.addEventListener('pointerdown',e => {
+    if (!tip.contains(e.target)) hide()
+    const dot = e.target.closest('.helpDot')
+    if (dot && e.pointerType==='touch') show(dot,dot.dataset.help)
+  },true)
+  document.addEventListener('focusin',e => {
+    if (e.target.matches('.helpDot:focus-visible')) show(e.target,e.target.dataset.help)
+  })
+  document.addEventListener('focusout',e => { if (owner===e.target) hide() })
+  document.addEventListener('close',hide,true)
+  window.addEventListener('resize',place)
+  window.addEventListener('scroll',e => { if (e.target!==tip) hide() },true)
+  document.addEventListener('keydown',e => {
+    if (e.key==='Escape' && owner) {
+      hide()
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    } else if (e.key==='?' && !document.querySelector('dialog[open]') &&
+               !e.target.matches('input,textarea') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      open()
+    }
+  },true)
+
+  async function activate(key) {
+    reader.close()
+    if (key==='guide') return $('journeyBtn').click()
+    if (key==='saved') return $('revisit').click()
+    if (key==='reminders') return $('readerReminders').click()
+    if (guide()) $('studyMode').click()
+    await reader.ready
+    if (key==='unit') return $('readingUnit').focus()
+    if (key==='study'||key==='refs') {
+      reader.toggleStudy(true)
+      if (key==='refs') $('refs').querySelector('button')?.focus()
+      return
+    }
+    if (key==='focus' && document.body.classList.contains('zen')) return
+    const cmd = actions[key][1]
+    if (cmd) reader.run(cmd)
+  }
+  function open() {
+    hide()
+    reader.modal('help','Help',
+      '<div class="helpOptions"><input type="search" id="helpFilter" placeholder="Search help and shortcuts" aria-label="Search help">'+
+      '<label><input type="checkbox" id="showHelp"> Show the (?) buttons and explain things when I point at them</label></div>','helpFilter')
+    const content = $('content')
+    const check = $('showHelp')
+    check.checked = enabled
+    check.onchange = () => {
+      enabled = check.checked
+      try { localStorage.setItem(preference,String(enabled)) } catch {}
+      hide()
+      for (const el of document.querySelectorAll('.helpDot')) el.hidden = !enabled
+    }
+    const sections = []
+    for (const [name,topics] of groups) {
+      const head = element('h3',name,content)
+      const entries = topics.map(([key]) => {
+        const entry = element('div','',content)
+        entry.className = 'helpEntry'
+        entry.dataset.topic = key
+        explain(entry,key,true)
+        if (actions[key]) {
+          const button = element('button',actions[key][0],entry)
+          button.dataset.helpAction = key
+          button.onclick = () => activate(key)
+        }
+        return entry
+      })
+      sections.push([head,entries])
+    }
+    const keys = element('div','',content)
+    keys.id = 'helpKeys'
+    const header = element('h3','Bible reader shortcuts',keys)
+    const extra = [['Switch panes','h / l'],['Move selection','j / k or ↑ / ↓'],['Select','Enter'],
+      ['First or last','gg / G'],['Previous or next reading','[ / ]'],['Next or previous match','n / N'],
+      ['Copy verse','yy'],['Close or cancel','Esc'],['Go to a verse',':'],['Commands','Ctrl+P']]
+    const rows = extra.concat(reader.commands.filter(c => c[2]).map(([,label,key])=>[label,key])).map(([name,key]) => {
+      const row = element('div',name,keys)
+      row.className = 'row'
+      element('kbd',key,row)
+      return row
+    })
+    sections.push([header,rows])
+    const empty = element('p','No matches. Try “notes” or “read”.',content)
+    empty.hidden = true
+    $('helpFilter').oninput = e => {
+      const q = e.target.value.trim().toLowerCase()
+      for (const [head,entries] of sections) {
+        for (const entry of entries) entry.hidden = !entry.textContent.toLowerCase().includes(q)
+        head.hidden = entries.every(entry=>entry.hidden)
+      }
+      empty.hidden = sections.some(([head])=>!head.hidden)
+      content.scrollTop = 0
+    }
+  }
+  Selah.help = {open,decorateGuide}
+})()

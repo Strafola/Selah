@@ -50,7 +50,7 @@ button.current span{color:#323640!important}
 #text{flex:1}
 .bar{font-size:14px;padding:0 14px 9px;border-bottom:1px solid #394740;gap:clamp(6px,1.15vw,22px);color:var(--dim)}
 .bar button:first-child{color:var(--number);min-width:58px}
-.bar button:last-child{margin-left:auto;color:var(--cyan)}
+#compare{margin-left:auto;color:var(--cyan)}
 #page{display:flex;flex-direction:column;padding:12px 13px 6px;font-size:var(--size)}
 #page>div{flex:none}
 #page .line{font-size:inherit;line-height:1.55;gap:14px;align-items:baseline;padding:4px 12px 4px 4px;overflow-wrap:anywhere;margin:1px 0}
@@ -121,7 +121,7 @@ dialog .swatch+span{margin-right:auto}
 }
 @media(max-width:910px){
   body{padding:0 8px 7px}
-  nav button:nth-child(3),#commands button:nth-child(5),#commands button:nth-child(6){display:none}
+  nav [data-cmd=history],#commands button:nth-child(5),#commands button:nth-child(6){display:none}
   #books{width:174px}#chapters{width:52px}
   #bookList button{padding:4px;font-size:14px}
   #bookList button span{display:none}
@@ -132,7 +132,7 @@ dialog .swatch+span{margin-right:auto}
   #position{font-size:12px}
 }
 @media(max-width:750px){
-  #books,#chapters,nav button:not(:nth-child(4)),#commands button:nth-child(2){display:none}
+  #books,#chapters,nav button:not([data-cmd=study],.helpDot),#commands button:nth-child(2){display:none}
   nav{margin-left:0}header{gap:7px;min-height:60px}
   #brand{font-size:16px}
   body.showStudy #study{display:flex;width:100%}
@@ -140,7 +140,7 @@ dialog .swatch+span{margin-right:auto}
   #version{padding:4px 6px;font-size:13px}
   .bar{gap:2px;justify-content:space-between;overflow-x:auto}
   .bar button:first-child{min-width:0}
-  .bar button:last-child{margin-left:0}
+  #compare{margin-left:0}
   #page .line{gap:9px;padding-inline:0 4px}
   #page .line .n{font-size:14px}
   .jump{gap:7px;padding:5px 7px;font-size:14px;max-width:none}
@@ -281,3 +281,77 @@ mark{background:#62552a;color:#fff6b7}
   #readActions .primary{justify-content:center;flex:1}
   #undoRead{padding-inline:12px}
 }
+
+/* Hover and keyboard help share a single floating card. */
+button.helpDot{
+  box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 18px;
+  width:18px;height:18px;padding:0;border-radius:50%;border:1px solid currentColor;
+  font:600 13px/1 var(--sans);color:var(--muted);cursor:help;vertical-align:middle
+}
+#modeBar .utilities button.helpDot:hover,#breaks button.helpDot:not(:disabled):hover,
+button.helpDot:hover:not(:disabled),button.helpDot:focus-visible{
+  background:var(--active);color:var(--dark);border-color:var(--active)
+}
+button.helpDot:focus-visible{outline:2px solid var(--number);outline-offset:2px}
+#helpTip{
+  position:fixed;z-index:1000;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);
+  overflow:auto;overflow-wrap:anywhere;padding:14px 16px;border-radius:10px;
+  background:#f6f6ef;color:#17251f;box-shadow:0 5px 24px #0005;
+  opacity:0;pointer-events:none;transition:opacity .15s ease;font:15px/1.5 var(--sans)
+}
+#helpTip.visible{opacity:1;pointer-events:auto}
+#helpTip strong,.helpEntry strong{font-size:16px;font-weight:650}
+#helpTip p,#learn #helpTip p{margin:5px 0 0;color:inherit;font:inherit}
+#helpTip kbd,.helpEntry kbd{float:right;margin-left:8px;border:1px solid;border-radius:4px;padding:2px 5px;font-size:12px}
+#helpTip kbd{color:#385549}
+#helpTip kbd:empty,.helpEntry kbd:empty{display:none}
+@media(prefers-reduced-motion:reduce){#helpTip{transition:none}}
+
+/* Keep each marker with its control, including in the narrow reading pane. */
+header .jump{margin-right:-14px}
+nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
+#order,#author{margin-left:auto}
+#study h3{gap:6px;flex-wrap:wrap}
+#compare{margin-right:calc(4px - clamp(6px,1.15vw,22px))}
+#text{container-type:inline-size}
+#readingStrip{display:grid;grid-template-columns:auto auto auto auto 1fr auto auto;gap:5px}
+#readingUnit{grid-column:1}
+#readingUnit+.helpDot{grid-column:2}
+#saveRange{grid-column:3;margin-left:7px;white-space:nowrap}
+#saveRange+.helpDot{grid-column:4}
+#readProgress{grid-column:5}
+#readProgress+.helpDot{grid-column:6}
+#readActions{grid-column:7;margin-left:8px}
+@media(max-width:1250px){#compare{margin-right:0}}
+@media(max-width:1120px){header .jump,nav [data-cmd=study]{margin-right:0}}
+@container (max-width:585px){
+  #readingStrip{padding:7px 10px 3px;grid-template-columns:auto auto auto auto 1fr auto}
+  #readActions{grid-column:1/-1;margin-left:0;justify-content:flex-end}
+}
+@container (max-width:380px){
+  #readingStrip{font-size:12px;padding-inline:5px;gap:4px}
+  #readingUnit{padding-inline:2px}
+  #saveRange{margin-left:2px}
+  #readProgress{font-size:12px}
+}
+@container (max-width:335px){
+  #readingStrip{grid-template-columns:auto auto 1fr auto}
+  #saveRange{margin-left:auto}
+  #readProgress{grid-column:1;margin-left:0}
+  #readProgress+.helpDot{grid-column:2}
+  #readActions{grid-column:3/-1}
+  #readActions .primary,#undoRead{font-size:12px;padding-inline:4px}
+}
+
+/* Search stays within reach while reading the explanations. */
+#dialog[data-kind=help]{width:min(650px,94vw);font:15px/1.5 var(--sans)}
+.helpOptions{position:sticky;top:-2px;z-index:1;background:var(--bg);padding:4px 2px 8px;border-bottom:1px solid var(--line)}
+.helpOptions label{display:flex;align-items:baseline;gap:8px;cursor:pointer;margin:4px 0}
+.helpOptions input[type=checkbox]{margin:0;flex:none;width:16px;height:16px;align-self:flex-start;margin-top:3px}
+#helpFilter{border-radius:4px}
+#dialog[data-kind=help] h3{color:var(--number);font-size:18px;margin-top:20px;font-weight:600}
+.helpEntry{padding:12px 3px;scroll-margin-top:105px}
+.helpEntry+.helpEntry{border-top:1px solid var(--rule)}
+.helpEntry p{margin:4px 0;color:var(--fg);font:inherit}
+.helpEntry button{padding:5px 0;color:var(--cyan);font-weight:600}
+#helpKeys .row{flex-wrap:wrap;gap:3px 10px}

@@ -4,7 +4,7 @@
   --edge:clamp(16px,2.2vw,40px);--sans:'Segoe UI',Arial,sans-serif;
 }
 body.on-break{padding:0;background:#161b1b}
-body.on-break > :not(#breaks,#modeBar),body:not(.on-break) #breaks > :not(dialog),body.on-break #readerReminders{display:none!important}
+body.on-break > :not(#breaks,#modeBar,#helpTip,#dialog),body:not(.on-break) #breaks > :not(dialog),body.on-break #readerReminders{display:none!important}
 body:not(.on-break) #breaks{display:contents}
 .utilities{display:flex;justify-self:end;align-items:center;gap:clamp(4px,1vw,20px)}
 #modeBar{
@@ -22,7 +22,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 #modes button:hover,#modeBar .utilities button:hover{color:#fff;background:#273630}
 #modes button[aria-pressed=true]{color:#10261b;background:var(--accent)}
 #modeBar button:focus-visible{outline:2px solid #f7dda6;outline-offset:2px}
-#readerReminders,#revisit{color:var(--accent);justify-self:end;padding:7px 5px;font-size:14px;font-weight:600}
+#openHelp,#readerReminders,#revisit{color:var(--accent);justify-self:end;padding:7px 5px;font-size:14px;font-weight:600}
 #revisit svg{margin-right:8px;vertical-align:-3px}
 #keptCount:not(:empty){margin-left:5px;color:var(--ink)}
 #breaks{display:flex;flex-direction:column;flex:1;min-height:0;font:15px/1.55 var(--sans);color:var(--ink);background:#151c19;scrollbar-color:#46584f transparent}
@@ -105,7 +105,7 @@ body:not(.on-break) header{padding-block:9px 13px}
 #learn #reminders{padding:12px 0}
 #learn #reminders h2{display:none}
 #reminders h2{display:flex;align-items:center;justify-content:space-between}
-#timerLight{letter-spacing:0;font-weight:500}
+#timerLight{margin-left:auto;letter-spacing:0;font-weight:500}
 #reminders:not([data-mode=off]) #timerLight{color:var(--accent)}
 #breaks .check{margin:13px 0;font-size:14px;color:var(--muted);gap:7px}
 #breaks input[type=checkbox]{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--accent)}
@@ -185,7 +185,7 @@ body:not(.on-break) header{padding-block:9px 13px}
   .wordmark svg{width:16px;height:22px}
   #modes{grid-column:1/-1;grid-row:2}
   #modes button{flex:1;padding:7px 4px;font-size:14px}
-  #readerReminders,#revisit{padding:4px}
+  #openHelp,#readerReminders,#revisit{padding:4px}
 }
 @media(max-width:570px){
   #readInner{padding:23px 18px}
@@ -240,4 +240,21 @@ body:not(.on-break) header{padding-block:9px 13px}
   footer #state{display:none}
   footer #message{order:1;flex-basis:100%;text-align:center;font-size:12px}
   footer #placeBar{max-width:calc(100% - 80px)}
+}
+
+/* Help markers sit beside controls, without becoming part of their click targets. */
+.helpPair{display:inline-flex;align-items:center;gap:6px;flex:none}
+.helpPair:has(#breakVersion[hidden]),#wordHint[hidden]+.helpDot,body:not(.on-break) #wordHint+.helpDot{display:none}
+#guidePanel h2,#reminders h2{display:flex;align-items:center;gap:6px}
+#modeBar .utilities{gap:6px}
+#modeBar #revisit{padding-right:0}
+#modeBar .utilities,#breaks .helpPair{white-space:nowrap}
+@media(max-width:900px){
+  #revisit .wide{display:none}
+}
+@media(max-width:385px){
+  #modeBar .utilities{gap:3px}
+  #modeBar .utilities button:not(.helpDot){padding-inline:2px}
+  .wordmark svg{display:none}
+  #breaks h1{overflow-wrap:anywhere}
 }

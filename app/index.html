@@ -22,6 +22,7 @@
 <script defer src="place.js"></script>
 <script defer src="terminal.js"></script>
 <script defer src="breaks.js"></script>
+<script defer src="help.js"></script>
 </head>
 <body class="on-break">
 <div id="modeBar">
@@ -30,10 +31,11 @@
     Selah
   </div>
   <div id="modes" role="group" aria-label="Reading mode">
-    <button id="journeyBtn" title="Meet Jesus (b)" aria-pressed="true">Meet Jesus</button>
-    <button id="studyMode" title="Bible reader (b)" aria-pressed="false">Bible reader</button>
+    <button id="journeyBtn" aria-pressed="true">Meet Jesus</button>
+    <button id="studyMode" aria-pressed="false">Bible reader</button>
   </div>
   <div class="utilities">
+    <button id="openHelp" data-cmd="help" aria-haspopup="dialog">Help</button>
     <button id="readerReminders" aria-haspopup="dialog">Reminders</button>
     <button id="revisit"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h10v14l-5-3-5 3z"/></svg>Saved<span class="wide"> passages</span> <small id="keptCount"></small></button>
   </div>
@@ -124,19 +126,18 @@
 </div>
 <header>
   <button data-cmd="menu" id="brand" aria-label="Selah menu">Menu</button>
-  <button data-cmd="goto" class="jump" title="Go to a reference (Ctrl+G)"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
+  <button data-cmd="goto" class="jump"><kbd>:</kbd><span id="where">John 1:1</span><span class="hint">Ctrl G</span></button>
   <nav>
     <button data-cmd="search"><kbd>/</kbd> Search</button>
-    <button data-cmd="saved"><kbd>M</kbd> Marks</button>
+    <button data-cmd="saved"><kbd>M</kbd> Bookmarks</button>
     <button data-cmd="history"><kbd>H</kbd> History</button>
     <button data-cmd="study"><kbd>u</kbd> Study</button>
-    <button data-cmd="help"><kbd>?</kbd> Keys</button>
   </nav>
-  <button data-cmd="versions" id="version" title="Choose Bible version (t)">KJV ▾</button>
+  <button data-cmd="versions" id="version">KJV ▾</button>
 </header>
 <main>
   <section id="books" class="pane">
-    <div class="caption"><button data-cmd="sort">Books</button><button id="order" data-cmd="sort" title="Switch book order (a)">A–Z</button></div>
+    <div class="caption"><button data-cmd="sort">Books</button><button id="order" data-cmd="sort">A–Z</button></div>
     <div class="scroll" id="bookList" aria-label="Books"></div>
   </section>
   <section id="chapters" class="pane">
@@ -147,11 +148,11 @@
     <div class="caption"><button id="heading" data-cmd="goto"></button><div><button data-cmd="prev" aria-label="Previous chapter">[</button><button data-cmd="next" aria-label="Next chapter">]</button></div></div>
     <div class="bar">
       <button id="verseNo" data-cmd="verse"></button>
-      <button data-cmd="mark" id="mark" title="Bookmark this verse (m)">Bookmark</button>
+      <button data-cmd="mark" id="mark">Bookmark</button>
       <button data-cmd="color" id="colorBtn">Color</button>
       <button data-cmd="share">Share</button>
       <button data-cmd="audio" id="voice">Listen</button>
-      <button data-cmd="compare" id="compare" title="Read two versions (x)">Compare</button>
+      <button data-cmd="compare" id="compare">Compare</button>
     </div>
     <div id="columns" hidden></div>
     <div id="page" class="scroll" aria-label="Bible reading pane"></div>
@@ -168,18 +169,18 @@
         <button id="nextUnread" class="primary" hidden>Next →</button>
       </div>
     </div>
-    <div id="legal"><button data-cmd="versions" id="edition">King James Version</button><button data-cmd="credits">Sources</button><button data-cmd="smaller" aria-label="Decrease text size">A−</button><button data-cmd="larger" aria-label="Increase text size">A+</button><button data-cmd="focus" title="Toggle focus mode">f focus</button></div>
+    <div id="legal"><button data-cmd="versions" id="edition">King James Version</button><button data-cmd="credits">Sources</button><button data-cmd="smaller" aria-label="Decrease text size">A−</button><button data-cmd="larger" aria-label="Increase text size">A+</button><button data-cmd="focus">f focus</button></div>
   </section>
   <section id="study" class="pane">
     <div class="caption"><span>Study</span><button data-cmd="study" aria-label="Close study">×</button></div>
     <div id="studyScroll" class="scroll">
       <h2 id="studyTitle"></h2>
       <section id="commentPanel">
-        <h3>Commentary<button data-cmd="authors" id="author" title="Choose commentary"></button></h3>
+        <h3>Commentary<button data-cmd="authors" id="author"></button></h3>
         <button data-cmd="comment" id="excerpt"></button>
         <div id="commentLinks"></div>
       </section>
-      <h3>Cross-references</h3><div id="refs"></div>
+      <h3 id="refsHeading">Cross-references</h3><div id="refs"></div>
       <h3><label for="note">Verse note</label><span id="saved"></span></h3>
       <textarea id="note" maxlength="12000" placeholder="Write a note…" rows="4"></textarea>
       <div class="pair"><button data-cmd="notes">All notes</button><button data-cmd="backup">Backup</button></div>

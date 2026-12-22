@@ -33,7 +33,7 @@ Click the last word you read. It turns gold. Choose **Resume** at the bottom to 
 
 Click another word to move the marker. Click the gold word again or choose **×** next to **Resume** to clear it. Marking a reading as read clears a word marker in that passage. **Undo** restores it.
 
-**+ Save** adds the full passage to **Saved passages**. Choose **Bookmark** in Bible reader to keep an individual verse in **Marks**. Your word marker, saved passages, verse colors, notes and bookmarks are separate.
+**+ Save** adds the full passage to **Saved passages**. Choose **Bookmark** in Bible reader to keep an individual verse in **Bookmarks**. Your word marker, saved passages, verse colors, notes and bookmarks are separate.
 
 ## Open the browser edition
 
