@@ -3,5 +3,7 @@ dist/
 data/selah.db
 pictures/
 study.db*
+study damaged *.db*
+Selah-study*.json
 *.user
 .DS_Store
