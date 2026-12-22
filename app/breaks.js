@@ -296,14 +296,15 @@
       const time = count/plan.speed
       $('estimate').textContent = count ? time < 0.72 ? '≈ '+Math.max(5,Math.round(time*12)*5)+' sec' : '≈ '+Math.round(time)+' min' : ''
       const position = get(scrollKey(current))
-      // An explicit word takes priority over an approximate scroll percentage.
+      // Restore later reading first. A marker below it still takes priority.
       document.fonts.ready.then(() => {
         if (serial !== requestNumber || !active()) return
         const reader = $('reading')
-        if (place.reveal(reader,$('scripture'))) return
         if (position?.id === current.id && position.end === current.end && position.ratio > 0 && position.ratio <= 1) {
           reader.scrollTop = position.ratio*(reader.scrollHeight-reader.clientHeight)
         }
+        const gold = $('scripture').querySelector('[aria-current=location]')
+        if (gold && gold.getBoundingClientRect().bottom > reader.getBoundingClientRect().bottom) place.reveal(reader,gold.parentElement)
       })
       if (count) finishControls()
       else show('Select KJV to read these verse numbers.')
@@ -358,7 +359,7 @@
   $('learn').onclose = () => { if (!$('learn').open) restoreReminders() }
   $('finishLine').onclick = e => {
     const cmd = e.target.closest('[data-break]')?.dataset.break
-    if (busy) return
+    if (busy || e.detail > 1) return
     if (cmd === 'full' && current) openReader(place.marked($('scripture')) ? place.saved.ref : current.id)
     if (cmd === 'continue') paintPassage()
     if (cmd === 'mark') openReader('41:1:1')
@@ -487,7 +488,6 @@
   textSize()
   if (active() && plan.mode === 'reader') {
     if (shared.start) Selah.reader.open(shared.start)
-    else if (place.saved) Selah.reader.open(place.saved.ref,place.saved.version)
     else Selah.reader.open()
   }
   if (active()) paintPassage()

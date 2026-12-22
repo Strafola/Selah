@@ -23,7 +23,7 @@ In **Bible reader**, choose a book on the left or select the reference at the to
 
 Choose **Mark as read** to record the section, chapter or study you finished. Both views share the same record. If you read Mark 3 before Mark 2, Mark 2 stays unread. The counter below the text shows how many verses you’ve read in the chapter. A dot beside a chapter means you’ve read part of it. A check means you’ve finished it.
 
-**Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next unread** takes you to the first gap in the book. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
+**Undo** reverses the last mark while you’re still on that reading. Any verses you’d already read stay marked. **Next** names the next unread verse ahead of you. When you reach the end, it goes back to any verses you skipped. After you finish the book, Selah checks the other books in its group, then continues through the Bible. Opening, scrolling or searching a passage never marks it as read.
 
 When you upgrade on the same device and profile, Selah converts your old book positions once and keeps the original save. If you’d read the first eight verses of Mark, Bible reader picks up at Mark 1:9. A previous timed reading choice becomes **One section**.
 

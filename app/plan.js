@@ -22,12 +22,13 @@
     for (const [key,verses] of Object.entries(data)) {
       const [b,c] = Selah.parse(key)
       const count = Selah.length(b,c)
-      if (!count || key !== b+':'+c || !Array.isArray(verses) ||
-          !verses.every(v => Number.isInteger(v) && v > 0 && v <= count)) {
+      if (!count || key !== b+':'+c || !Array.isArray(verses)) {
         if (strict) throw Error('Invalid chapter progress')
         continue
       }
-      if (verses.length) result[key] = [...new Set(verses)].sort(inOrder)
+      const valid = verses.filter(v => Number.isInteger(v) && v > 0 && v <= count)
+      if (strict && valid.length !== verses.length) throw Error('Invalid chapter progress')
+      if (valid.length) result[key] = [...new Set(valid)].sort(inOrder)
     }
     return result
   }
@@ -55,6 +56,18 @@
       if (ref) return ref
     }
     return null
+  }
+  function nextUnread(plan,b,c,end) {
+    const key = b+':'+c
+    const read = new Set(plan.chapters[key])
+    for (let v=end+1; v<=Selah.length(b,c); v++) {
+      if (!read.has(v)) return key+':'+v
+    }
+    for (let i=c+1; i<=COUNTS[b-1].length; i++) {
+      const ref = firstUnread(plan,b,i)
+      if (ref) return ref
+    }
+    return resume(plan,b)
   }
   function mark(plan,ranges) {
     if (!Array.isArray(ranges) || !ranges.length || !ranges.every(r =>
@@ -174,5 +187,5 @@
       default: return state.paused ? -2 : left
     }
   }
-  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, resume, range, mark, undo, reading, finish, backup, mergeBackup, clock, minutes}
+  globalThis.SelahPlan = {groups, groupOf, total, restore, firstUnread, nextUnread, resume, range, mark, undo, reading, finish, backup, mergeBackup, clock, minutes}
 })()

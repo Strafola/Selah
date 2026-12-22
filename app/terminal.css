@@ -47,6 +47,7 @@ main{display:flex;flex:1;min-height:0;gap:10px}
 button.current{background:#c1dacb;color:var(--dark);font-weight:650}
 button.current span{color:#323640!important}
 .active button.current,button.current:hover:not(:disabled),button.primary,button.primary:hover:not(:disabled){background:var(--cyan);color:var(--dark)}
+button.primary:focus-visible{outline:2px solid var(--number);outline-offset:2px}
 #text{flex:1}
 .bar{font-size:14px;padding:0 14px 9px;border-bottom:1px solid #394740;gap:clamp(6px,1.15vw,22px);color:var(--dim)}
 .bar button:first-child{color:var(--number);min-width:58px}
@@ -77,6 +78,7 @@ button.current span{color:#323640!important}
 #saved{margin-left:auto;font-size:12px;color:var(--dim)}
 textarea,input{background:#151d19;color:var(--fg);padding:10px 12px;border:1px solid var(--line);cursor:text;width:100%;outline:none}
 textarea:focus,input:focus{border-color:var(--cyan)}
+textarea::placeholder,input::placeholder{color:var(--dim);opacity:1}
 textarea{display:block;resize:vertical;font-size:14px;min-height:84px}
 .pair{justify-content:space-between;font-size:14px;color:var(--cyan);margin-top:6px;gap:12px;flex-wrap:wrap}
 #commands{padding:10px 0;justify-content:space-between;gap:16px;font-size:14px;color:#bccdc2}
@@ -198,7 +200,7 @@ dialog .option span{flex:1;font-size:16px}
 .option small{display:block;font-size:14px;margin-top:2px;font-weight:400}
 .option i{color:var(--active);font-style:normal}
 .option.selected{background:#2b3933}
-.option.current b,.option.current small,.option.current i,.option.current span{color:var(--dark)}
+dialog button.current :is(b,small,i,span,kbd){color:var(--dark)}
 #findForm .pair{flex-wrap:nowrap;margin:5px 0 16px;gap:10px}
 #findForm button{margin:0}
 #scope{font:inherit;appearance:none;color:var(--fg);padding:7px 28px 7px 10px;background:linear-gradient(45deg,transparent 50%,var(--dim) 50%) right 14px center/5px 5px no-repeat,linear-gradient(135deg,var(--dim) 50%,transparent 50%) right 9px center/5px 5px no-repeat #151d19;border:1px solid var(--line);border-radius:0;min-width:0;flex:1}
@@ -355,3 +357,7 @@ nav [data-cmd=study]{margin-right:calc(2px - clamp(8px,1.5vw,28px))}
 .helpEntry p{margin:4px 0;color:var(--fg);font:inherit}
 .helpEntry button{padding:5px 0;color:var(--cyan);font-weight:600}
 #helpKeys .row{flex-wrap:wrap;gap:3px 10px}
+@container (max-width:750px){
+  #readingStrip:has(#nextUnread:not([hidden])) #readActions{grid-column:1/-1;justify-content:flex-end;margin-left:0}
+  #readActions #nextUnread{white-space:normal;overflow-wrap:anywhere}
+}

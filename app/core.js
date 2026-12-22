@@ -26,10 +26,15 @@
     return matches.length===1 ? matches[0] : 0
   }
   function reference(str,current=43) {
-    const match=str.trim().match(/^((?:[1-3]\s*)?[a-z. ]+)?\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?$/i)
+    const match=str.trim().match(/^((?:[1-3]\s*)?[a-z. ]+)?\s*(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?(?:\s*[-–—]\s*(\d{1,3}))?$/i)
     if(!match) return null
     const b=match[1]?findBook(match[1]):current
-    const id=[b,Number(match[2]),...(match[3]?[Number(match[3])]:[])].join(':')
+    // Keep printed chapter labels like "Jude 1" distinct from "Jude 1:1".
+    const short=!match[3] && COUNTS[b-1]?.length===1 && (Number(match[2])!==1 || match[4])
+    const chapter=b+':'+(short?1:Number(match[2]))
+    const verse=short?match[2]:match[3]
+    if(match[4] && (!verse || Number(match[4])<Number(verse) || !valid(chapter+':'+Number(match[4]))))return null
+    const id=verse?chapter+':'+Number(verse):chapter
     return valid(id) ? id : null
   }
   function adjacent(b,c,step) {
@@ -63,7 +68,7 @@
   function matcher(query) {
     const terms=[...fold(query).matchAll(/"([^"]+)"|([^\s"]+)/g)].map(m=>(m[1]||m[2]).trim()).filter(Boolean)
     const escape=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-    const parts=terms.map(t=>escape(t).replace(/\s+/g,'\\s+'))
+    const parts=terms.map(t=>'(?<![\\p{L}\\p{M}\\p{N}_])'+escape(t).replace(/\s+/g,'\\s+'))
     const tests=parts.map(p=>new RegExp(p,'iu'))
     return {
       test:txt=>!!txt&&!!terms.length&&tests.every(test=>test.test(fold(txt))),

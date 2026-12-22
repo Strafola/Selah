@@ -27,7 +27,7 @@ const run=async (browser,edition)=>{
  const url=pathToFileURL(path.resolve(edition)).href
  await page.goto(url)
  await page.waitForSelector('#scripture sup')
- if(edition==='app/index.html')await require('./help.cjs')(page)
+ if(edition==='app/index.html')await Promise.all(['help','resume','lists'].map(name=>require('./'+name+'.cjs')(page)))
  assert.equal(await count('.part'),4)
  assert.match(await page.title(),/John 1:1–18/)
  assert.equal(await count('#scripture sup'),72)

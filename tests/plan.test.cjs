@@ -264,6 +264,18 @@ test('Reading chapters and sections out of order leaves every earlier gap open',
   assert.equal(plan.scene, 0)
 })
 
+test('Next unread looks ahead in the same book before returning to skipped verses', () => {
+  const plan = P.restore()
+  P.mark(plan,[[43,3,1,11]])
+  assert.equal(P.nextUnread(plan,43,3,11), '43:3:12')
+  P.mark(plan,[[43,3,13,19]])
+  assert.equal(P.nextUnread(plan,43,3,19), '43:3:20')
+  P.mark(plan,[[43,3,20,36],[43,4,1,54],[43,5,1,3]])
+  assert.equal(P.nextUnread(plan,43,3,36), '43:5:4')
+  P.mark(plan,[[43,21,1,25]])
+  assert.equal(P.nextUnread(plan,43,21,25), '43:1:1')
+})
+
 test('Undo a whole chapter without losing earlier sections or progress in other chapters', () => {
   const plan = P.restore({positions:{41:8}})
   P.mark(plan,[[41,1,14,20],[41,3,1,3]])
@@ -308,6 +320,15 @@ test('Repeated, unordered verse numbers are normalized and invalid chapters are 
   const plan = P.restore({chapters:{'41:1':[4,3,1,1], '42:99':[1], '01:1':[2], '64:1':[15]}})
   assert.deepEqual(plan.chapters, {'41:1':[1,3,4]})
   assert.equal(P.firstUnread(plan,41), '41:1:2')
+})
+
+test('A bad saved verse leaves the other read verses intact but still fails backup validation', () => {
+  const chapters = {'43:3':[1,2,37,4], '41:1':[0,5,2.5,4,'6',null]}
+  const plan = P.restore({chapters})
+  assert.deepEqual(plan.chapters, {'43:3':[1,2,4], '41:1':[4,5]})
+  assert.equal(P.firstUnread(plan,43,3), '43:3:3')
+  const file = {selah:2,marks:{},progress:{scene:0,chapters}}
+  assert.throws(() => P.mergeBackup(file,{},plan), /Invalid chapter progress/)
 })
 
 test('Invalid saved settings and impossible offsets are ignored', () => {

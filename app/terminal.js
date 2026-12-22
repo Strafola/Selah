@@ -56,9 +56,9 @@ function readingControls(){
   $('undoRead').hidden=!lastRead
   $('nextUnread').hidden=!complete
   if(complete){
-    const next=P.resume(plan,book)
+    const next=P.nextUnread(plan,book,ch,end)
     $('nextUnread').disabled=!next
-    $('nextUnread').textContent=next?'Next unread →':'All read'
+    $('nextUnread').textContent=next?'Next: '+label(next)+' →':'All read'
     $('nextUnread').title=next?'Next unread verse · '+label(next):'Every chapter is read'
   }
   $('saveRange').textContent=Selah.passages?.has(readingRange())?'✓ Saved':'+ Save'
@@ -92,17 +92,17 @@ $('markRead').onclick=()=>{
   progress.complete(lastRead,page)
   books()
   readingControls()
-  $('undoRead').focus({preventScroll:true})
+  $('readProgress').focus({preventScroll:true})
 }
-$('undoRead').onclick=()=>{
-  if(!lastRead)return
+$('undoRead').onclick=e=>{
+  if(!lastRead||e.detail>1)return
   progress.undo(lastRead)
   lastRead=null
   books()
   readingControls()
   $('markRead').focus({preventScroll:true})
 }
-$('nextUnread').onclick=()=>go(P.resume(plan,book))
+$('nextUnread').onclick=e=>{if(e.detail<2)go(P.nextUnread(plan,book,ch,readingRange()[3]))}
 document.addEventListener('selah-progress',()=>{
   lastRead=null
   if(!body.classList.contains('on-break')){books();renderPage(false)}
@@ -455,6 +455,7 @@ function savedList(type){
   const entries=prop?Object.keys(marks).filter(id=>marks[id][prop]).sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):recent
   modal(type,title+' · '+entries.length,`<div class="pair">${button('saved','Bookmarks') }${button('colors','Highlights')}${button('notes','Notes')}${button('history','History')}</div><input id="filter" aria-label="Filter entries" placeholder="Filter references and notes"><div id="items"></div>`,'filter')
   const paint=()=>{
+    popupIndex=-1
     const term=fold($('filter').value.trim())
     $('items').innerHTML=entries.filter(id=>fold(label(id)+' '+(marks[id]?.note||'')+' '+(marks[id]?.highlight||'')).includes(term)).map(id=>{
       const m=marks[id]||{}
@@ -613,12 +614,23 @@ function keyboard(e){
     if(popup==='color'&&/^[0-6]$/.test(k)){e.preventDefault();run('paint',colors[+k-1]||'');return}
     if(['goto','menu','notes','saved','history','colors','color','versions','authors'].includes(popup)){
       const options=[...$('content').querySelectorAll('.row,.result')]
+      if(k==='Tab'){
+        popupIndex=-1
+        options.forEach(el=>el.classList.remove('current'))
+        return
+      }
       if((k==='ArrowDown'||k==='ArrowUp')&&options.length){
         e.preventDefault()
-        popupIndex=(popupIndex+(k==='ArrowDown'?1:-1)+options.length)%options.length
+        const from=e.target.matches('input')?popupIndex:options.indexOf(e.target)
+        popupIndex=from<0?(k==='ArrowDown'?0:options.length-1):(from+(k==='ArrowDown'?1:-1)+options.length)%options.length
         options.forEach((el,i)=>el.classList.toggle('current',i===popupIndex))
         options[popupIndex].scrollIntoView({block:'nearest'})
-      }else if(k==='Enter'&&options.length&&(popupIndex>=0||e.target.matches('input'))){e.preventDefault();options[Math.max(0,popupIndex)].click()}
+        if(!e.target.matches('input'))options[popupIndex].focus({preventScroll:true})
+      }else if(k==='Enter'&&options.length&&e.target.matches('input')){
+        e.preventDefault()
+        const selected=options[popupIndex]||options[0]
+        selected.click()
+      }
     }
     return
   }

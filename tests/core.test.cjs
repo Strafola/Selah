@@ -45,6 +45,22 @@ test('Every book name and abbreviation resolves to the correct book, chapter and
   assert.equal(api.reference(' 23 ',19), '19:23')
 })
 
+test('Verse ranges open at the first verse, including in single-chapter books', () => {
+  assert.equal(api.reference('John 3:16-18'), '43:3:16')
+  assert.equal(api.reference('Jn 3:16 – 18'), '43:3:16')
+  assert.equal(api.reference('3:16–18',43), '43:3:16')
+  assert.equal(api.reference('Jude 5'), '65:1:5')
+  assert.equal(api.reference('3 John 4'), '64:1:4')
+  assert.equal(api.reference('Philemon 1-3'), '57:1:1')
+  assert.equal(api.reference('Obadiah 2'), '31:1:2')
+  assert.equal(api.reference('2 John 8'), '63:1:8')
+  assert.equal(api.reference('Jude 1'), '65:1')
+  assert.equal(api.reference('Jude 1:1'), '65:1:1')
+  for(const str of ['Jude 26','John 3:16-','John 3:16-10','John 3:16-99','John 3:16-18abc']) {
+    assert.equal(api.reference(str), null, str)
+  }
+})
+
 test('Invalid, ambiguous and out-of-range references are rejected', () => {
   for (const str of ['', 'Jo 1', 'John -1', 'John 3:0', 'Psalm 119:177', 'Genesis 51', 'John 3:16abc']) {
     assert.equal(api.reference(str), null, str)
@@ -149,6 +165,18 @@ test('Missing verse positions do not shift either translation or lose a study en
   const old={'64:1:15':{note:'Legacy note'}}
   assert.deepEqual(api.cleanMarks(old),old)
 })
+test('Search and result highlights find word starts, including prefixes, for each term',()=>{
+  const love=api.matcher('love')
+  assert.ok(love.test('He loved us.'))
+  assert.ok(!love.test('cloven-footed beloved élove'))
+  assert.deepEqual(love.spans('Beloved, love! Loved.'),[[9,4],[15,4]])
+  const both=api.matcher('love "living water"')
+  assert.ok(both.test('Love and living water'))
+  assert.ok(!both.test('Beloved and living water'))
+  assert.ok(!both.test('Love and outliving water'))
+  assert.deepEqual(both.spans('Love and living water'),[[0,4],[9,12]])
+})
+
 test('Scripture search supports phrases, separate terms, special characters, scopes and aliases',()=>{
   const kjv=unpack('KJV')
   const q='"God so loved the world"'
