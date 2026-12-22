@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Selah.ico</ApplicationIcon>
     <Product>Selah</Product>
-    <Version>4.0.0-preview.17</Version>
+    <Version>4.0.0-preview.18</Version>
     <Description>Scripture breaks and offline Bible study</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PlatformTarget>x64</PlatformTarget>

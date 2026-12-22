@@ -1,6 +1,6 @@
 # Reading in Selah
 
-[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.17/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
+[Download Selah for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.18/Selah.exe) · [Prayer and God’s promises](guide.md) · [Project home](../README.md)
 
 ## Choose where to start
 
@@ -59,6 +59,18 @@ Click another word to move the marker. Click the gold word again or choose **×*
 
 Choose **+ Save** to keep a passage or **Bookmark** to keep one verse. On any tab, **Saved** lets you filter passages, bookmarks, highlights and notes. Choose **Open** to read the verse in Bible reader. **Remove** deletes just that item. You can choose **Undo** to put it back.
 
+## Highlight a verse
+
+Point at a verse in **Bible reader** and press **c** or **Alt+H**. Selah highlights the whole verse immediately. Your first highlight is yellow. To keep going, point at another verse and press **c** again.
+
+![Psalm 23:2 highlighted with the six available colors](highlight-verse.png)
+
+- **Change the color.** Click a color above the passage or press **1–6**. Selah remembers your choice for the next verse.
+- **Close the picker.** Press **Esc** or select **×**. The highlight is already saved.
+- **Edit an earlier highlight.** Point at it and press **c** again. Its color stays the same until you choose another. To clear it, choose **Remove** or press **0**.
+
+If the pointer is outside the verses, the shortcut uses the selected verse. On a touchscreen, select a verse and tap **Color** in the toolbar. If the verse is highlighted, tap the color name instead. Clicking a word still marks your place in gold.
+
 ## Open the browser edition
 
 Extract the [source ZIP](https://github.com/Strafola/Selah/archive/refs/heads/main.zip) and open `app/index.html` in a current desktop browser. On Windows, `Start-Selah.cmd` opens the same page. The browser must support gzip decompression. The standalone HTML build also works on its own.
@@ -97,7 +109,7 @@ In **Bible reader**, open **Help → Keyboard mode** to show the shortcut button
 | Search all books, either Testament, a book or a chapter | **Alt+S** | `/` or Ctrl+S |
 | Previous or next chapter or section | **PgUp** / **PgDn** | `[` / `]` |
 | Add or remove a bookmark | **Alt+B** | m |
-| Highlight a verse | **Alt+H** | c |
+| [Highlight or recolor a verse](#highlight-a-verse) | **Alt+H** | c |
 | Edit a verse note | **Alt+N** | i |
 | Open the command menu | **Alt+M** | Ctrl+P |
 
