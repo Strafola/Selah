@@ -528,6 +528,7 @@ function keyboard(e){
   if(k==='Enter'&&e.target.matches('a,button')&&e.target.matches(':focus-visible'))return
   const shortcuts={b:'breaks',':':'goto','/':'search','?':'help','[':'prev',']':'next',c:'color',C:'colors',m:'mark',M:'saved',H:'history',i:'note',I:'notes',s:'share',t:'versions',x:'compare',r:'comment',u:'study',p:'audio',v:'verse',a:'sort',f:'focus','-':'smaller','+':'larger','=':'larger'}
   if(k in shortcuts){e.preventDefault();run(shortcuts[k]);return}
+  if(k==='Tab'&&e.target.closest('#modeBar'))return
   if(k==='Tab'&&!phone.matches&&!body.classList.contains('zen')){e.preventDefault();movePane(e.shiftKey?-1:1);return}
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','j','k','h','l','G','g','y','Enter','Escape','n','N','Home','End'].includes(k)){
     e.preventDefault()
