@@ -1,79 +1,66 @@
 # Selah
 
-Read Scripture, listen to a chapter, or learn to pray. Selah works offline on Windows and remembers the exact word where you stopped.
+An offline Bible reader for Windows. Read a chapter, listen to Scripture, or pick up at the exact word where you stopped. All 12 Bible translations and the reading voice are included. No account is needed.
 
 > **Bible reader is inspired by [bible-tui](https://github.com/codysechelski/bible-tui) by [Cody Sechelski](https://github.com/codysechelski).** All code used or adapted from bible-tui is credited to Cody Sechelski © 2026 under the [MIT license](app/bible-tui-LICENSE.txt). [Full credits](#credits-and-licenses)
 
-## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.20/Selah.exe)
+## [Download Selah.exe for Windows](https://github.com/Strafola/Selah/releases/download/v1.0/Selah.exe)
 
-**Windows x64** · **4.0.0 Preview 20** · [Release notes](https://github.com/Strafola/Selah/releases/tag/v4.0.0-preview.20) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v4.0.0-preview.20/Selah.exe.sha256)
+**Version 1.0 · Windows x64** &nbsp; [Release notes](https://github.com/Strafola/Selah/releases/tag/v1.0) · [SHA-256 checksum](https://github.com/Strafola/Selah/releases/download/v1.0/Selah.exe.sha256)
 
-Double-click **Selah.exe** to start. All 12 translations and the reading voice are included. No account is needed. This preview is unsigned, so Windows may show a warning.
+Save **Selah.exe** in a folder you’ll keep, then double-click it. There’s no installer. The executable is unsigned, so Windows may show a warning. If Selah asks for WebView2, install Microsoft’s [Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and open Selah again.
 
-[Reading guide](docs/reading.md) · [Keyboard shortcuts](#keyboard-shortcuts) · [Use Selah in a browser](docs/reading.md#open-the-browser-edition)
+**Coming from a preview?** [Back up your study file and close the old copy first.](docs/reading.md#update-selah)
 
-![Psalm 23 in Bible reader with “shepherd” marked in gold and Resume at the bottom.](docs/bible-reader.png)
+[First reading](#your-first-reading) · [Keyboard shortcuts](#keyboard-shortcuts) · [Reading guide](docs/reading.md) · [Browser edition](docs/reading.md#open-the-browser-edition)
 
-## Where to start
+![Psalm 23 in Bible reader. The word “shepherd” is marked in gold and Resume appears below the chapter.](docs/bible-reader.png)
 
-| Open this tab | What you can do |
-| --- | --- |
-| **What Jesus promises** | Start with a question. Click a Bible reference to read the passage, then choose **← What Jesus promises** to return. |
-| **Bible reader** | Press **g**, type `Psalm 23` and press **Enter**. Read the **Whole Chapter** or choose **One section** for a shorter passage. |
-| **Bookshelf** | Choose **In progress** and select a book to open its first unread verse. |
+## Your first reading
 
-<details>
-<summary>See the opening page, What Jesus promises</summary>
+Selah opens to **What Jesus promises**. Pick a question, then select a Bible reference to read the passage. Choose **← What Jesus promises** to return. You can also open [Learn to pray](docs/guide.md#learn-to-pray) to start with the Lord’s Prayer.
 
-![The opening question and John 3:16, with a list of questions on the left.](docs/what-jesus-promises.png)
+To read on your own, choose **Bible reader**.
 
-Choose [Learn to pray](docs/guide.md#learn-to-pray) to begin with the Lord’s Prayer in Matthew 6, or [God’s promises](docs/guide.md#where-god-promises-to-be-with-us) to find passages by topic.
-
-</details>
+1. Click the reference at the top, type `Psalm 23` and press **Enter**. The reader starts with a **Whole Chapter**. Choose **One section** for a shorter reading.
+2. **Click a word** when you stop. It turns gold. Choose **Resume** or reopen Selah to return to that word.
+3. When you finish, choose **Mark as read**. Open **Bookshelf** and select a book to continue at its first unread verse.
 
 <details>
-<summary>See how Bookshelf tracks your reading</summary>
+<summary>See What Jesus promises and Bookshelf</summary>
 
-![Books grouped by Testament, with progress bars and chapter counts.](docs/bible-shelf.png)
+![The opening question and John 3:16, with questions listed on the left.](docs/what-jesus-promises.png)
 
-Here, **3 / 16** beside Mark means you’ve finished three chapters. Select Mark to continue at chapter 4, verse 1.
+![Bookshelf showing completed chapters for each book, grouped by Testament.](docs/bible-shelf.png)
+
+On Bookshelf, **3 / 16** beside Mark means three chapters are finished. Use **In progress** to find books you’ve started.
 
 </details>
-
-## Save your place
-
-- **Pause mid-verse.** Click a word to mark it in gold. Choose **Resume** or reopen Selah to return to that word in the same translation.
-- **Finish a passage.** Choose **Mark as read** to update Bookshelf. Read chapters in any order. Use **Undo** if you marked one by mistake.
-- **Keep a passage for later.** Choose **+ Save**. Open **Saved** to find your passages, bookmarks, highlights and notes.
 
 ## Keyboard shortcuts
 
-In **Bible reader**, point at a verse without clicking, or move to it with **↑** or **↓**.
+Point at a verse without clicking, or move to it with **↑** or **↓**.
 
 | Press | What happens |
 | --- | --- |
-| **c** | [Highlight the verse](docs/reading.md#highlight-a-verse). Press again to clear it. |
+| **c** | [Highlight the verse](docs/reading.md#highlight-a-verse). Press again to remove the highlight. |
 | **m** | Add or remove a bookmark. |
-| **i** | Write a note on the verse. |
+| **i** | Write or edit a note. Selah saves as you type. |
 | **yy** | Tap **y** twice to copy the verse and its reference. |
 
-![Highlight, Bookmark, Note and Copy verse in the shortcut bar.](docs/keyboard-shortcuts.png)
+![The four shortcut buttons in Bible reader](docs/keyboard-shortcuts.png)
 
-Press **g** to go to a passage or **/** to search for words. **PgUp** and **PgDn** take you to the previous or next reading.
+Press **g** to go to a passage or **/** to search for words. **Page Up** and **Page Down** move between readings.
 
-Choose **Help → Show shortcuts** to see the keys as you read. [More shortcuts and examples](docs/reading.md#reading-and-comparing)
+In **Help**, turn on **Show shortcuts in Bible reader** to see these buttons. Turn off **Single-key shortcuts** if you prefer using the buttons. [All shortcuts and examples](docs/reading.md#reading-and-comparing)
 
-## Reading options
+## While you read
 
-- Select **AKJV** at the top right to change translations, or choose **Compare** to read two side by side.
-- Select a verse and choose **Listen** to start there. Use the slider to adjust the volume.
-- Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open.
-
-## Help
-
-**Moving to another computer?** Your notes and progress stay on this device. Open **Bible reader → Study → Backup → Save study file**. On the new computer, choose **Merge a study file**. [What’s included in a backup](docs/reading.md#notes-and-privacy)
-
-**Missing WebView2?** Install Microsoft’s [Evergreen Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and reopen Selah.
+- **Change translations.** Select **AKJV** at the top right. Choose **Compare** to read two versions side by side.
+- **Listen.** Select a verse number and choose **Listen**. The slider controls the voice volume.
+- **Save a passage.** Choose **+ Save**. Open **Saved** to find your passages, notes, bookmarks and highlights.
+- **Set a reminder.** Open **Reminders**, choose an interval and select **Turn on reminders**. Leave Selah open. You can turn off the chime or opt in to desktop alerts.
+- **Keep a backup.** Open **Bible reader → Menu → Study backup → Save study file**. Your work stays on this device unless you move it. [How to restore a backup](docs/reading.md#notes-and-privacy)
 
 ## Credits and licenses
 

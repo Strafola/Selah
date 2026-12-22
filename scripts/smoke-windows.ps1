@@ -8,6 +8,10 @@ if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONME
 
 $release = Join-Path $PSScriptRoot '../release'
 $exe = (Resolve-Path -LiteralPath (Join-Path $release 'windows/Selah.exe')).Path
+$expected = (Get-Content (Join-Path $PSScriptRoot '../package.json') -Raw | ConvertFrom-Json).version
+$product = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
+if (($product -split '\+')[0] -ne $expected) { throw "Expected Selah $expected, found $product." }
+Write-Host "Verified Windows product version $expected."
 $html = Join-Path $release 'Selah-KJV.html'
 $data = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Selah'
 if (Test-Path -LiteralPath $data) { throw 'Expected a fresh runner with no prior Selah profile.' }
@@ -94,6 +98,14 @@ $layout = {
     $tabs = 'What Jesus promises', 'Bible reader', 'Bookshelf'
     Test-Row $tabs
     Test-Row 'Help', 'Reminders', 'Saved'
+    Invoke-Control 'Reminders'
+    Invoke-Control 'Turn on reminders'
+    Invoke-Control 'Pause'
+    Invoke-Control 'Resume'
+    Invoke-Control 'Turn off'
+    [void](Find-Control 'Turn on reminders')
+    Invoke-Control 'Close'
+    Write-Output 'Started, paused, resumed and stopped reminders.'
     Invoke-Control 'Bookshelf'
     Test-Row 'Find a book', 'Filter books'
     Invoke-Control 'Bible reader'
@@ -103,6 +115,15 @@ $layout = {
     Test-Row 'Yellow', 'Coral', 'Blue', 'Purple', 'Pink', 'Orange'
     Invoke-Control 'Close colors'
     Test-Row 'Bookmark', 'Highlight', 'Color', 'Share'
+    $studyOpen = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::NameProperty, 'Close study')
+    if (!$window.FindFirst([Windows.Automation.TreeScope]::Descendants, $studyOpen)) { Invoke-Control 'Study' }
+    [void](Find-Control 'Verse note')
+    Invoke-Control 'Backup'
+    [void](Find-Control 'Save study file JSON')
+    [void](Find-Control 'Merge a study file JSON')
+    Invoke-Control 'Close'
+    Write-Output 'Verified verse notes and the study backup dialog.'
     Test-Row 'Whole Chapter', 'One section'
     $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(710, 660)
     # Wait for WebView2 to switch to its two-row header after the native resize.

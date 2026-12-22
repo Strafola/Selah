@@ -1,6 +1,10 @@
 # Build from source
 
-Run these commands from the repository root. Use Node.js 24 for the tests and browser bundles. There are no runtime npm dependencies.
+To read Scripture on Windows, [download Selah.exe](../README.md) and open it. The instructions below are for building your own copy.
+
+## Test and build the reader
+
+Run the commands from the repository root with Node.js 24. There are no runtime npm dependencies.
 
 ```sh
 npm test
@@ -10,7 +14,19 @@ npm run standalone
 
 The static reader is in `dist/` and the single-file edition is in `release/Selah-KJV.html`. To regenerate the reading divisions, run `npm run sections`. Check for drift with `node scripts/sections.mjs --check`.
 
-For optional end-to-end tests, install Playwright for development with `npm install --no-save --package-lock=false playwright`, run `npx playwright install chromium`, then `node tests/browser.cjs`. Set `CHROMIUM_PATH` to use an existing browser executable. The tests open both the source and standalone editions, follow links from What Jesus promises into Bible reader, check reading progress, exercise the timer and verify that the app makes no HTTP requests in these flows.
+## Run the browser tests
+
+Build the standalone edition first. Playwright is only needed for these tests.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser.cjs
+```
+
+If you have Chromium, set `CHROMIUM_PATH` to its executable and skip the install command for Chromium. The tests open the source and standalone editions. They check the reading flow, keyboard controls, saved items, reminders and study backups, and watch for unexpected web requests.
+
+## Build the Windows executable
 
 For Windows, install the .NET 10 SDK version in `global.json`. The first restore needs NuGet access. The first Windows build also needs access to Hugging Face for the two voice files. Run the following from the project root.
 
@@ -18,7 +34,9 @@ For Windows, install the .NET 10 SDK version in `global.json`. The first restore
 npm run windows
 ```
 
-This writes `release/windows/Selah.exe`. The build embeds the standalone reader in a single compressed Windows x64 executable. The [Windows workflow](../.github/workflows/windows.yml) runs the tests, builds from the locked packages and smoke-tests startup, the extracted HTML and single-instance behavior on a fresh runner. It also checks alignment in the packaged window at its initial size and after resizing. Its artifact includes a SHA-256 checksum. Check focus, Alt-Tab, the optional shortcut, reminders, notes and backup dialogs on a Windows desktop before marking a release stable.
+This writes `release/windows/Selah.exe`. The build embeds the standalone reader in a single compressed Windows x64 executable. The [Windows workflow](../.github/workflows/windows.yml) runs the unit tests and builds from the locked packages on a fresh Windows runner. It checks the product version, startup, extracted HTML, single-instance behavior, reminder controls, the note field and the study backup dialog. It measures control alignment at the initial window size and after resizing. The build includes a SHA-256 checksum.
+
+On a Windows desktop, check focus, Alt+Tab, the optional tray shortcut and the native file dialogs. Export a study file, then merge it into a separate test profile.
 
 ## Optional module rebuild
 

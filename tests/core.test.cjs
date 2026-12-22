@@ -8,6 +8,16 @@ for (const name of ['BOOKS','catalog','core']) {
   require('node:vm').runInThisContext(require('node:fs').readFileSync(path.resolve(__dirname,'../app',name+'.js'),'utf8'))
 }
 const { Selah: api, BOOKS, COUNTS } = globalThis
+test('About, Windows and the public download use the project version',()=>{
+  const version=require('../package.json').version
+  const read=name=>require('node:fs').readFileSync(path.resolve(__dirname,'..',name),'utf8')
+  assert.ok(read('app/index.html').includes('About Selah '+version+'</h2>'))
+  assert.ok(read('windows/Selah.csproj').includes('<Version>'+version+'</Version>'))
+  const tag='v'+version.replace(/^(\d+\.\d+)\.0$/,'$1')
+  for(const name of ['README.md','docs/reading.md']){
+    assert.ok(read(name).includes('https://github.com/Strafola/Selah/releases/download/'+tag+'/Selah.exe)'),name)
+  }
+})
 const counts = [
   50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31,
   12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24,
@@ -161,6 +171,17 @@ test('Search and result highlights find word starts, including prefixes, for eac
   assert.ok(!both.test('Beloved and living water'))
   assert.ok(!both.test('Love and outliving water'))
   assert.deepEqual(both.spans('Love and living water'),[[0,4],[9,12]])
+})
+
+test('Quoted phrases match whole words in results and highlights while ordinary terms allow prefixes',()=>{
+  const exact=api.matcher('“living water”')
+  assert.equal(exact.test('living waters'),false)
+  assert.equal(exact.test('Living water.'),true)
+  assert.deepEqual(exact.spans('living waters, living water!'),[[15,12]])
+  assert.equal(api.matcher('"love"').test('He loved us'),false)
+  assert.equal(api.matcher('love').test('He loved us'),true)
+  assert.equal(api.matcher('love "living water"').test('He loved living waters'),false)
+  assert.equal(api.matcher('love "living water"').test('He loved living water'),true)
 })
 
 test('Scripture search supports phrases, separate terms, special characters, scopes and aliases',()=>{
