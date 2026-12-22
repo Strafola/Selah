@@ -22,7 +22,7 @@
       ["search", "Search", quickKeys.search, "Remember some words but not where they are? Type them and you’ll get every verse that has them all. Put quotes around “living water” to find those two words side by side."],
       ["shelf", "Bookshelf", "", "Find a book by name or choose In progress to see what you’ve started. Pick a book to open its first unread verse. A check means you’ve finished the book."],
       ["books", "Books and chapters", "", "The number beside a book is how many chapters it has. In the chapter list, a dot means you’ve started and a ✓ means you’ve finished. Use Menu → Sort books to switch between Bible order and alphabetical order."],
-      ["history", "History", "H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
+      ["history", "History", "Shift+H", "The last 50 chapters you opened, newest first. Handy when you followed a few links and want to get back."],
     ]],
     ['Study a verse', [
       ["study", "Study", "u", "Choose a verse to read commentary or write a note. Use Recent passages to return to chapters you’ve opened."],
@@ -30,8 +30,8 @@
       ["compare", "Compare", "x", "Puts a second translation beside this one, verse by verse. Good for when a line in the King James makes no sense to you."],
       ["note", "Verse note", quickKeys.note, "Write whatever you want about this verse. It saves while you type and stays on this computer. A small ⁺ beside the verse means it has a note."],
       ["bookmark", "Bookmark", quickKeys.mark, "Keeps one verse in Saved under Bookmarks. Click again to take the bookmark off."],
-      ["bookmarks", "Bookmarks list", "M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
-      ["highlight", "Highlight", quickKeys.color, "Point to a verse and press c or Alt+H. Selah highlights it right away. Choose a color above the passage or press 1–6. The next verse will use that color. To edit a highlight, point to it and press c again. Press 0 to remove it or Esc to keep it."],
+      ["bookmarks", "Bookmarks list", "Shift+M", "Opens the Bookmarks tab in Saved. Switch tabs to see passages, highlights or notes."],
+      ["highlight", "Highlight", quickKeys.color, "Point at a verse and press c or click the pen beside it. Repeat to remove the highlight. Press 1–6 to pick a color, or 0 to clear it. Click the colored dot beside Highlight to change the color. Selah remembers it."],
     ]],
     ['Extras', [
       ["modern", "Modern English", "Hold e", "Stuck on a verse? Hold down its number to see it in modern English. Let go and the old wording comes back."],
@@ -86,8 +86,15 @@
   function explain(parent,key,showKey) {
     const [title,hint,text] = topics[key]
     element('strong',title,parent)
-    if (hint && showKey) element('kbd',hint,parent)
-    element('p',text,parent)
+    const cmd={highlight:'color',bookmark:'mark',note:'note',search:'search',goto:'goto'}[key]
+    const shortcut=reader.singleKeys?hint:reader.keyHint(cmd)
+    if (shortcut && showKey) element('kbd',shortcut,parent)
+    const mouseOnly={
+      reader:'Read all 66 books. Look up verses, compare translations and write notes here.',
+      promises:'Click a Bible reference to read the passage. Choose What Jesus promises to return.',
+      highlight:'Click the pen beside a verse to highlight it. Click again to remove the highlight. The colored dot beside Highlight lets you change the color.'
+    }
+    element('p',reader.singleKeys ? text : mouseOnly[key] || text,parent)
   }
   function show(el,key) {
     hide()
@@ -139,7 +146,7 @@
   const ids = {homeBtn:'promises',studyMode:'reader',shelf:'shelf',resumeWord:'word',
     markRead:'read',readerReminders:'reminders'}
   function feature(el) {
-    if (!el) return
+    if (!el || el.classList.contains('versePen')) return
     return el.dataset.help || ids[el.id] || commands[el.dataset.cmd] ||
       (el.hasAttribute('data-saved-range')?'save':undefined)
   }
@@ -189,8 +196,8 @@
       hide()
       e.preventDefault()
       e.stopImmediatePropagation()
-    } else if (e.key==='?' && !document.querySelector('dialog[open]') &&
-               !e.target.matches('input,textarea') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    } else if (reader.singleKeys && !e.defaultPrevented && !e.isComposing && e.key==='?' && !document.querySelector('dialog[open]') &&
+               !e.target.isContentEditable && !e.target.matches('input:not([name=readingUnit],#voiceVolume),textarea,select') && !e.ctrlKey && !e.altKey && !e.metaKey) {
       e.preventDefault()
       e.stopImmediatePropagation()
       open()
@@ -216,10 +223,17 @@
     reader.modal('help','Help',
       '<div class="helpOptions"><input type="search" id="helpFilter" placeholder="Search help and shortcuts" aria-label="Search help">'+
       '<label><input type="checkbox" id="showHelp"> Show the (?) buttons and explain things when I point at them</label>'+
-      '<label><input type="checkbox" id="keyboardMode"> Keyboard mode · Show the shortcut row and status bar in Bible reader</label></div>','helpFilter')
+      '<label><input type="checkbox" id="keyboardMode"> Keyboard mode · Show the shortcut row and status bar in Bible reader</label>'+
+      '<label><input type="checkbox" id="singleKeys"> Single-key shortcuts · Use letters, numbers and punctuation as shortcuts</label></div>','helpFilter')
     const content = $('content')
     $('keyboardMode').checked = document.body.classList.contains('keyboardMode')
     $('keyboardMode').onchange = e => reader.setKeyboardMode(e.target.checked)
+    $('singleKeys').checked = reader.singleKeys
+    $('singleKeys').onchange = e => {
+      reader.setSingleKeys(e.target.checked)
+      open()
+      $('singleKeys').focus()
+    }
     const check = $('showHelp')
     check.checked = enabled
     check.onchange = () => {
@@ -248,9 +262,12 @@
     const keys = element('div','',content)
     keys.id = 'helpKeys'
     const header = element('h3','Bible reader shortcuts',keys)
-    const extra = [['Menu',quickKeys.menu],['Move between buttons','Tab / Shift+Tab'],['Switch panes','← / → or h / l'],
-      ['Move selection','↑ / ↓ or j / k'],['Select','Enter'],['First or last','Home / End or gg / G'],
-      ['Next or previous match','n / N'],['Copy verse','yy'],['Close or cancel','Esc']]
+    const extra = [['Menu',reader.keyHint('menu')],['Move between buttons','Tab / Shift+Tab'],
+      ['Switch panes',reader.singleKeys?'← / → or h / l':'← / →'],
+      ['Move selection',reader.singleKeys?'↑ / ↓ or j / k':'↑ / ↓'],['Select','Enter'],
+      ['First or last',reader.singleKeys?'Home / End or Shift+G':'Home / End'],['Close or cancel','Esc']]
+    if(reader.singleKeys)extra.push(['Next or previous match','n / Shift+N'],['Copy verse','yy'],
+      ['Choose highlight color','1–6'],['Remove highlight','0'])
     const rows = extra.concat(reader.commands.filter(c => c[2]).map(([,label,key])=>[label,key])).map(([name,key]) => {
       const row = element('div',name,keys)
       row.className = 'row'

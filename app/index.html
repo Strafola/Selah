@@ -146,7 +146,10 @@
       <div class="verseActions">
         <button id="verseNo" data-cmd="verse"></button>
         <button data-cmd="mark" id="mark">Bookmark</button>
-        <button data-cmd="palette" id="colorBtn" aria-controls="highlightPicker" aria-expanded="false">Color</button>
+        <div class="highlighter">
+          <button id="highlightBtn" data-cmd="color" aria-pressed="false">Highlight</button>
+          <button data-cmd="palette" id="colorBtn" aria-label="Color" aria-controls="highlightPicker" aria-expanded="false"><span aria-hidden="true">▾</span></button>
+        </div>
         <button data-cmd="share">Share</button>
       </div>
       <div class="voiceActions">
@@ -217,7 +220,7 @@
 </div>
 <footer><b id="state">NORMAL</b><span role="status" id="message"></span>
     <span id="placeBar" role="status">
-      <span id="wordHint">Click a word to save your place<span> · Point to a verse and press <kbd>c</kbd> to highlight</span></span>
+      <span id="wordHint">Click a word to save your place<span> · Highlight with the pen beside a verse<span id="penKey"> or press <kbd>c</kbd></span></span></span>
       <button id="resumeWord" hidden></button>
       <button id="clearWord" aria-label="Clear saved word" title="Clear saved word" hidden>×</button>
     </span>

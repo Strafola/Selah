@@ -206,9 +206,10 @@
   $('infoClose').onclick = () => $('breakInfo').close()
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || $('dialog').open || !active() || $('breakInfo').open || $('learn').open || e.ctrlKey || e.metaKey || e.altKey) return
-    if (e.key === 'b' && !e.target.matches('input,select,textarea')) {
+    if (Selah.reader.singleKeys && !e.isComposing && !e.shiftKey && e.key.toLowerCase() === 'b' &&
+        !e.target.isContentEditable && !e.target.matches('input,select,textarea')) {
       e.preventDefault()
-      $('studyMode').click()
+      if (!e.repeat) $('studyMode').click()
     }
   })
 
