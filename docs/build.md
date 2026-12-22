@@ -29,7 +29,7 @@ cmake --build build-linux --parallel 3 --target Selah selah-tests selah-ui-tests
 ctest --test-dir build-linux --output-on-failure
 ```
 
-CMake assembles the two ordered database parts and verifies the result against `data/selah.db.sha256`. The build folder contains the complete `selah.db`. All data and test cases needed for normal builds are in this repository.
+CMake assembles the two ordered database parts and verifies the result against `data/selah.db.sha256`. The build folder contains the complete `selah.db`. If configuration stops at this step, [verify the database parts](../data/README.md#verify-the-two-parts) before rebuilding. You can build and run the tests without a v1 checkout.
 
 The core suite tests references, search, section boundaries, commentary selection, progress and recovery after interrupted writes. The interface suite runs Qt offscreen with temporary profiles. It saves screenshots in `build-linux/pictures/`. For a local desktop check, run `build-linux/Selah`. Set `SELAH_DATA` to an empty test directory to use a separate study profile.
 
@@ -65,7 +65,8 @@ The [v2.0 release description](releases/v2.0.md) is kept with the source. When t
 | [src](../src) | Reader, paper, bookshelf, search, settings and study storage |
 | [data](../data) | Offline text and commentary database parts and checksum |
 | [tests](../tests) | Core and Qt interface tests |
-| [third_party](../third_party) | Qt 6 adaptation of PhantomStyle and SQLite sources |
+| [third_party](../third_party/README.md) | PhantomStyle changes for Qt 6, SQLite build settings and license locations |
+| [tools](../tools) | Compare the v1 text and commentary modules with the database format used in v2 |
 | [windows](../windows) | Windows resources, build scripts and bundled licenses |
 
 [Back to Selah](../README.md)
