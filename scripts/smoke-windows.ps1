@@ -44,6 +44,68 @@ try {
     $voice.Dispose()
 }
 
+# Windows PowerShell supplies the in-box .NET Framework UI Automation assemblies.
+# Use the packaged WebView's physical screen bounds, without moving the mouse.
+$layout = {
+    param([long] $handle)
+    $ErrorActionPreference = 'Stop'
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $window = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$handle)
+    function Find-Control([string] $name) {
+        $condition = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::NameProperty, $name)
+        $end = [DateTime]::UtcNow.AddSeconds(8)
+        do {
+            $element = $window.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
+            if ($element -and !$element.Current.BoundingRectangle.IsEmpty) { return $element }
+            Start-Sleep -Milliseconds 100
+        } while ([DateTime]::UtcNow -lt $end)
+        throw "Missing control in Selah.exe: $name"
+    }
+    function Select-Tab([string] $name) {
+        $element = Find-Control $name
+        $pattern = $null
+        if ($element.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) {
+            $pattern.Invoke()
+        } else {
+            $element.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+        }
+    }
+    function Test-Row([string[]] $names) {
+        $previous = $null
+        foreach ($name in $names) {
+            $rect = (Find-Control $name).Current.BoundingRectangle
+            if (!$previous) { $center = $rect.Top + $rect.Height / 2 }
+            # Adjacent controls can share one pixel when UIA rounds outwards.
+            if ([Math]::Abs($rect.Top + $rect.Height / 2 - $center) -gt 1 -or
+                ($previous -and $previous.Right - $rect.Left -gt 1)) {
+                throw "Misaligned or overlapping controls in Selah.exe: $names at $name ($rect)"
+            }
+            $previous = $rect
+        }
+        Write-Output "Aligned within one pixel: $names"
+    }
+    $tabs = 'What Jesus promises', 'Bible reader', 'Bookshelf'
+    Test-Row $tabs
+    Test-Row 'Help', 'Reminders', 'Saved'
+    Select-Tab 'Bookshelf'
+    Test-Row 'Find a book', 'Filter books'
+    Select-Tab 'Bible reader'
+    Test-Row 'Bookmark', 'Color', 'Share'
+    Test-Row 'Whole Chapter', 'One section'
+    $window.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(710, 660)
+    # Wait for WebView2 to switch to its two-row header after the native resize.
+    $end = [DateTime]::UtcNow.AddSeconds(5)
+    while ((Find-Control 'Bible reader').Current.BoundingRectangle.Top -lt
+           (Find-Control 'Help').Current.BoundingRectangle.Bottom) {
+        if ([DateTime]::UtcNow -ge $end) { throw 'The narrow header did not wrap.' }
+        Start-Sleep -Milliseconds 100
+    }
+    Test-Row $tabs
+    Test-Row 'Help', 'Reminders', 'Saved'
+    Test-Row 'Whole Chapter', 'One section'
+}
+
 $first = $null
 $second = $null
 try {
@@ -71,6 +133,14 @@ try {
     $first.Refresh()
     if ($first.HasExited -or $first.MainWindowTitle -notmatch $passage) { throw 'The original reader lost its passage.' }
     Write-Host "Loaded $($first.MainWindowTitle) and verified single-instance startup."
+    $check = Start-Job -PSVersion 5.1 -ScriptBlock $layout -ArgumentList $first.MainWindowHandle.ToInt64()
+    try {
+        if (-not (Wait-Job $check -Timeout 40)) { throw 'Packaged layout test timed out.' }
+        Receive-Job $check -ErrorAction Stop
+        if ($check.State -ne 'Completed') { throw "Packaged layout test ended with state $($check.State)." }
+    } finally {
+        Remove-Job $check -Force
+    }
 } finally {
     # Only manage the two processes launched by this script.
     foreach ($process in $second, $first) {
