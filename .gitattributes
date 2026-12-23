@@ -4,5 +4,6 @@
 *.sha256 text eol=lf
 *.ico binary
 *.png binary
+src/**/*.h linguist-language=C++
 third_party/** linguist-vendored
 tests/fixtures.json linguist-generated
